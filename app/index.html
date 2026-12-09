@@ -53,9 +53,9 @@ h1{font:700 clamp(34px,6vw,52px)/1.05 "Archivo Narrow",sans-serif;margin:0;lette
     <p class="sub" id="subTxt">KIWI, REMA 1000, Coop Extra, MENY, Europris, Rusta, Holdbart, Oda, Coop Obs og Spar på ett sted – og Willys, ICA Kvantum Strömstad, Eurocash Svinesund og Nordby Supermarket når dere er i Sverige. Hentet onsdag 9. desember 2026 (uke 50).</p>
   </div>
   <div class="hact">
-    <label class="home">Mine butikker
-      <select id="home" aria-label="Butikken du handler mest i"><option value="">Velg butikk</option></select>
-    </label>
+    <div class="home"><span>Mine butikker</span>
+      <details class="homes" id="homes"><summary id="homeSum">Velg butikker</summary><div class="hpanel" id="homePanel" role="group" aria-label="Butikkene dere handler mest i"></div></details>
+    </div>
     <button id="openList" class="listbtn" aria-expanded="false">Handleliste <span id="lc">0</span></button>
     <button id="openBudget" class="listbtn budbtn" aria-expanded="false">Budsjett</button>
     <span class="stamp" id="count">–</span>
@@ -297,7 +297,16 @@ h1{font-size:34px}
 .sub{font-size:13px;line-height:1.4}
 #openList,#openBudget{display:none}
 .hact{width:100%;justify-content:space-between}
-.home select{max-width:200px}
+.homes{position:relative}
+.homes summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid #141414;background:#fff;color:#141414;border-radius:4px;font:600 15px Archivo,system-ui,sans-serif;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homes summary::-webkit-details-marker{display:none}
+.homes summary::after{content:"▾";margin-left:auto}
+.hpanel{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(250px,calc(100vw - 130px));max-height:60vh;overflow:auto;background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;padding:8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.hpanel b{display:block;font:700 13px "Archivo Narrow";color:#5f5c57;margin:6px 8px 2px}
+.hpanel label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:6px;font:600 15px Archivo,system-ui,sans-serif}
+.hpanel label:active{background:#f3efe8}
+.hpanel input{width:20px;height:20px;accent-color:#e3120b}
+.hpanel .done{width:100%;margin-top:6px;min-height:40px;border:0;border-radius:6px;background:#141414;color:#ffe14d;font:700 15px "Archivo Narrow"}
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .best{grid-template-columns:1fr 1fr}
 @media(max-width:420px){.best{grid-template-columns:1fr}}
@@ -1058,7 +1067,7 @@ const kr=v=>v.toFixed(2).replace('.',',');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let land=load('tb-land','no');const inLand=i=>(land==='se')===isSE(i);
-let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]), q='', sort=load('tb-sort','price'), fav=load('tb-fav',[]), home=load('tb-home','');
+let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]), q='', sort=load('tb-sort','price'), fav=load('tb-fav',[]), homes=load('tb-homes',(()=>{const o=load('tb-home','');return o?[o]:[]})());
 // nye butikker slås på automatisk for de som allerede har lagret et butikkvalg
 {const known=load('tb-known',Object.keys(STORES).filter(k=>!['oda','obs','spar'].includes(k)));Object.keys(STORES).forEach(k=>{if(!known.includes(k)&&!on.includes(k))on.push(k)});save('tb-known',Object.keys(STORES));save('tb-stores',on)}
 const $=id=>document.getElementById(id);
@@ -1066,7 +1075,7 @@ const IMG_REMOTE=(TB&&TB.imgBase)||'';
 const imgFb=e=>IMG_REMOTE?`onerror="this.onerror=null;this.src='${IMG_REMOTE}${encodeURIComponent(e)}.webp'"`:'';
 if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTxt').innerHTML=TB.validHtml}
 if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
-if(home&&!STORES[home])home='';
+homes=homes.filter(s=>STORES[s]);
 // samme vare = samme produktbilde (EAN), ellers samme navn uten merke og størrelse
 const norm=n=>n.toLowerCase().replace(/\(.*?\)/g,'').replace(/\d+(?:,\d+)?\s?(?:g|kg|dl|l|stk|pk|%)\b/g,'').replace(/\b(coop|xtra|tine|maarud|gilde|prima|fersk|fryst|norsk|original|ca\.)\b/g,'').replace(/[^a-zæøåäö]+/g,' ').trim();
 const size=i=>((i.pak||i.n).toLowerCase().replace(/ca\. /,'').match(/\d+(?:,\d+)?\s?(?:kg|g|dl|l|stk|pk)\b/)||[''])[0].replace(/\s/g,'');
@@ -1097,7 +1106,7 @@ function renderGrid(){
   const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
   let G=groups(items.filter(i=>on.includes(i.s)&&inLand(i))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
   const sv=i=>i.b?(i.b-i.p)/i.b:(/3 for 2/.test(i.note)?1/3:0);
-  const hm=g=>home&&g.some(x=>x.s===home)?0:1;
+  const hm=g=>g.some(x=>homes.includes(x.s))?0:1;
   G.sort(sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p);
   $('count').textContent=G.length+' produkter';
   if(!G.length){$('grid').innerHTML=cat==='fav'?'<div class="empty">Du har ikke merket noen varer som «Handler ofte» som er på tilbud nå. Trykk «Handler ofte» på varene dere kjøper jevnlig, så dukker de opp her og i forslaget til handleliste.</div>':'<div class="empty">Ingen tilbud matcher. Prøv et annet søk eller slå på flere butikker.</div>';return}
@@ -1108,7 +1117,7 @@ function renderGrid(){
     const badge=stores>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+stores+' butikker'}</span>`:'';
     return `<article class="card">${badge}
     <figure class="pic">${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(CATS.find(c=>c[0]===i.c)[1])}</span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
-    <div class="st"><span class="dot" style="background:${STORES[i.s][1]}"></span>${STORES[i.s][0]}${i.s===home?'<span class="homeTag">Din butikk</span>':''}</div>
+    <div class="st"><span class="dot" style="background:${STORES[i.s][1]}"></span>${STORES[i.s][0]}${homes.includes(i.s)?'<span class="homeTag">Din butikk</span>':''}</div>
     <h3>${esc(i.n)}</h3>
     <button class="fav" data-fav="${esc(i.k)}" aria-pressed="${fav.includes(i.k)}">${fav.includes(i.k)?'✓ Handler ofte':'+ Handler ofte'}</button>
     <dl class="info"><dt>Pakning</dt><dd>${i.pak?esc(i.pak):'Ikke oppgitt i kundeavisen'}</dd>${up?`<dt>Pris per enhet</dt><dd>${up}</dd>`:''}${nt?`<dt>Kampanje</dt><dd>${esc(nt)}</dd>`:''}</dl>
@@ -1137,7 +1146,7 @@ let often=load('tb-often',DEFAULT_OFTEN);
 const SYN={'melk':{re:/lettmelk|helmelk|skummet melk|kulturmj|\bmelk\b|mjölk/i},'brød':{re:/^(?!.*(julebrød|flatbrød)).*(brød|loff|baguette|bröd|limpa|grova|kavring|rost)/i},'ost':{c:'ost'},'kaffe':{c:'kaffe',re:/filtermalt|frokostkaffe|kokmalt|evergood kaffe|kaffe \d|bönor|bryggkaffe|nescaf/i},'pålegg':{c:'palegg'},'kjøttpålegg':{c:'palegg',re:/skinke|salam|roastbiff|kalkun|kylling|spekepølse|serrano|ribberull|pastrami|bacon|skinka|medwurst|rostbiff/i},'middag':{c:'middag'},'potetgull':{re:/potetgull|chips/i},'frukt':{c:'frukt',re:/klementin|eple|pære|druer|appelsin|banan|mango|kiwi|avocado|ananas|bær|äpple|päron|druv|avokado/i},'grønnsaker':{c:'frukt',re:/kål|potet|løk|gulrot|brokkoli|salat|tomat|paprika|purre|rødbet|bønner|erter|gurka|morot|broccoli|sallad|rödbeta|sötpotatis|koriander/i},'grønt':{c:'frukt'},'mel':{re:/\bmel\b|hvetemel|sammalt|mjöl/i},'krydder':{re:/krydder|pepper|kanel|urtesalt|chilisalt|dry rub|krydd|nejlikor|peppar/i},'tyrkisk yoghurt':{re:/tyrkisk|gresk|grekisk|turkisk/i},'crème fraîche':{re:/cr[eè]me ?fra[iî]che/i},'creme fraiche':{re:/cr[eè]me ?fra[iî]che/i},'yoghurt':{re:/yoghurt|skyr/i},'rømme':{re:/rømme|gräddfil/i}};
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function matcher(w){const t=w.toLowerCase().trim();if(SYN[t])return SYN[t];const st=t.length>4?t.replace(/(ene|er|en|et|e)$/,''):t;return {re:new RegExp(escRe(st),'i')}}
-const pick=g=>g.find(x=>x.p===g[0].p&&x.s===home)||g[0];
+const pick=g=>g.find(x=>x.p===g[0].p&&homes.includes(x.s))||g[0];
 function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)));const used=new Set(),out=[];
   often.forEach(w=>{const m=matcher(w);const c=G.filter(g=>!used.has(g[0].k)&&(!m.c||g[0].c===m.c)&&(!m.re||g.some(x=>m.re.test(x.n)))&&!/per stk/i.test(g[0].n)).map(g=>({g,i:pick(g)})).sort((a,b)=>nok(a.i)-nok(b.i));
     if(c.length){used.add(c[0].g[0].k);out.push({why:w,g:c[0].g,i:c[0].i,n:c.length})}else out.push({why:w,miss:true})});
@@ -1146,7 +1155,7 @@ function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)
 function renderOften(){$('often').innerHTML=often.map((w,k)=>`<li>${esc(w)}<button data-ro="${k}" aria-label="Fjern ${esc(w)}">✕</button></li>`).join('')}
 function renderSugg(){const S=suggestion(),H=S.filter(o=>!o.miss);const tot=H.reduce((a,o)=>a+nok(o.i),0);
   $('suggSum').textContent=H.length?`${H.length} varer på tilbud · ca. ${kr(tot)} kr`:'Ingen av varene er på tilbud nå.';
-  $('suggIntro').textContent='Det billigste tilbudet denne uka på hver vare over'+(fav.length?', pluss produkter du har merket «Handler ofte»':'')+'.'+' Bare det billigste tilbudet vises'+(home?` – ved lik pris velges ${STORES[home][0]}.`:'.');
+  $('suggIntro').textContent='Det billigste tilbudet denne uka på hver vare over'+(fav.length?', pluss produkter du har merket «Handler ofte»':'')+'.'+' Bare det billigste tilbudet vises'+(homes.length?` – ved lik pris velges ${homes.map(s=>STORES[s][0]).join(' eller ')}.`:'.');
   $('sugg').innerHTML=S.map(o=>{if(o.miss)return `<li class="miss"><span class="ni"></span><span><b>${esc(o.why)}</b><small>Ikke på tilbud denne uka</small></span><span></span></li>`;
     const i=o.i,inL=list.includes(i.id),cheaper=o.g[0].p<i.p?` · ${kr(o.g[0].p)} hos ${STORES[o.g[0].s][0]}`:'';
     return `<li>${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
@@ -1244,7 +1253,7 @@ const fmtD=s=>{const [y,m,d]=s.split('-');return (+d)+'. '+MND[+m-1]};
 const sorted=()=>[...trips].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t);
 function renderBudget(){const T=sorted();
   $('tStore').innerHTML=Object.entries(STORES).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('')+'<option value="annet">Annen butikk</option>';
-  if(home)$('tStore').value=home;if(!$('tDate').value)$('tDate').value=today();
+  if(homes.length)$('tStore').value=homes[0];if(!$('tDate').value)$('tDate').value=today();
   if(!T.length){$('res').innerHTML='<div class="empty2" style="grid-column:1/-1">Ingen handleturer ennå. Registrer den første nedenfor – etter to turer ser du om dere sparte eller brukte mer.</div>'}
   else{const last=T[T.length-1],prev=T[T.length-2];const d=prev?last.a-prev.a:0;const ym=last.d.slice(0,7);const month=T.filter(t=>t.d.startsWith(ym)).reduce((a,t)=>a+t.a,0);const avg=T.reduce((a,t)=>a+t.a,0)/T.length;const saved=T.reduce((a,t)=>a+(t.sv||0),0);
     $('res').innerHTML=`<div><small>Siste handletur · ${fmtD(last.d)}</small><b>${kr(last.a)} kr</b><p>${esc(STORES[last.s]?.[0]||'Annen butikk')}</p></div>`+
@@ -1266,9 +1275,14 @@ function drawChart(){const s=$('chart');const W=s.clientWidth,H=s.clientHeight;i
   s.innerHTML=o}
 const chartRO=new ResizeObserver(()=>{if(document.body.classList.contains('budmode'))drawChart()});chartRO.observe($('fig'));
 function route(){const lm=location.hash==='#handleliste',bm=location.hash==='#budsjett';document.body.classList.toggle('listmode',lm);document.body.classList.toggle('budmode',bm);$('openList').setAttribute('aria-expanded',lm);$('openBudget').setAttribute('aria-expanded',bm);document.querySelectorAll('#tabbar [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===(lm?'handleliste':bm?'budsjett':'')));document.querySelectorAll('#tabbar [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));if(lm){renderOften();renderSugg()}if(bm)renderBudget();if(lm||bm)window.scrollTo(0,0)}
-function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-home',home);renderBar();renderSugg();renderBest();renderGrid();renderList()}
-$('home').innerHTML='<option value="">Velg butikk</option>'+Object.entries(STORES).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');$('home').value=home;
-$('home').addEventListener('change',e=>{home=e.target.value;all()});
+function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-homes',homes);renderBar();renderSugg();renderBest();renderGrid();renderList()}
+function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+ks.map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}</label>`).join('');
+  $('homePanel').innerHTML=box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k)))+box('Sverige',SE_STORES.filter(k=>STORES[k]))+'<button type="button" class="done">Ferdig</button>';
+  $('homeSum').textContent=homes.length?homes.map(s=>STORES[s][0]).join(', '):'Velg butikker'}
+renderHomes();
+$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homes.length?homes.map(s=>STORES[s][0]).join(', '):'Velg butikker';all()});
+$('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
+document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
 $('sort').value=sort;
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
 $('openList').addEventListener('click',()=>{location.hash=location.hash==='#handleliste'?'':'handleliste'});
