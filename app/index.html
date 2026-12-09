@@ -58,6 +58,7 @@ h1{font:700 clamp(34px,6vw,52px)/1.05 "Archivo Narrow",sans-serif;margin:0;lette
     </div>
     <button id="openList" class="listbtn" aria-expanded="false">Handleliste <span id="lc">0</span></button>
     <button id="openBudget" class="listbtn budbtn" aria-expanded="false">Budsjett</button>
+    <div class="land" id="land" role="group" aria-label="Land"></div>
     <span class="stamp" id="count">–</span>
   </div>
 </div></header>
@@ -84,7 +85,6 @@ input[type=search]{width:min(240px,100%)}
 <div class="bar"><div class="wrap">
   <div class="cats" id="cats" role="toolbar" aria-label="Varegrupper"></div>
   <div class="row">
-    <div class="land" id="land" role="group" aria-label="Land"></div>
     <div class="stores" id="stores" aria-label="Butikker"></div>
     <div class="tools">
       <input type="search" id="q" placeholder="Søk, f.eks. Evergood" aria-label="Søk i tilbud">
@@ -314,6 +314,10 @@ h1{font-size:34px}
 /* enklere forside: ingen varegrupper og ingen «billigst per kategori»-bokser */
 #cats,#best,#subTxt{display:none!important}
 .app .row{padding-top:12px}
+.app .hact{flex-direction:column;align-items:flex-start;gap:10px}
+header .land{border-color:#141414;background:#fff}
+header .land button{color:#141414;min-height:38px;padding:0 16px;font-size:15px}
+header .land button[aria-pressed=true]{background:#141414;color:#ffe14d}
 .app .stores{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.app .stores button{flex:none}
 .app .row{flex-wrap:wrap}.app .tools{margin-left:0;width:100%}.app .tools input{flex:1}
 .back{display:none}
