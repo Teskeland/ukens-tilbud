@@ -318,7 +318,7 @@ h1{font-size:34px}
 .app .hact{flex-wrap:nowrap;gap:8px}
 .app .hact .home{flex-basis:auto;flex:0 1 auto;min-width:0}
 .app .hlbl{display:none}
-.app .homes summary{max-width:150px;min-height:38px;padding:0 10px;font-size:14px}
+.app .homes summary{max-width:170px;min-height:38px;padding:0 10px;font-size:14px}
 header .land button{padding:0 11px!important;font-size:14px!important;min-height:38px}
 .app .stamp{font-size:13px;padding:6px 8px}
 @media(max-width:385px){.app .homes summary{max-width:118px;font-size:13px;padding:0 7px}header .land button{padding:0 8px!important;font-size:13px!important}.app .stamp{font-size:12px;padding:5px 6px}.app header .wrap{padding-left:12px;padding-right:12px}}
@@ -1287,18 +1287,19 @@ function drawChart(){const s=$('chart');const W=s.clientWidth,H=s.clientHeight;i
 const chartRO=new ResizeObserver(()=>{if(document.body.classList.contains('budmode'))drawChart()});chartRO.observe($('fig'));
 function route(){const lm=location.hash==='#handleliste',bm=location.hash==='#budsjett';document.body.classList.toggle('listmode',lm);document.body.classList.toggle('budmode',bm);$('openList').setAttribute('aria-expanded',lm);$('openBudget').setAttribute('aria-expanded',bm);document.querySelectorAll('#tabbar [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===(lm?'handleliste':bm?'budsjett':'')));document.querySelectorAll('#tabbar [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));if(lm){renderOften();renderSugg()}if(bm)renderBudget();if(lm||bm)window.scrollTo(0,0)}
 function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-homes',homes);renderBar();renderSugg();renderBest();renderGrid();renderList()}
+function homeLabel(){const n=homes.filter(s=>land==='se'?SE_STORES.includes(s):!SE_STORES.includes(s)).length;return 'Mine butikker'+(n?` (${n})`:'')}
 function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+ks.map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}</label>`).join('');
-  $('homePanel').innerHTML=box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k)))+box('Sverige',SE_STORES.filter(k=>STORES[k]))+'<button type="button" class="done">Ferdig</button>';
-  $('homeSum').textContent=homes.length?(homes.length===1?STORES[homes[0]][0]:homes.length+' butikker'):'Mine butikker'}
+  $('homePanel').innerHTML=(land==='se'?box('Sverige',SE_STORES.filter(k=>STORES[k])):box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k))))+'<button type="button" class="done">Ferdig</button>';
+  $('homeSum').textContent=homeLabel()}
 renderHomes();
-$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homes.length?(homes.length===1?STORES[homes[0]][0]:homes.length+' butikker'):'Mine butikker';all()});
+$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homeLabel();all()});
 $('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
 document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
 $('sort').value=sort;
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
 $('openList').addEventListener('click',()=>{location.hash=location.hash==='#handleliste'?'':'handleliste'});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;all()}});
-$('land').addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;land=b.dataset.land;save('tb-land',land);if(land==='se')SE_STORES.forEach(s=>{if(!on.includes(s))on=[...on,s]});all();if(document.body.classList.contains('listmode'))renderSugg()});
+$('land').addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;land=b.dataset.land;save('tb-land',land);renderHomes();if(land==='se')SE_STORES.forEach(s=>{if(!on.includes(s))on=[...on,s]});all();if(document.body.classList.contains('listmode'))renderSugg()});
 $('stores').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;on=on.includes(s)?on.filter(x=>x!==s):[...on,s];all()});
 $('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
 $('sort').addEventListener('change',e=>{sort=e.target.value;save('tb-sort',sort);renderGrid()});
