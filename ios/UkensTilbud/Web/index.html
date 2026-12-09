@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffe14d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Min Handleliste">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Min Handleliste</title>
+<meta name="claude:search" content="En samleapp for ukens dagligvaretilbud fra KIWI, REMA 1000, Coop Extra, MENY, Europris, Rusta, Holdbart og Oda. Filtrer på varegrupper som melk, brød, ost, kaffe, pålegg, middag og potetgull, sammenlign priser mellom butikker og bygg en handleliste med totalsum per butikk. Hvert tilbud har produktbilde, pakning, pris per kilo eller liter, en kort varetekst og siste gyldighetsdag. Inkluderer frukt og grønt, meieri, pålegg, middag, mel og krydder. Merk varer som «Handler ofte», velg butikken du handler mest i, få et forslag til handleliste på en egen side, og før budsjett over handleturer med diagram – også ved å fotografere kvitteringen, så produktene viser prisen dere betalte sist. Ser ut som en kundeavis med røde prislapper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rask, praktisk kundeavis – ingen pynt, bare priser.
+   IDEA: kundeavisen fra alle kjedene klippet sammen til én side.
+   PICTURE: selve tilbudslista med røde prislapper er bildet.
+   COLOUR and TYPE: hvitt papir, svart trykk, signalrødt for pris; Archivo Narrow for varenavn og priser.
+   LAYOUT: tittel, varegruppe-faner, butikkvalg, kortrutenett; handleliste som skuff nederst. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--card:light-dark(#fff,#1e1b18);--ink:light-dark(#141414,#f2efe9);--mute:light-dark(#5f5c57,#a7a29a);--line:light-dark(#e6e2dc,#34302b);--red:light-dark(#e3120b,#ff4a3d);--yel:light-dark(#ffe14d,#f5cf1f);--soft:light-dark(#f6f3ee,#24201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+header{background:var(--yel);color:#141414;border-bottom:4px solid #141414}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;padding-block:22px 18px}
+h1{font:700 clamp(34px,6vw,52px)/1.05 "Archivo Narrow",sans-serif;margin:0;letter-spacing:-.01em}
+.sub{margin:4px 0 0;font-size:15px;max-width:60ch}
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.home{display:flex;align-items:center;gap:8px;font:700 15px "Archivo Narrow"}
+.home select{min-height:44px;border:2px solid #141414;background:#fff;color:#141414;font-weight:600}
+.listbtn{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#e3120b;color:#fff;font:700 17px "Archivo Narrow";display:flex;align-items:center;gap:8px}
+.budbtn{background:#141414;color:var(--yel)}
+.listbtn span{background:#fff;color:#e3120b;border-radius:999px;min-width:24px;padding:0 7px;font-size:14px;line-height:22px;text-align:center}
+.stamp{font:700 15px "Archivo Narrow";background:#141414;color:var(--yel);padding:6px 12px;border-radius:4px;white-space:nowrap}
+</style>
+<header><div class="wrap">
+  <div>
+    <h1>Min Handleliste</h1>
+    <p class="sub" id="subTxt">KIWI, REMA 1000, Coop Extra, MENY, Europris, Rusta, Holdbart, Oda, Coop Obs og Spar på ett sted – og Willys, ICA Kvantum Strömstad, Eurocash Svinesund og Nordby Supermarket når dere er i Sverige. Hentet onsdag 9. desember 2026 (uke 50).</p>
+  </div>
+  <div class="hact">
+    <div class="home"><span class="hlbl">Mine butikker</span>
+      <details class="homes" id="homes"><summary id="homeSum">Velg butikker</summary><div class="hpanel" id="homePanel" role="group" aria-label="Butikkene dere handler mest i"></div></details>
+    </div>
+    <button id="openList" class="listbtn" aria-expanded="false">Handleliste <span id="lc">0</span></button>
+    <button id="openBudget" class="listbtn budbtn" aria-expanded="false">Budsjett</button>
+    <span class="stamp" id="count">–</span>
+    <div class="land" id="land" role="group" aria-label="Land"></div>
+  </div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+.cats button{flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;border-radius:999px;font:700 16px "Archivo Narrow";white-space:nowrap}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cats small{font-weight:500;opacity:.7;margin-left:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:4px 0 12px}
+.land{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.land button{min-height:36px;padding:0 12px;border:0;background:transparent;font-weight:700;font-size:14px}
+.land button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stores{display:flex;flex-wrap:wrap;gap:6px}
+.stores button{min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--soft);border-radius:6px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.stores button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tools{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+input[type=search],select{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:0 10px}
+input[type=search]{width:min(240px,100%)}
+@media(max-width:600px){.tools{margin-left:0;width:100%}.tools input{flex:1}}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="cats" id="cats" role="toolbar" aria-label="Varegrupper"></div>
+  <div class="row">
+    <div class="stores" id="stores" aria-label="Butikker"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Søk, f.eks. Evergood" aria-label="Søk i tilbud">
+      <select id="sort" aria-label="Sortering">
+        <option value="price">Lavest pris</option>
+        <option value="save">Størst rabatt</option>
+        <option value="store">Butikk</option>
+        <option value="home">Mine butikker først</option>
+      </select>
+    </div>
+  </div>
+</div></div>
+
+<style>
+.fav{min-height:36px;border:1px dashed var(--mute);background:transparent;border-radius:999px;font-size:14px;font-weight:600;padding:0 12px;align-self:start;color:var(--mute)}
+.fav[aria-pressed=true]{border:1px solid #141414;background:var(--yel);color:#141414}
+.mine{margin:0;font-size:14px;font-weight:600}
+.homeTag{margin-left:auto;font:700 12px "Archivo Narrow";background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:999px}
+.best{margin:18px 0 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.best div{background:var(--soft);border-left:6px solid var(--red);padding:10px 14px;border-radius:4px}
+.best b{display:block;font:700 13px "Archivo Narrow";text-transform:none;color:var(--mute)}
+.best span{font:700 18px "Archivo Narrow"}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:8px;color:var(--mute);margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.card .st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.card h3{margin:0;font:700 19px/1.15 "Archivo Narrow";padding-right:4px}
+.card .note{font-size:13px;color:var(--mute);margin:0}
+.price{display:flex;align-items:end;gap:10px;margin-top:auto;flex-wrap:wrap}
+.tag{background:var(--red);color:#fff;font:700 28px/1 "Archivo Narrow";padding:7px 10px 5px;border-radius:4px;transform:rotate(-2deg);white-space:nowrap}
+.was{font-size:14px;color:var(--mute);text-decoration:line-through;white-space:nowrap}
+.deal{font:700 13px "Archivo Narrow";background:var(--yel);color:#141414;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.pic{margin:-14px -14px 0;position:relative;background:#fff;border-radius:8px 8px 0 0;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.pic img{max-width:78%;max-height:92%;object-fit:contain}
+.pic .ph{font:700 18px "Archivo Narrow";color:#8a857d;border:2px dashed #d8d3cc;padding:18px 22px;border-radius:8px}
+.pic figcaption{position:absolute;left:8px;bottom:6px;font-size:12px;color:#5f5c57;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:3px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}
+.info dt{color:var(--mute)}.info dd{margin:0}
+.desc{margin:0;font-size:15px}
+.until{margin:0;font:700 14px "Archivo Narrow";color:var(--red)}
+.cost{margin:0;font-size:15px}
+.also{margin:0;font-size:13px;color:var(--mute)}
+.cost b{white-space:nowrap}
+.cost.save{font-weight:700;color:light-dark(#0a7a3a,#5fd38b)}.cost.save b{color:var(--ink)}.cost.save small{font-weight:400;color:var(--mute)}
+.win{position:absolute;z-index:2;top:-10px;right:10px;background:var(--red);color:#fff;font:700 13px "Archivo Narrow";padding:3px 9px;border-radius:999px}
+.add{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:6px;font-weight:700}
+.add[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.foot{margin-top:28px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+.foot a{color:inherit}
+</style>
+<main class="wrap" id="shopView">
+  <div class="best" id="best"></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <p id="validTxt"><b>Gyldighet:</b> REMA 1000 og Europris t.o.m. lørdag 12/12 · KIWI, Coop Extra og Rusta t.o.m. søndag 13/12 · MENY per vare (vist på kortet).</p>
+    <p>Prisene for KIWI, REMA 1000 og Coop Extra er hentet fra kundeavisogtilbud.no, MENY fra meny.no, og Europris og Rusta fra eTilbudsavis, Holdbart fra holdbart.no (nettbutikk med varer som har kort holdbarhet – frakt kan komme i tillegg) og Oda fra oda.com (nettbutikk med hjemlevering – leveringsgebyr kan komme i tillegg, og «maks 3 til nedsatt pris» betyr at bare de tre første får tilbudsprisen). Priser merket «DinSide-handlekurv» er ukens registrerte hyllepriser fra enhver.no – også for Spar og Coop Obs. Lokale priser og varianter kan avvike, og kundeavisene oppgir ikke alltid pakningsstørrelse. Ingen av butikkene har kaviar, havregryn, tyrkisk yoghurt eller crème fraîche på tilbud i uke 50 – de dukker opp under Pålegg, Mel, gryn &amp; krydder og Melk &amp; meieri når de er på tilbud.</p>
+    <p>Kilder: <a href="https://www.kundeavisogtilbud.no/butikker/kiwi/tilbud">KIWI</a> · <a href="https://www.kundeavisogtilbud.no/butikker/rema-1000/tilbud">REMA 1000</a> · <a href="https://www.kundeavisogtilbud.no/butikker/coop-extra/tilbud">Coop Extra</a> · <a href="https://meny.no/varer/tilbud">MENY</a> · <a href="https://etilbudsavis.no/Europris">Europris</a> · <a href="https://etilbudsavis.no/Rusta">Rusta</a> · <a href="https://www.holdbart.no/alle-varer">Holdbart</a> · <a href="https://oda.com/no/products/">Oda</a> · <a href="https://enhver.no/">DinSide-handlekurv (enhver.no)</a> · <a href="https://www.willys.se/erbjudanden/ehandel">Willys</a> · <a href="https://www.ica.se/erbjudanden/ica-kvantum-stromstad-1003740/">ICA Kvantum Strömstad</a> · <a href="https://www.eurocash.se/butiker/svinesund">Eurocash Svinesund</a> · <a href="https://www.nordbysupermarket.se/ukens-tilbud">Nordby Supermarket</a></p><p>Svenske priser er i SEK: Willys (e-handelstilbud – butikken kan avvike), ICA Kvantum Strömstad, Eurocash Svinesund og Nordby Supermarket (uke 50, t.o.m. søndag 13. desember). Nordbys bilder er illustrasjoner. Omregnet med Norges Banks kurs 8. desember 2026: 100 SEK = 95,23 NOK.</p>
+  </div>
+</main>
+
+<style>
+#listView{display:none}
+body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar,body.listmode .drawer{display:none}
+#budgetView{display:none}body.budmode #budgetView{display:block}body.budmode #shopView,body.budmode .bar,body.budmode .drawer{display:none}
+.lv{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.back{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:6px;font-weight:700;padding:0 14px}
+.lv h2{font:700 clamp(26px,4vw,34px)/1.1 "Archivo Narrow";margin:22px 0 6px}
+.lv .lead{margin:0 0 12px;color:var(--mute);max-width:70ch}
+.often{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.often li{display:flex;align-items:center;gap:4px;background:var(--yel);color:#141414;border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}
+.often li button{border:0;background:transparent;min-width:32px;min-height:32px;border-radius:50%;font-size:15px}
+.addOften{display:flex;gap:8px;flex-wrap:wrap}
+.addOften input{flex:1;min-width:200px}
+.addOften button,.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;font-weight:700}
+.sugg ol{list-style:none;margin:0;padding:0}
+.sugg li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sugg li img,.sugg li .ni{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:4px}
+.sugg li .ni{border:1px dashed var(--line)}
+.sugg li b{display:block;font:700 17px/1.2 "Archivo Narrow"}
+.sugg li small{color:var(--mute);font-size:13px}
+.sugg li .pr{font:700 20px "Archivo Narrow";white-space:nowrap;text-align:right}
+.sugg li .pr button{display:block;margin:4px 0 0 auto;min-height:36px;border:1px solid var(--line);background:var(--soft);border-radius:4px;font-size:14px;padding:0 10px}
+.sugg li.miss{opacity:.6}
+.sumrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700}
+#dlist h4{margin:14px 0 4px;font:700 18px "Archivo Narrow";display:flex;justify-content:space-between}
+#dlist ul{list-style:none;margin:0;padding:0}
+#dlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+#dlist li button{background:none;border:0;min-width:44px;min-height:32px;color:var(--mute)}
+#dlist li{align-items:center}
+#dlist li.aisle{display:block;border:0;padding:10px 0 0;font:700 12px "Archivo Narrow";letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+#dlist li .tick{display:flex;align-items:center;gap:12px;flex:1;text-align:left;color:var(--ink);font:inherit;padding:4px 0;min-height:44px}
+#dlist li .box{flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+#dlist li.done .box{background:var(--ink);color:var(--bg)}
+#dlist li.done .nm,#dlist li.done .pr{text-decoration:line-through;opacity:.5}
+#dlist li.done .th{opacity:.45}
+#dlist li.lrow{padding:10px 0;gap:8px}
+#dlist li .tick{gap:10px!important}
+#dlist li .th{flex:none;width:52px;height:52px;object-fit:contain;background:#fff;border-radius:4px;border:1px solid var(--line)}
+#dlist li .nm{display:flex;flex-direction:column;min-width:0}
+#dlist li .nm b{font:700 17px/1.2 "Archivo Narrow"}
+#dlist li .nm small{color:var(--mute);font-size:13px;margin-top:2px}
+#dlist li .pr{display:flex;flex-direction:column;align-items:flex-end;font:700 20px "Archivo Narrow";white-space:nowrap}
+#dlist li .pr button{min-height:30px!important;min-width:36px!important;font-size:14px}
+.ltot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding:8px 0;border-bottom:3px solid var(--ink);font:700 22px "Archivo Narrow"}.ltot small{font:400 13px Archivo,sans-serif;color:var(--mute)}
+#dlist li.ssum{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding:12px 0 8px;margin-bottom:6px;font:700 20px "Archivo Narrow"}
+.ltot b{font-size:26px}
+.lprog{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rcptGo{width:100%;margin:10px 0 6px;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 19px "Archivo Narrow"}
+#dlist .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#dlist .acts button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:none;font-weight:600}
+</style>
+<section id="listView" aria-label="Handleliste">
+  <div class="lv">
+    <button class="back" id="back">← Tilbake til tilbudene</button>
+
+    <h2>Handlelista</h2>
+    <div id="dlist"></div>
+
+    <div class="sugg">
+      <h2>Forslag til handleliste</h2>
+      <p class="lead" id="suggIntro"></p>
+      <ol id="sugg"></ol>
+      <div class="sumrow"><span id="suggSum"></span><button class="btn" id="suggAdd">+ Legg hele forslaget i handlelista</button></div>
+      <p id="suggMsg" class="lead" aria-live="polite"></p>
+    </div>
+
+    <h2>Varer vi handler ofte</h2>
+    <p class="lead">Skriv inn det dere kjøper jevnlig. Appen finner det billigste tilbudet på hver vare denne uka og lager et forslag til handleliste.</p>
+    <ul class="often" id="often"></ul>
+    <form class="addOften" id="oftenForm"><input id="oftenIn" type="text" placeholder="F.eks. kaviar, havregryn, bananer" aria-label="Legg til vare dere handler ofte"><button>Legg til</button></form>
+
+  </div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:12px 0}
+.res div{border:2px solid var(--ink);border-radius:8px;padding:12px 14px;background:var(--card)}
+.res small{display:block;color:var(--mute);font-size:13px}
+.res b{display:block;font:700 clamp(26px,4vw,34px)/1.1 "Archivo Narrow";white-space:nowrap}
+.res .up b{color:var(--red)}.res .down b{color:light-dark(#0a7a3a,#5fd38b)}
+.res p{margin:4px 0 0;font-size:14px}
+.fig{position:relative;min-height:300px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.trip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.trip label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.trip input,.trip select{min-height:44px}
+.chk{flex-direction:row!important;align-items:center}
+.trips{list-style:none;margin:0;padding:0}
+.trips li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trips li span:nth-child(2){font-weight:700;white-space:nowrap}
+.trips li button{background:none;border:0;min-width:44px;min-height:36px;color:var(--mute)}
+.rcpt{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.camb{display:inline-flex;align-items:center;cursor:pointer;background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+#rcptOut .card2{margin-top:12px;border:2px solid var(--ink);border-radius:8px;padding:12px 14px;background:var(--card)}
+#rcptOut img{max-width:120px;max-height:160px;float:right;margin:0 0 8px 12px;border-radius:4px}
+.lines{list-style:none;margin:8px 0 0;padding:0;font-size:14px;clear:both}
+.lines li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.lines li em{color:var(--mute);font-style:normal}
+.lastp{margin:0;font-size:14px;padding:6px 8px;border-radius:4px;background:var(--soft)}
+.lastp b.dn{color:light-dark(#0a7a3a,#5fd38b)}.lastp b.up{color:var(--red)}
+.trips li{cursor:pointer}
+.tdet{grid-column:1/-1}
+.empty2{padding:22px;border:2px dashed var(--line);border-radius:8px;color:var(--mute)}
+</style>
+<section id="budgetView" aria-label="Budsjett">
+  <div class="lv">
+    <button class="back" id="back2">← Tilbake til tilbudene</button>
+    <h2>Budsjett</h2>
+    <p class="lead">Registrer hva dere brukte på hver handletur. Diagrammet viser utviklingen, og du ser hva dere sparte eller brukte mer enn forrige gang.</p>
+    <div class="res" id="res"></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Utgifter per handletur"></svg></div>
+
+    <h2>Last opp kvittering</h2>
+    <p class="lead">Ta bilde av kvitteringen – hele lengden, gjerne i to bilder hvis den er veldig lang. Appen zoomer inn på utsnitt selv. Claude leser butikk, dato, totalsum og varer, lagrer handleturen i budsjettet og husker prisene, så produktene viser hva dere betalte sist.</p>
+    <div class="rcpt" id="rcptBox">
+      <label class="btn camb">Ta bilde / velg kvittering<input type="file" id="rcpt" accept="image/*" multiple hidden></label>
+      <span id="rcptMsg" aria-live="polite"></span>
+    </div>
+    <div id="rcptOut"></div>
+    <p class="lead" id="rcptNo" hidden>Kvitteringslesing er ikke tilgjengelig her. Åpne appen på claude.ai for å bruke den, eller legg inn beløpet for hånd under.</p>
+
+    <h2>Ny handletur (for hånd)</h2>
+    <form class="trip" id="tripForm">
+      <label>Dato<input type="date" id="tDate" required></label>
+      <label>Butikk<select id="tStore"></select></label>
+      <label>Beløp (kr)<input type="number" id="tAmt" min="0" step="0.01" inputmode="decimal" required></label>
+      <button class="btn">Lagre handletur</button>
+    </form>
+    <p class="lead"><button type="button" class="back" id="fromList" style="margin-top:10px">Fyll inn fra handlelista</button> <span id="fromMsg"></span></p>
+    <label class="chk lead" style="display:flex;gap:8px"><input type="checkbox" id="tClear" checked> Tøm handlelista når handleturen lagres fra lista</label>
+
+    <h2>Tidligere handleturer</h2>
+    <ul class="trips" id="trips"></ul>
+  </div>
+</section>
+
+<style>
+.drawer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ink);color:var(--bg);box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.drawer>button{width:100%;min-height:60px;background:none;border:0;display:flex;justify-content:space-between;align-items:center;padding:0 max(4vw,14px);font:700 18px "Archivo Narrow"}
+.drawer .body{max-height:0;overflow:auto;transition:max-height .25s}
+.drawer.open .body{max-height:60vh}
+.drawer .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 18px}
+.drawer h4{margin:14px 0 4px;font:700 16px "Archivo Narrow";display:flex;justify-content:space-between}
+.drawer ul{list-style:none;margin:0;padding:0}
+.drawer li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.3);font-size:15px}
+.drawer li button{background:none;border:0;min-width:44px;min-height:32px;opacity:.7}
+.drawer .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.drawer .acts button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid currentColor;background:none;font-weight:600}
+</style>
+<div class="drawer" id="drawer">
+  <button id="dtog"><span>Åpne handlelista</span><span id="dsum">0 varer</span></button>
+  </div>
+
+<nav class="tabbar" id="tabbar" aria-label="Hovedmeny">
+  <button data-go="" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5 11.5 4H20v8.5L11.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.6" fill="currentColor"/></svg>Tilbud</button>
+  <button data-go="handleliste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></svg>Handleliste<span class="badge" id="lc2">0</span></button>
+  <button data-go="budsjett"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Budsjett</button>
+</nav>
+</div>
+<style>
+/* APP-RAMME: appen ligger i en smal app-container med fast menylinje nederst */
+html{background:light-dark(#e9e5df,#0b0a09)}
+body{background:transparent;padding-bottom:0}
+.app{position:relative;max-width:620px;min-height:100dvh;margin:0 auto;background:var(--bg);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:660px){body{padding-top:20px}.app{min-height:calc(100dvh - 20px);border-radius:22px 22px 0 0;overflow:clip;box-shadow:0 10px 40px rgba(0,0,0,.18),0 0 0 1px var(--line)}}
+.app .wrap{max-width:none;padding:0 16px}
+.app header .wrap{padding:calc(14px + env(safe-area-inset-top)) 16px 12px;align-items:center}
+.app .bar{top:env(safe-area-inset-top)}
+.app::before{content:'';position:fixed;z-index:30;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg)}
+h1{font-size:34px}
+.sub{font-size:13px;line-height:1.4}
+#openList,#openBudget{display:none}
+.hact{width:100%;justify-content:space-between}
+.homes{position:relative}
+.homes summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid #141414;background:#fff;color:#141414;border-radius:4px;font:600 15px Archivo,system-ui,sans-serif;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homes summary::-webkit-details-marker{display:none}
+.homes summary::after{content:"▾";margin-left:auto}
+.hpanel{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(250px,calc(100vw - 130px));max-height:60vh;overflow:auto;background:#fff;color:#141414;border:2px solid #141414;border-radius:8px;padding:8px 6px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.hpanel b{display:block;font:700 13px "Archivo Narrow";color:#5f5c57;margin:6px 8px 2px}
+.hpanel label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:6px;font:600 15px Archivo,system-ui,sans-serif}
+.hpanel label:active{background:#f3efe8}
+.hpanel input{width:20px;height:20px;accent-color:#e3120b}
+.hpanel .done{width:100%;margin-top:6px;min-height:40px;border:0;border-radius:6px;background:#141414;color:#ffe14d;font:700 15px "Archivo Narrow"}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.best{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.best{grid-template-columns:1fr}}
+.drawer{display:none!important}
+/* enklere forside: ingen varegrupper og ingen «billigst per kategori»-bokser */
+#cats,#best,#subTxt,#suggIntro{display:none!important}
+.app .row{padding-top:12px}
+.app .hact{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px}
+.app .hact{flex-wrap:nowrap;gap:8px}
+.app .hact .home{flex-basis:auto;flex:0 1 auto;min-width:0}
+.app .hlbl{display:none}
+.app .homes summary{max-width:170px;min-height:38px;padding:0 10px;font-size:14px}
+header .land button{padding:0 11px!important;font-size:14px!important;min-height:38px}
+.app .stamp{font-size:13px;padding:6px 8px}
+/* tre like store knapper i toppen */
+.app .hact{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.app .hact>*{min-width:0}
+.app .hact .home,.app .homes{width:100%}
+.app .homes summary,.app .stamp,header .land{box-sizing:border-box;width:100%;height:42px;min-height:42px;max-width:none;border:2px solid #141414;border-radius:6px;font:700 13px Archivo,system-ui,sans-serif!important}
+.app .homes summary{padding:0 8px;justify-content:center;gap:4px}
+.app .homes summary::after{margin-left:2px}
+.app .stamp{display:flex;align-items:center;justify-content:center;padding:0 4px;white-space:nowrap;overflow:hidden}
+header .land{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+header .land button{min-height:0!important;height:100%;padding:0 2px!important;font-size:13px!important}
+.app .homes summary{overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 4px!important}
+.app .homes summary::after{display:none}
+.app .homes summary,.app .stamp,header .land button{font-size:12px!important;letter-spacing:-.1px}
+@media(max-width:370px){.app header .wrap{padding-left:8px!important;padding-right:8px!important}.app .hact{gap:4px}.app .homes summary,.app .stamp,header .land button{font-size:11px!important;letter-spacing:-.2px}header .land button{padding:0!important}}
+@media(max-width:400px){.app .homes summary,.app .stamp{font-size:12px!important}header .land button{font-size:12px!important}.app .homes summary::after{display:none}.app .homes summary{padding:0 3px}.app .hact{gap:6px}}
+header .land{border-color:#141414;background:#fff}
+header .land button{color:#141414;min-height:38px;padding:0 16px;font-size:15px}
+header .land button[aria-pressed=true]{background:#141414;color:#ffe14d}
+.app .stores{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.app .stores button{flex:none}
+.app .row{flex-wrap:wrap}.app .tools{margin-left:0;width:100%}.app .tools input{flex:1}
+.back{display:none}
+.tabbar{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,620px);display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border:0;background:none;border-radius:12px;font:700 13px "Archivo Narrow";color:var(--mute)}
+.tabbar svg{width:24px;height:24px}
+.tabbar button[aria-current=page]{color:var(--ink);background:var(--soft)}
+.tabbar button[aria-current=page] svg{color:var(--red)}
+.tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;border-radius:999px;min-width:18px;padding:0 5px;font-size:11px;line-height:18px}
+.tabbar .badge:empty,.tabbar .badge[data-n="0"]{display:none}
+</style>
+<script>
+{
+const STORES={kiwi:["KIWI","#00a650"],rema:["REMA 1000","#1d3f8f"],extra:["Coop Extra","#f2b300"],meny:["MENY","#c8102e"],europris:["Europris","#e85d04"],rusta:["Rusta","#0071bc"],holdbart:["Holdbart","#0b7a75"],oda:["Oda","#d6336c"],obs:["Coop Obs","#153c7d"],spar:["Spar","#e03131"],willys:["Willys","#d71920"],ica:["ICA Kvantum Strömstad","#b8002b"],eurocash:["Eurocash Svinesund","#0057a8"],nordby:["Nordby Supermarket","#f39200"]};
+const CATS=[["alle","Alle"],["frukt","Frukt & grønt"],["melk","Melk & meieri"],["brod","Brød"],["ost","Ost"],["kaffe","Kaffe"],["palegg","Pålegg"],["middag","Middag"],["chips","Potetgull"],["torr","Mel, gryn & krydder"]];
+// butikk|kategori|vare|pris|før|merknad|ean-bilde|pakning|varetekst|illustrasjonsbilde(1)
+const TB=window.__TB||null;
+const RAW=(TB&&TB.raw)||`meny|melk|Kremfløte 37 % 7,5 dl Tine|49.9|66.9|t.o.m. 31/12|7038010003103|Kremfløte 37 % 7,5 dl, Tine|Kremfløte 37 % – til saus, dessert og krem.|
+meny|melk|Økologiske egg L 6 stk Jacobs Utvalgte|57.9||3 for 2 · t.o.m. 31/12|7035620002342|Økologiske egg str. L, 6 stk, Jacobs Utvalgte|Egg til frokost og baking.|
+meny|brod|Grovt Bondebrød 660 g|35|49.9|t.o.m. 12/12|2665|Grovt Bondebrød 660 g, MENY-bakeriet|Brød til frokost og matpakke.|
+meny|brod|Grovt Bondebrød halvstekt 700 g|35|49.9||2543|Grovt Bondebrød halvstekt 700 g|Halvstekt brød – ferdigstekes i ovnen hjemme.|
+meny|brod|Kornbrød Grovt 660 g Jacobs Utvalgte|56.9||3 for 2 · plukk og miks · t.o.m. 31/12|7071848103102|Kornbrød grovt 660 g, Jacobs Utvalgte|Brød til frokost og matpakke.|
+meny|brod|Speltbrød 100 % 660 g Jacobs Utvalgte|56.9||3 for 2 · t.o.m. 31/12|7071848103089|Speltbrød 100 % 660 g, Jacobs Utvalgte|Brød til frokost og matpakke.|
+meny|brod|Grovt Byggbrød 640 g Jacobs Utvalgte|56.9||3 for 2 · t.o.m. 31/12|7071848107834|Grovt Byggbrød 640 g, Jacobs Utvalgte|Brød til frokost og matpakke.|
+meny|brod|Fransk Energibrød 600 g Jacobs Utvalgte|56.9||3 for 2 · t.o.m. 31/12|7071848107810|Fransk Energibrød 600 g, Jacobs Utvalgte|Brød til frokost og matpakke.|
+meny|brod|3-kornbrød 760 g Jacobs Utvalgte|52.9||3 for 2 · t.o.m. 31/12|7041614023613|3-kornbrød 760 g, Jacobs Utvalgte|Brød til frokost og matpakke.|
+meny|brod|Tigerloff 520 g Jacobs Utvalgte|56.9||3 for 2 · t.o.m. 31/12|7035620047855|Tigerloff 520 g, Jacobs Utvalgte|Lys loff – myk og god til frokost.|
+meny|brod|Baguette 650 g Jacobs Utvalgte|46.9||3 for 2 · t.o.m. 31/12|7071848024698|Baguette 650 g, Jacobs Utvalgte|Lyst, sprøtt brød – best samme dag.|
+meny|ost|Jarlsberg skorpefri 700 g|99|149||7038010053368|Jarlsberg skorpefri 700 g, Tine|Mild og nøtteaktig gulost.|
+meny|ost|Ridderost skivet 170 g|39.9|51.9|t.o.m. 12/12|7038010022012|Ridderost skivet 170 g, Tine|Kittmodnet ost med fyldig, smørbar smak.|
+meny|ost|Selbu Blå 150 g|39.9|43.5|t.o.m. 12/12|7038010021121|Selbu Blå 150 g, Tine|Blåmuggost med kraftig smak.|
+meny|ost|Gräddost ca. 830 g|98.77|131.97|t.o.m. 31/12|7038010018428|Gräddost ca. 830 g, Tine|Mild og kremet gulost.|
+meny|ost|Østavind 450 g|89|105|t.o.m. 12/12|7038010072420|Østavind 450 g, Tine|Lagret, aromatisk gulost.|
+meny|ost|Nidelven Blå (Gangstad)|73.35|106.35|t.o.m. 12/12|1417|Nidelven Blå ca. 150 g, Gangstad Gårdsysteri|Blåmuggost med kraftig smak.|
+meny|ost|Parmigiano Reggiano 24 mnd 150 g|115||3 for 2 · t.o.m. 31/12|7035620000188|Parmigiano Reggiano 24 mnd 150 g, Jacobs Utvalgte|Egg til frokost og baking.|
+meny|ost|Manchego 6 mnd 150 g|99||3 for 2 · t.o.m. 31/12|7035620008610|Manchego 6 mnd 150 g, Jacobs Utvalgte|Spansk ost av sauemelk.|
+meny|kaffe|Evergood Classic filtermalt 250 g|39.9|69.9|t.o.m. 12/12|7040913336684|Evergood Classic filtermalt 250 g|Evergood Classic – balansert, middels brent.|
+meny|kaffe|Evergood Classic filtermalt 500 g|79.9|129|t.o.m. 12/12|7040913336752|Evergood Classic filtermalt 500 g|Evergood Classic – balansert, middels brent.|
+meny|kaffe|Evergood Dark Roast filtermalt 250 g|39.9|74.9|t.o.m. 12/12|7040913336790|Evergood Dark Roast filtermalt 250 g|Mørkbrent filterkaffe.|
+meny|kaffe|Evergood Classic kokmalt 500 g|79.9|139|t.o.m. 12/12|7040913336769|Evergood Classic kokmalt 500 g|Grovmalt kaffe til kokekaffe.|
+meny|kaffe|Evergood Classic hele bønner 500 g|79.9|129|t.o.m. 12/12|7040913336776|Evergood Classic hele bønner 500 g|Hele bønner – mal selv for friskest smak.|
+meny|kaffe|Evergood Espresso hele bønner 500 g|99|179|t.o.m. 12/12|7040913337513|Evergood Espresso hele bønner 500 g|Mørkbrent espressokaffe, hele bønner.|
+meny|kaffe|Evergood koffeinfri filtermalt 250 g|39.9|72.9|t.o.m. 12/12|7040913336714|Evergood koffeinfri filtermalt 250 g|Koffeinfri filterkaffe.|
+meny|kaffe|Evergood Juleblanding filtermalt 200 g|39.9|64.9|t.o.m. 12/12|7040913336783|Evergood Juleblanding filtermalt 200 g|Sesongblanding for jul.|
+meny|kaffe|Evergood kaffekapsler 16 stk|49.9|73.9|t.o.m. 12/12|7040913337445|Evergood Classic kaffekapsler 16 stk|Kaffekapsler til kapselmaskin – sjekk at de passer din maskin.|
+meny|kaffe|Farmers Coffee filtermalt 250 g|39.9|74.9|t.o.m. 12/12|7040913336820|Farmers Coffee filtermalt 250 g|Fairtrade-kaffe, middels brent.|
+meny|kaffe|Farmers Coffee hele bønner 500 g|79.9|139|t.o.m. 12/12|7040913336837|Farmers Coffee hele bønner Fairtrade 500 g|Hele bønner – mal selv for friskest smak.|
+europris|kaffe|Gimoka Sublime kaffekapsler 10 pk|36.9||3 for 100 kr for medlemmer||10 pk|Kaffekapsler til kapselmaskin – sjekk at de passer din maskin.|
+meny|palegg|Kokt skinke ekte 90 g Finsbråten|39.9|53.5|t.o.m. 12/12|7025050023246|Kokt skinke ekte 90 g, Finsbråten|Skivet skinke til brødskiva.|
+meny|palegg|Juleskinke skivet 90 g Finsbråten|39.9|53.9|t.o.m. 12/12|7025050023260|Juleskinke skivet 90 g, Finsbråten|Juleskinke – mild, røkt skinke til jul.|
+meny|palegg|Kyllingfilet spicy pålegg 90 g|39.9|54.5|t.o.m. 12/12|7025050019751|Kyllingfilet spicy pålegg 90 g, Finsbråten|Egg til frokost og baking.|
+meny|palegg|Bacon original 120 g Finsbråten|34.9|43.9|t.o.m. 12/12|7025050043367|Bacon Original 120 g, Finsbråten|Røkt bacon i skiver.|
+meny|palegg|Kokt skinke 100 g Jacobs Utvalgte|57.5||3 for 2 · t.o.m. 31/12|7035620063688|Kokt skinke 100 g, Jacobs Utvalgte|Skivet skinke til brødskiva.|
+meny|palegg|Salami Milano 80 g Jacobs Utvalgte|76.9||3 for 2 · t.o.m. 31/12|7035620019760|Salami Milano 80 g, Jacobs Utvalgte|Lufttørket salami.|
+meny|middag|Peppes Pizza (flere varianter)|59.9|82|t.o.m. 12/12|7034280009579||Frossenpizza fra Peppes.|
+meny|middag|Toro gryter (Jeger, Meksikansk, Tikka m.fl.)|34.9|44.9|t.o.m. 12/12|7039010613040|Toro gryte, f.eks. Jegergryte 99 g|Middagspose – du tilsetter kjøtt og grønnsaker.|
+meny|middag|Medisterkaker 800 g Gilde|74.9|107|t.o.m. 31/12|7037204726477|Medisterkaker 800 g, Gilde|Medisterkaker – til julemiddag eller hverdags med surkål.|
+meny|middag|Wienerpølser 560 g Finsbråten|89|109|t.o.m. 12/12|7025050012004|Wienerpølser 560 g, Finsbråten|Wienerpølser – rask middag.|
+meny|middag|Torskeloin ca. 250 g|109.8|137.25|t.o.m. 31/12|1932|Torskeloin uten skinn ca. 250 g|Torskeloin uten skinn og bein.|
+meny|middag|Laks loin small ca. 280 g Salma|125.22|156.52|t.o.m. 31/12|2364263400006|Laks loin small ca. 280 g, Salma|Laks – stekes i panne eller ovn på ca. 15 minutter.|
+meny|middag|Angusburger ca. 130 g|29.9|36.9|t.o.m. 31/12|9418|Angusburger ca. 130 g per stykk|Angusburger – stekes på grill eller i panne.|
+meny|chips|Potetchips tykke 150 g Jacobs Utvalgte (4 smaker)|37.9||3 for 2 · t.o.m. 31/12|7035620050985|Potetchips tykke 150 g, Jacobs Utvalgte|Tykke potetchips.|
+meny|chips|Søtpotetchips havsalt 100 g Jacobs|44.9||3 for 2 · t.o.m. 31/12|7035620050664|Søtpotetchips tykke havsalt 100 g, Jacobs Utvalgte|Tykke chips av søtpotet.|
+meny|chips|Pops Original 180 g|39.9|49.9|t.o.m. 02/01|7310350505159|Pops Original 180 g|Sjokoladesnacks fra Cloetta.|
+kiwi|melk|First Price egg|59.9|||7035620050688||Egg til frokost og baking.|1
+kiwi|brod|Kornbrød|29.9|46.9||7071848103102||Brød til frokost og matpakke.|1
+kiwi|brod|Grovt surdeigsbrød|29.9|46.9||||Brød til frokost og matpakke.|
+kiwi|brod|Spelt- og solsikkebrød|24.9|38.9||7071848103089||Brød til frokost og matpakke.|1
+kiwi|brod|Speltbrød|22.9|34.9||7071848103089||Brød til frokost og matpakke.|1
+kiwi|brod|Flatbrød|38.9|45.4|t.o.m. 31/12|7035380002613||Tørt flatbrød – passer til pinnekjøtt og spekemat.|1
+kiwi|ost|Gräddost|29.9|||7038010018428||Mild og kremet gulost.|1
+kiwi|ost|Julebrunost|49.9|||7038010029073||Krydret julebrunost.|1
+kiwi|ost|Camembert / Brie|34.9|||7038010020698||Myk hvitmuggost – fin på ostebrettet.|1
+kiwi|ost|Selbu Blå|34.9|||7038010021121||Blåmuggost med kraftig smak.|1
+kiwi|ost|Edamer|138|||7038010016851||Mild, fast gulost – god på brødskiva.|1
+kiwi|kaffe|Evergood kaffe 500 g|77.9|122.9||7040913336752|500 g|Evergood Classic – balansert, middels brent.|
+kiwi|kaffe|Evergood kaffe 250 g|39.9|||7040913336684|250 g|Evergood Classic – balansert, middels brent.|
+kiwi|palegg|Skinke / porchetta / krydderskinke|29.9|||7035620063688||Krydderblanding på kvern – til steking og grilling.|1
+kiwi|palegg|Salame Milano|39.9|||7035620019760||Lufttørket salami.|1
+kiwi|palegg|Jamón serrano|39.9|||7035620057298||Lufttørket spansk skinke.|1
+kiwi|palegg|Prosciutto crudo|39.9|||8028257013361||Lufttørket italiensk skinke.|1
+kiwi|palegg|Roastbiff|59.9|||7037204740640||Skivet roastbiff av storfe.|1
+kiwi|palegg|Juleskinke|69.9|||7025050023260||Juleskinke – mild, røkt skinke til jul.|1
+kiwi|palegg|Ribberull|49.9|||7037206100060||Pålegg av ribbeside – klassisk julepålegg.|1
+kiwi|palegg|Spekeskinke|99|||7058040459701||Spekeskinke – lufttørket og saltet.|1
+kiwi|palegg|First Price sylte i skiver|34.8|||2301202200006||Julesylte – tradisjonelt julepålegg.|1
+kiwi|palegg|Julesylte|69.9|||2301202200006||Julesylte – tradisjonelt julepålegg.|1
+kiwi|palegg|Ørret røkt skivet|46.9|||7035620063770||Røkt ørret i skiver.|1
+kiwi|palegg|First Price sursild|39.9|||7090019510204||Sursild – klassisk på julebordet.|1
+kiwi|middag|Pizza Grandiosa|29.9|||7039010019804||Frossenpizza – klassisk fredagsmiddag.|
+kiwi|middag|Peppes Pizza|39.9|67.9||7034280009579||Frossenpizza fra Peppes.|
+kiwi|middag|Laksefilet|149|169|t.o.m. 31/12|7035620087509||Laks – stekes i panne eller ovn på ca. 15 minutter.|1
+kiwi|middag|Folks stekte medisterkaker|49.9|||7037204726477||Medisterkaker – til julemiddag eller hverdags med surkål.|1
+kiwi|middag|Medisterkaker|73.9|||7037204726477||Medisterkaker – til julemiddag eller hverdags med surkål.|1
+kiwi|middag|Medisterdeig|37.9|||7020097005514||Medisterdeig – lag egne medisterkaker.|1
+kiwi|middag|Ribbenstek svin|149|||2313500500009||Ribbe til julemiddagen.|1
+kiwi|middag|Ribbe svin|99|||2313500500009||Ribbe til julemiddagen.|1
+kiwi|middag|First Price tynnribbe svin|99|||7467||Ribbe til julemiddagen.|1
+kiwi|middag|First Price tynnribbe, fryst|59|||7467||Ribbe til julemiddagen.|1
+kiwi|middag|Gilde tynnribbe svin|169|||7467||Ribbe til julemiddagen.|
+kiwi|middag|Gilde ribbe svin|119|||2313500500009||Ribbe til julemiddagen.|
+kiwi|middag|Pinnekjøtt|199||fra-pris, flere varianter|2365645100002||Pinnekjøtt – tradisjonell julemiddag.|1
+kiwi|middag|Gilde pinnekjøtt|359|||2365645100002||Pinnekjøtt – tradisjonell julemiddag.|
+kiwi|middag|Lutefisk i stykker|99|||2376088200006||Lutefisk – tradisjonell julemiddag.|1
+kiwi|middag|Kalkunfilet|259|||7039610032845||Kalkunfilet – til ovnen.|1
+kiwi|middag|Lapskaus|14.9|24.9||7039610002046||Ferdig lapskaus – varmes på få minutter.|1
+kiwi|middag|Pommes frites|23.9|39.9||7035620003936||Frosne pommes frites til ovn eller frityr.|1
+kiwi|middag|Julepølse|29.9|||7025050013162||Julepølse – til ribbe og julemiddag.|1
+kiwi|middag|First Price julepølse|24.9|||7025050013162||Julepølse – til ribbe og julemiddag.|1
+kiwi|middag|Vossakorv|19.9|||7090040560070||Røkt vossakorv – julepølse fra Voss.|1
+kiwi|middag|Gilde juleskinke|199|||7025050023260||Juleskinke – mild, røkt skinke til jul.|
+kiwi|middag|Laks røkt halvside|149|||7035620027284||Røkt laks – til smørbrød og julebord.|1
+kiwi|chips|Maarud potetgull|24.9|41.9||||Poteter til middag.|
+kiwi|frukt|Gartner poteter 900 g|19.9|29.9||4073|900 g|Poteter til middag.|1
+kiwi|frukt|Klementiner|19.9|||4055||Søte klementiner – julens frukt.|
+kiwi|frukt|First Price klementiner|14.9|||4055||Søte klementiner – julens frukt.|
+kiwi|frukt|Hodekål|9.9|16.9||3166||Hodekål – til fårikål, salat og stuing.|1
+kiwi|frukt|Gartner rødkål|9.9|24.9||ic-38||Rødkål til julemiddagen.|
+kiwi|frukt|Gartner kålrot|19.9|34.9||4747||Kålrot – til stappe og middag.|1
+kiwi|frukt|Gartner kinakål|19.9|34.9||7040513401553||Kinakål – mild og sprø.|1
+kiwi|frukt|Gartner spisskål|16.9|19.9||7040513909523||Spisskål – søt og mild.|1
+kiwi|frukt|Gartner rosenkål|19.9|46.9||7040513904665||Rosenkål – fin til julemiddagen.|1
+kiwi|frukt|Gartner rødløk|16.9|19.9||7040514501634||Rødløk til salat og matlaging.|1
+kiwi|frukt|Gartner mandelpoteter|19.9|59.9||7040512020458||Poteter til middag.|1
+kiwi|frukt|Gartner rødbeter|8.9|19.9||7072245000209||Rødbeter – til salat og julebord.|1
+kiwi|frukt|Purre|27.9|29.9||4629||Purre til suppe og gryter.|1
+kiwi|frukt|Sprø salat / salatblanding|19.9|||7023026089425||Salatblanding – vasket og klar.|1
+kiwi|frukt|Gartner urter|19.9|||7027620012001||Ferske urter i potte.|1
+kiwi|frukt|Gartner betemiks|27.9|39.9||||Blanding av rødbeter og andre rotgrønnsaker.|
+kiwi|frukt|Gartner rotmiks|27.9|29.9||||Blanding av rotgrønnsaker til ovn eller gryte.|
+kiwi|frukt|Brokkolitopper, fryst|12.9|21.9||7035620055706||Frossen brokkoli.|1
+kiwi|frukt|Brokkoliblanding, fryst|15.9|26.9||||Frossen brokkoli.|
+kiwi|frukt|Erter, fryst|8.9|14.9||||Frosne erter.|
+kiwi|frukt|Aspargesbønner, fryst|11.9|19.9||7040518231056||Frosne aspargesbønner.|1
+rema|melk|Tine kremfløte 37 %|17.9|||7038010041914||Kremfløte 37 % – til saus, dessert og krem.|
+rema|melk|Tine meierismør|44.9|61.4||7038010010187||Smør av fløte – til brødskiva og steking.|
+rema|brod|Håndverkbrød|39.9|||||Brød til frokost og matpakke.|
+rema|ost|Edamer|139|179||7038010016851||Mild, fast gulost – god på brødskiva.|1
+rema|ost|Edamer vellagret|149.9|199||7038010016882||Vellagret edamer med fyldigere smak.|1
+rema|ost|Synnøve lettost|109.9|||2382667600006||Lett gulost med 16 % fett.|
+rema|ost|Tine julebrunost|49.9|64.9||7038010029073||Krydret julebrunost.|
+rema|kaffe|Friele Frokostkaffe 500 g|77.9|||7037150153013|500 g|Friele Frokostkaffe – mild klassiker.|
+rema|kaffe|Friele Frokostkaffe 250 g|39.9|||7037150123016|250 g|Friele Frokostkaffe – mild klassiker.|
+rema|palegg|Nordfjord strynskinke|99|||||Spekeskinke fra Stryn.|
+rema|palegg|Spekepølser|49.9|64.9||7058040454805||Spekepølse i skiver.|1
+rema|palegg|Serrano Gran Reserva|59.9|||7035620057298||Lufttørket spansk skinke.|1
+rema|palegg|Solvinge kyllingprodukter|59.9|78.9||7039610010232||Gjelder utvalgte kyllingprodukter – se butikken.|1
+rema|palegg|Gode Hav peppermakrell|29.9|33.9||1874||Pepper på kvern.|1
+rema|middag|Grandiosa Original|29.9|39.9||7039010019804||Frossenpizza – klassisk fredagsmiddag.|
+rema|middag|Solvinge kyllingfilet|109.9|138||7090013751832||Kyllingfilet – rask og allsidig middag.|1
+rema|middag|Solvinge kylling lårfilet|109.9|||7090013751511||Saftig kylling lårfilet.|1
+rema|middag|Laksefilet fersk|159.9|||7035620087509||Laks – stekes i panne eller ovn på ca. 15 minutter.|1
+rema|middag|Hjertefiskekaker|59.9|||||Fiskekaker – rask hverdagsmiddag.|
+rema|middag|Urtemarinert ytrefilet av svin|69.9|79.9||7020099000500||Marinert svineytrefilet – klar for ovnen.|1
+rema|middag|Nordfjord kjøttkaker|59.9|||7037204726255||Kjøttkaker – klassisk middag med brun saus.|1
+rema|middag|Medisterkaker|69.9|||7037204726477||Medisterkaker – til julemiddag eller hverdags med surkål.|1
+rema|middag|Prior hel kalkun|79|||2323568000007||Hel kalkun – til julemiddag.|1
+rema|middag|Prior kalkunfilet|199|||7039610032845||Kalkunfilet – til ovnen.|1
+rema|middag|Prima pinnekjøtt|199|279||2365645100002||Pinnekjøtt – tradisjonell julemiddag.|1
+rema|middag|Urøkt pinnekjøtt|279|299||2365645100002||Pinnekjøtt – tradisjonell julemiddag.|1
+rema|middag|Gilde ribbe kjøttrik|89|149||2313500500009||Ribbe til julemiddagen.|
+rema|middag|Prima ribbe med svor|59|139||2313500500009||Ribbe til julemiddagen.|1
+rema|middag|Prima tynnribbe krydret|99|129||7467||Ribbe til julemiddagen.|1
+rema|middag|Gode Hav røkt laks halvside|189.9|229||7035620027284||Røkt laks – til smørbrød og julebord.|1
+rema|middag|Vossakorv|19.8|||7090040560070||Røkt vossakorv – julepølse fra Voss.|1
+rema|middag|Ternet bacon|42.9|||||Ternet bacon til matlaging.|
+rema|chips|Maarud potetgull|24.9|41.9||||Poteter til middag.|
+rema|chips|Bondens potetchips|49|||||Poteter til middag.|
+rema|frukt|Bama klementiner|19.9|||4055||Søte klementiner – julens frukt.|
+rema|frukt|Bringebær|29.9|||3276554564429||Friske bringebær.|1
+rema|frukt|Rosenkål|19.9|||7040513904665||Rosenkål – fin til julemiddagen.|1
+rema|frukt|Hodekål|9.9|||3166||Hodekål – til fårikål, salat og stuing.|1
+rema|frukt|Bama rødkål|9.9|||ic-38||Rødkål til julemiddagen.|
+rema|frukt|Kålrot|8.9|||4747||Kålrot – til stappe og middag.|1
+rema|frukt|Klasetomat|39.9|||4664||Tomater til salat og matlaging.|1
+rema|frukt|Bama avocado moden 2 pk|29.9|||8718963473206|2 pk|Moden avokado – klar til å spise.|1
+rema|frukt|Bendit røde druer|34.9|||7040511035064||Søte røde druer uten stein.|1
+rema|frukt|Bama mandelpotet|29.9|||7040512020458||Poteter til middag.|1
+rema|frukt|Brokkolini|39.9|||7040513501659||Brokkolini – mild og sprø.|1
+rema|frukt|Bama Crispi Mix|29.9|||7023026089425||Sprø crispisalat.|1
+rema|frukt|Bama kålrotstappe|27.9|||||Kålrot – til stappe og middag.|
+extra|melk|Tine kulturmjølk|24.9|||7038010000737||Syrnet melk – god til frokostblanding og i baking.|
+extra|melk|Tine skumma kulturmjølk|23.9|||7038010002434||Syrnet melk – god til frokostblanding og i baking.|
+extra|melk|Änglamark lettmelk / skummet melk|38|||||Melk til frokost, kaffe og matlaging.|
+extra|melk|Änglamark lettmelk / helmelk|42|||||Melk til frokost, kaffe og matlaging.|
+extra|melk|Tine kremfløte|17.9|||7038010041914||Kremfløte 37 % – til saus, dessert og krem.|
+extra|melk|Tine kremfløte, stor|43.9|58.53||7038010003103||Kremfløte 37 % – til saus, dessert og krem.|
+extra|melk|Tine meierismør|44.9|||7038010010187||Smør av fløte – til brødskiva og steking.|
+extra|melk|Q yoghurt blåbær|12.9|14.9||7048840205523||Blåbæryoghurt – lett mellommåltid.|
+extra|melk|Q lettrømme|20|23.9||7048840000456||Lettrømme 17 % – til taco, dressing og vafler.|
+extra|brod|Coop brød|40|||||Brød til frokost og matpakke.|
+extra|brod|Coop julebrød|19|29.9||||Julebrød med rosiner og sukat.|
+extra|brod|Coop morgenstykker|60|||||Rundstykker til frokost og helgekos.|
+extra|ost|Coop gräddost|39.9|||7038010018428||Mild og kremet gulost.|1
+extra|ost|Tine julebrunost|49.9|||7038010029073||Krydret julebrunost.|
+extra|ost|Tine Edamer|138|||7038010016851||Mild, fast gulost – god på brødskiva.|
+extra|ost|Castello Blue|23.9|28.7||5740200001012||Kremet dansk blåmuggost.|
+extra|kaffe|Friele frokostkaffe 500 g|77.9|||7037150153013|500 g|Friele Frokostkaffe – mild klassiker.|
+extra|kaffe|Friele frokostkaffe 250 g|39.9|||7037150123016|250 g|Friele Frokostkaffe – mild klassiker.|
+extra|palegg|Gilde ribberull|19.9|||7037206100060||Pålegg av ribbeside – klassisk julepålegg.|
+extra|palegg|Xtra ribberull|29.9|||7037206100060||Pålegg av ribbeside – klassisk julepålegg.|1
+extra|palegg|Gilde julesylte / juleskinke|49.9|64.9||2301202200006||Juleskinke – mild, røkt skinke til jul.|
+extra|palegg|Mills julepostei bacon|29.9|||7036110008738||Ternet bacon til matlaging.|
+extra|palegg|Stranda strandaskinke|79.9|89.9||7058040637604||Spekeskinke fra Stranda.|1
+extra|palegg|Coop Oppdal spekeskinke / salami|70|||||Lufttørket salami.|
+extra|palegg|Grilstad bodpølser|79|||||Spekepølser fra Grilstad.|
+extra|palegg|Xtra sylte|26.1|||2301202200006||Julesylte – tradisjonelt julepålegg.|1
+extra|palegg|Xtra sursild|39.9|||7090019510204||Sursild – klassisk på julebordet.|1
+extra|palegg|Delikat julesild|99|||7035620051487||Julesild i lake.|1
+extra|middag|Grandiosa Original|29.9|||7039010019804||Frossenpizza – klassisk fredagsmiddag.|
+extra|middag|Xtra pinnekjøtt|199|||2365645100002||Pinnekjøtt – tradisjonell julemiddag.|1
+extra|middag|Henriettes pinnekjøtt|299|||2365645100002||Pinnekjøtt – tradisjonell julemiddag.|1
+extra|middag|Gilde medisterkaker|73.9|92.38||7037204726477||Medisterkaker – til julemiddag eller hverdags med surkål.|
+extra|middag|Xtra tynnribbe, fryst|59|||7467||Ribbe til julemiddagen.|1
+extra|middag|Coop tynnribbe, fryst|69|||7467||Ribbe til julemiddagen.|1
+extra|middag|Xtra fersk tynnribbe|99|129||7467||Ribbe til julemiddagen.|1
+extra|middag|Coop fersk tynnribbe|119|149||7467||Ribbe til julemiddagen.|1
+extra|middag|Gilde kokt julepølse|29.9|||7025050013162||Julepølse – til ribbe og julemiddag.|
+extra|middag|Gilde julepølse|28.9|||7025050013162||Julepølse – til ribbe og julemiddag.|
+extra|middag|Xtra julepølse|24.9|||7025050013162||Julepølse – til ribbe og julemiddag.|1
+extra|middag|Gilde vossakorv|19.9|||7090040560070||Røkt vossakorv – julepølse fra Voss.|
+extra|middag|Xtra røkt juleskinke|119|||7025050023260||Juleskinke – mild, røkt skinke til jul.|1
+extra|middag|Xtra røkt laks|229|||7035620027284||Røkt laks – til smørbrød og julebord.|1
+extra|chips|Maarud potetgull|24.9|||||Poteter til middag.|
+extra|frukt|Klementiner|19.9|||4055||Søte klementiner – julens frukt.|
+extra|frukt|Xtra klementiner i nett|14.9|||4055||Søte klementiner – julens frukt.|
+extra|frukt|Appelsiner|19.9|||4196||Saftige appelsiner.|1
+extra|frukt|Coop ananas|24.9|||7023026110587||Ananas i biter.|1
+extra|frukt|Coop norske mandelpoteter|14.9|||7040512020458||Poteter til middag.|1
+extra|frukt|Coop norske mandelpoteter, stor pose|39.8|||7040512020458||Poteter til middag.|1
+extra|frukt|Kålrot|8.9|||4747||Kålrot – til stappe og middag.|1
+extra|frukt|Coop crispisalat|24.9|||7040516540235||Salatblanding – vasket og klar.|1
+extra|frukt|Coop snackpaprika|24.9|||||Søte snackpaprika.|
+extra|frukt|Bimi brokkolini|29.9|||7040513501659||Brokkolini – mild og sprø.|1
+meny|frukt|Klementin per stk|2.98|6.74|t.o.m. 31/12|4055|1 stk (ca. 150 g)|Søte klementiner – julens frukt.|
+meny|frukt|Klementiner med blad 750 g|29.9|54.9|t.o.m. 12/12|7039281558941|750 g|Søte klementiner – julens frukt.|
+meny|frukt|Avocado moden 6 pk|39.9|69.9|t.o.m. 12/12|8718963473206|6 pk|Moden avokado – klar til å spise.|
+meny|frukt|Mango Cevita, per stk|29.9|44.9|t.o.m. 12/12|4311||Moden mango.|
+meny|frukt|Epler Pink Lady 6 pk|39.9|59.9|t.o.m. 12/12|7040510887374|6 pk|Sprø epler.|
+meny|frukt|Epler Ambrosia 6 pk Cevita|39.9|59.9|t.o.m. 12/12|7040510879454|6 pk|Sprø epler.|
+meny|frukt|Eple Kissabel 4 pk Cevita|29.9|44.9|t.o.m. 12/12|7039281558316|4 pk|Sprø epler.|
+meny|frukt|Pærer 3 pk Cevita|29.9|44.9|t.o.m. 12/12|7039281558309|3 pk|Saftige pærer.|
+meny|frukt|Kiwi rød 4 pk|34.9|49.9|t.o.m. 12/12|7039281558873|4 pk|Rød kiwi – søtere enn den grønne.|
+meny|frukt|Tomat miniplomme 1 kg|49.9|99|t.o.m. 12/12|6111265670267|1 kg|Tomater til salat og matlaging.|
+meny|frukt|Morenepoteter gule 650 g Bjertnæs & Hoel|29.9|34.9|t.o.m. 31/12|7090037180045|650 g|Poteter til middag.|
+meny|frukt|Morenepoteter store gule 1,5 kg Bjertnæs & Hoel|29.9|39.9|t.o.m. 31/12|7090037180144|1,5 kg|Poteter til middag.|
+meny|frukt|Perlepoteter 400 g Bjertnæs & Hoel|29.9|34.9|t.o.m. 31/12|7090037180052|400 g|Poteter til middag.|
+europris|kaffe|Löfbergs kaffebønner|229||t.o.m. 31/12|||Filtermalt kaffe til traktekanne.|
+extra|torr|Regal siktet hvetemel|19.9|||7044410110310||Siktet hvetemel til baking.|1
+meny|torr|Potetkrydder 30 g Jacobs Utvalgte|47.9||3 for 2 · t.o.m. 31/12|7035620055492|30 g|Krydderblanding på kvern – til steking og grilling.|
+meny|torr|Fiskekrydder 60 g Jacobs Utvalgte|47.9||3 for 2 · t.o.m. 31/12|7035620053771|60 g|Krydderblanding på kvern – til steking og grilling.|
+meny|torr|Kyllingkrydder 55 g Jacobs Utvalgte|47.9||3 for 2 · t.o.m. 31/12|7035620053719|55 g|Krydderblanding på kvern – til steking og grilling.|
+meny|torr|Fire Pepper 35 g Jacobs Utvalgte|49.9||3 for 2 · t.o.m. 31/12|7035620056086|35 g|Pepper på kvern.|
+meny|torr|Kanel malt 30 g Jacobs Utvalgte|49.9||3 for 2 · t.o.m. 31/12|7035620047824|30 g|Malt kanel til baking og grøt.|
+meny|torr|Ristet pepper hel 55 g Jacobs Utvalgte|47.9||3 for 2 · t.o.m. 31/12|7035620055911|55 g|Pepper på kvern.|
+meny|torr|Urtesalt 50 g Jacobs Utvalgte|47.9||3 for 2 · t.o.m. 31/12|7035620052484|50 g|Smakssatt salt på kvern.|
+meny|torr|Chilisalt røkt 105 g Jacobs Utvalgte|45.9||3 for 2 · t.o.m. 31/12|7035620052095|105 g|Smakssatt salt på kvern.|
+meny|torr|Grillkrydder Dry Rub 50 g Jacobs Utvalgte|19.9|45.9|3 for 2 · t.o.m. 31/12|7035620056338|50 g|Krydderblanding på kvern – til steking og grilling.|
+meny|torr|Biffkrydder Dry Rub 50 g Jacobs Utvalgte|43.9||3 for 2|7035620053313|50 g|Krydderblanding på kvern – til steking og grilling.|
+meny|melk|Tzatziki 150 g Jacobs Utvalgte|33.5||3 for 2 · t.o.m. 31/12|7035620059834|150 g|Yoghurtdip med agurk og hvitløk.|
+rema|melk|Tzatziki|34.9|||7035620031496||Yoghurtdip med agurk og hvitløk.|1
+holdbart|palegg|Salami 200 g|39.9|63|Nettbutikk · kort holdbarhet|hb-0011079|200 g|Lufttørket salami i skiver.|
+holdbart|palegg|Spekeskinke XL 250 g|74.9|125|Nettbutikk · kort holdbarhet|hb-0010231|250 g|Spekeskinke – lufttørket og saltet.|
+holdbart|palegg|Rødvinspølse 200 g|69.9||Nettbutikk · kort holdbarhet|hb-0010647|200 g|Spekepølse med rødvin.|
+holdbart|palegg|Stabbur-Makrell grovhakket 170 g|29.9|37.9|Nettbutikk · kort holdbarhet|hb-0010838|170 g|Makrell i tomat – klassisk på brødskiva.|
+holdbart|palegg|Stabbur-Makrell tomat og basilikum|24.9|32.9|Nettbutikk · kort holdbarhet|hb-0010196||Makrell i tomat med basilikum.|
+holdbart|palegg|Tunfisk i solsikkeolje 210 g|44.9||Nettbutikk · kort holdbarhet|hb-0008808|210 g|Tunfisk til salat og pålegg.|
+holdbart|middag|Toro Bali kyllinggryte XL 118 g|34.9|54.9|Nettbutikk · kort holdbarhet|hb-0010943|118 g|Middagspose – du tilsetter kylling og grønnsaker.|
+holdbart|middag|Toro Bali kyllinggryte 91 g|24.9|42|Nettbutikk · kort holdbarhet|hb-0003935|91 g|Middagspose – du tilsetter kylling og grønnsaker.|
+holdbart|middag|Toro Spansk gryte 81 g|24.9|52|Nettbutikk · kort holdbarhet|hb-0010799|81 g|Middagspose – du tilsetter kjøtt og grønnsaker.|
+holdbart|middag|Toro Tikka Masala gryte 113 g|24.9|40.9|Nettbutikk · kort holdbarhet|hb-0010800|113 g|Middagspose – du tilsetter kylling og grønnsaker.|
+holdbart|middag|Toro Italiensk gryte 176 g|24.9|43.6|Nettbutikk · kort holdbarhet|hb-0010795|176 g|Middagspose – du tilsetter kjøtt og grønnsaker.|
+holdbart|middag|Toro Kyllinggryte Tandoori 80 g|24.9|50.8|Nettbutikk · kort holdbarhet|hb-0010801|80 g|Middagspose – du tilsetter kylling.|
+holdbart|middag|Pizzabunn litt grovere 373 g|29.9|52.9|Nettbutikk · kort holdbarhet|hb-0010789|373 g|Ferdig pizzabunn – fyll på og stek.|
+holdbart|middag|Toro tomatsuppe med makaroni 119 g|12.9|27.3|Nettbutikk · kort holdbarhet|hb-0010922|119 g|Posesuppe – rask lunsj eller lett middag.|
+holdbart|middag|Toro gul ertesuppe 146 g|19.9|30.9|Nettbutikk · kort holdbarhet|hb-0001766|146 g|Posesuppe – rask lunsj eller lett middag.|
+holdbart|middag|Toro kremet spinatsuppe 79 g|24.9|34.6|Nettbutikk · kort holdbarhet|hb-0010233|79 g|Posesuppe – rask lunsj eller lett middag.|
+holdbart|middag|PastaZara spaghetti 500 g|19.9||Nettbutikk · kort holdbarhet|hb-0007946|500 g|Italiensk spaghetti.|
+holdbart|middag|PastaZara tagliatelle 500 g|32.9|39.9|Nettbutikk · kort holdbarhet|hb-0002438|500 g|Italiensk tagliatelle.|
+holdbart|middag|PastaZara linguine 500 g|19.9|27.9|Nettbutikk · kort holdbarhet|hb-0000220|500 g|Italiensk linguine.|
+holdbart|middag|Hasat Baldo ris 1 kg|34.9|49.9|Nettbutikk · kort holdbarhet|hb-0000230|1 kg|Rundkornet ris – fin til risotto og grøt.|
+holdbart|middag|Jasmine ris 5 kg|99.9||Nettbutikk · kort holdbarhet|hb-0009922|5 kg|Jasminris i storpakning.|
+holdbart|middag|ABC nudler biffsmak 300 g|27.9|59.5|Nettbutikk · kort holdbarhet|hb-0000901|300 g|Hurtignudler med biffsmak.|
+holdbart|chips|Kims Juleglede Stjernemix salt 150 g|19.9|39.9|Nettbutikk · kort holdbarhet|hb-0011181|150 g|Saltet snacksmiks fra Kims.|
+holdbart|chips|Potetchips med havsalt 150 g|19.9|39.9|Nettbutikk · kort holdbarhet|hb-0000250|150 g|Håndlagde potetchips med havsalt.|
+holdbart|chips|Maarud Nypotet Kantarell 200 g|14.9|45|Nettbutikk · kort holdbarhet|hb-0009124|200 g|Potetgull med kantarellsmak.|
+holdbart|chips|OLP tortillachips chipotle 170 g|9.9|44.9|Nettbutikk · kort holdbarhet|hb-0010980|170 g|Tortillachips med chipotle.|
+holdbart|chips|Tortillachips chili cheese 170 g|16.9|37.9|Nettbutikk · kort holdbarhet|hb-0010593|170 g|Tortillachips med chili og ost.|
+holdbart|chips|Nice linsechips sour cream & onion 80 g|12.9|22.4|Nettbutikk · kort holdbarhet|hb-0011085|80 g|Chips av linser.|
+holdbart|kaffe|Barista Bros filterkaffe 250 g|36.9|55.9|Nettbutikk · kort holdbarhet|hb-0008606|250 g|Filtermalt kaffe til traktekanne.|
+holdbart|kaffe|Barista Bros Arabica kaffebønner 1 kg|179.9|318|Nettbutikk · kort holdbarhet|hb-0010734|1 kg|Hele bønner – mal selv for friskest smak.|
+holdbart|kaffe|Kimbo Audace kaffebønner 1 kg|229||Nettbutikk · kort holdbarhet|hb-0000341|1 kg|Italienske espressobønner.|
+holdbart|kaffe|Kimbo Crema kaffe 1 kg|249.9||Nettbutikk · kort holdbarhet|hb-0009590|1 kg|Italienske espressobønner.|
+holdbart|kaffe|Aroma Gold Nota Viola kaffekapsler 10 stk|24.9||Nettbutikk · kort holdbarhet|hb-0008320|10 stk|Kaffekapsler til kapselmaskin – sjekk at de passer din maskin.|
+holdbart|torr|Kvelde Mølle pizzamel Tipo 00 1 kg|39.9||Nettbutikk · kort holdbarhet|hb-0009649|1 kg|Finmalt mel til pizza og pasta.|
+holdbart|torr|Jozo fint salt 600 g|12.9|19.9|Nettbutikk · kort holdbarhet|hb-0010695|600 g|Fint bordsalt.|
+holdbart|torr|Herbamare havsalt 125 g|29.9|66.7|Nettbutikk · kort holdbarhet|hb-0010945|125 g|Havsalt med urter og grønnsaker.|
+holdbart|torr|Blue Dragon black pepper 120 g|9.9|19.9|Nettbutikk · kort holdbarhet|hb-0009765|120 g|Sort pepper.|
+holdbart|torr|Krydderkvern sort pepper 45 g|29.9||Nettbutikk · kort holdbarhet|hb-0010020|45 g|Sort pepper på kvern.|
+holdbart|torr|Slåtto pizzakrydder 350 g|119.9|137|Nettbutikk · kort holdbarhet|hb-0010770|350 g|Pizzakrydder i storpakning.|
+holdbart|torr|Kjøttbuljong pulverboks 250 g|29.9||Nettbutikk · kort holdbarhet|hb-0011127|250 g|Buljongpulver til saus, suppe og gryte.|
+oda|melk|Tine Skummet Kulturmjølk 1 kg|19.36|24.2|-20 % · maks 10 per kunde · nettbutikk|7038010002434|Fettfri, 1 kg, Tine|Skummet kulturmelk – syrnet og fettfri.|
+oda|melk|Tine Kulturmjølk 1 kg|21.44|26.8|-20 % · maks 10 per kunde · nettbutikk|7038010000737|1000 g, Tine|Kulturmelk – syrnet melk til frokost og grøt.|
+oda|melk|Tine Økologisk kefir 1 kg|25.12|31.4|-20 % · maks 10 per kunde · nettbutikk|od-12028|1000 g, Tine|Økologisk kefir – syrnet melkedrikk.|
+oda|melk|Tine Ekte meierismør 500 g|45.5|61.4|Maks 3 til nedsatt pris · nettbutikk|7038010010187|500 g, Tine|Smør til brødskiva, steking og baking.|
+oda|melk|Tine Kremfløte 3 dl|18.5|27.9|Maks 3 til nedsatt pris · nettbutikk|7038010041914|3 dl, Tine|Kremfløte 37 % – til saus, dessert og krem.|
+oda|melk|Q Kremfløte 0,3 l|18.5|27.9|Maks 3 til nedsatt pris · nettbutikk|od-17737|0,3 l, Q-meieriene|Kremfløte 37 % – til saus, dessert og krem.|
+oda|melk|Tine Kremfløte 37 % 7,5 dl|44.5|59.9|Maks 3 til nedsatt pris · nettbutikk|7038010003103|37 %, 7,5 dl, Tine|Kremfløte 37 % – til saus, dessert og krem.|
+oda|melk|Tine Kesam mager vanilje 420 g|28.72|35.9|-20 % · maks 10 per kunde · nettbutikk|od-2227|Vanilje, 420 g, Tine|Kesam med vanilje – til frokost og dessert.|
+oda|brod|Korn Bakeri Fransk bondebrød 700 g|47.92|59.9|-20 % · maks 10 per kunde · nettbutikk|od-29445|700 g, Korn Bakeri|Håndverksbrød med sprø skorpe.|
+oda|brod|Korn Bakeri Dansk rugbrød 750 g|47.92|59.9|-20 % · maks 10 per kunde · nettbutikk|od-30258|750 g, Korn Bakeri|Saftig surdeigsrugbrød med litt syrlig smak.|
+oda|brod|Døgnvill Burgerbrød 360 g|39.5|44.9|2 for 79 kr · nettbutikk|od-32111|360 g, Døgnvill|Burgerbrød – har vært fryst.|
+oda|brod|Staur Multibrød fine 4 stk|31.67|35.9|3 for 95 kr · nettbutikk|od-36159|4 stk, 320 g, Staur Fjellbakeri|Små hvetebrød med surdeig – til middag og lunsj.|
+oda|brod|Staur Pitabrød hvete 5 stk|20|24.8|3 for 60 kr · nettbutikk|od-36161|5 stk, 400 g, Staur Fjellbakeri|Pitabrød til fyll – ca. 15 cm.|
+oda|brod|Staur Pitabrød fullkorn 4 stk|26.33|30.9|3 for 79 kr · nettbutikk|od-66469|4 stk, 320 g, Staur|Pitabrød av fullkorn – ca. 15 cm.|
+oda|brod|Staur Steinovnsbakt nanbrød 2 pk|28.33|32.9|3 for 85 kr · nettbutikk|od-66468|2 pk, 260 g, Staur|Nanbrød – til gryter og indisk mat.|
+oda|brod|Staur Pizzabunn hvete 2 stk|35|39.9|3 for 105 kr · nettbutikk|od-36162|2 stk, ca. 29 cm, 360 g|Ferdige pizzabunner – bare å fylle på.|
+oda|brod|Staur Pizzabunn hvete 4 stk|31.67|35.9|3 for 95 kr · nettbutikk|od-36163|4 stk, ca. 16 cm|Små pizzabunner – fine til barna.|
+oda|brod|Staur Piadina hvete 4 stk|31.67|34.9|3 for 95 kr · nettbutikk|od-56801|4 stk, 220 g|Italiensk flatbrød – til wraps og fyll.|
+oda|brod|Nærbakst Store lussekatter 5 stk|94.5|129|2 for 189 kr · nettbutikk|od-30892|5 stk, Nærbakst|Lussekatter med safran – til advent.|
+oda|brod|Korn Bakeri Julekake 450 g|15.9|29.5|Maks 3 til nedsatt pris · nettbutikk||450 g, Korn Bakeri|Julekake med rosiner og sukat.|
+oda|ost|Synnøve Gulost skivet 285 g|47.5|53.5|2 for 95 kr · nettbutikk|od-4822|285 g, Synnøve|Skivet gulost – klar til brødskiva.|
+oda|ost|Tine Edamer vellagret 850 g|132|199|Maks 3 til nedsatt pris · nettbutikk|7038010016882|850 g, Tine|Vellagret Edamer – fyldig og aromatisk.|
+oda|ost|Tine Edamer 850 g|122|179|Maks 3 til nedsatt pris · nettbutikk|7038010016851|850 g, Tine|Norsk Edamer fra Ørsta – smakfull ost.|
+oda|ost|Tine Gräddost 380 g|33.9|62.8|Maks 3 til nedsatt pris · nettbutikk|7038010018428|380 g, Tine|Mild, rund gräddost.|
+oda|ost|Castello Kremostring med pepper 125 g|42.8||3 for 2 · maks 10 per kunde · nettbutikk|od-31118|125 g, Castello|Kremet ost med sort pepper.|
+oda|kaffe|Friele Bryggen mellombrent hele bønner 500 g|132.72|165.9|-20 % · nettbutikk|od-66781|Hele bønner, 500 g, Friele|Mellombrent kaffe – hele bønner.|
+oda|kaffe|Löfbergs Mellanrost filtermalt 450 g|95.12|118.9|-20 % · maks 10 per kunde · nettbutikk|od-68499|450 g, Löfbergs|Mellombrent filtermalt kaffe.|
+oda|kaffe|Löfbergs Mellanrost Perfekt med melk 450 g|99.2|124|-20 % · maks 10 per kunde · nettbutikk|od-68501|450 g, Löfbergs|Filtermalt kaffe laget for å drikkes med melk.|
+oda|kaffe|Löfbergs Kharisma filtermalt 450 g|99.2|124|-20 % · maks 10 per kunde · nettbutikk|od-68503|Mørkbrent, 450 g, Löfbergs|Mørkbrent filtermalt kaffe.|
+oda|kaffe|Friele Lofoten hele bønner 225 g|69.6|87|-20 % · nettbutikk|od-68601|Hele bønner, mellombrent, 225 g|Mellombrente kaffebønner.|
+oda|kaffe|Friele Christiania espresso hele bønner 225 g|69.6|87|-20 % · nettbutikk|od-68634|Hele bønner, arabica, 225 g|Espressobønner av arabica.|
+oda|kaffe|Nord Økologiske kaffebønner Organic filter 250 g|101.43|144.9|-30 % · nettbutikk|od-32849|250 g, Nord Brenneri|Økologiske kaffebønner til filterkaffe.|
+oda|kaffe|Nord Økologiske espressobønner 250 g|101.43|144.9|-30 % · nettbutikk|od-32850|250 g, Nord Brenneri|Økologiske espressobønner.|
+oda|palegg|Solvinge Kyllingfilet basilikum 80 g|22.5|30.4|2 for 45 kr · nettbutikk|od-18076|80 g, Solvinge|Kyllingpålegg med rosmarin og basilikum.|
+oda|palegg|Solvinge Kyllingfilet med paprika 80 g|22.5|29.4|2 for 45 kr · nettbutikk|od-66821|80 g, Solvinge|Kyllingpålegg med paprika.|
+oda|palegg|Solvinge Kyllingpålegg naturell 80 g|22.5|34.9|2 for 45 kr · nettbutikk|od-66824|80 g, Solvinge|Kyllingfilet i skiver – naturell.|
+oda|palegg|Solvinge Kyllingfilet bøkerøkt 80 g|22.5|30.4|2 for 45 kr · nettbutikk|od-66825|80 g, Solvinge|Bøkerøkt kyllingfilet i skiver.|
+oda|palegg|Strøm-Larsen Torshovskinke 150 g|67.04|83.8|-20 % · nettbutikk|od-18454|150 g, Strøm-Larsen|Kokt skinke i skiver.|
+oda|palegg|Strøm-Larsen Mortadella i skiver 150 g|39.92|49.9|-20 % · nettbutikk|od-18478|150 g, Strøm-Larsen|Mortadella i skiver.|
+oda|palegg|Strøm-Larsen Bøkerøkt kalkunskinke 150 g|55.92|69.9|-20 % · nettbutikk|od-23698|150 g, Strøm-Larsen|Bøkerøkt kalkunskinke i skiver.|
+oda|palegg|Strøm-Larsen Bogskinke bøkerøkt 150 g|41.52|51.9|-20 % · nettbutikk|od-66143|150 g, Strøm-Larsen|Bøkerøkt bogskinke i skiver.|
+oda|palegg|Stranda Fjordskinke 200 g|95.84|119.8|-20 % · maks 10 per kunde · nettbutikk|od-21898|200 g, Stranda|Spekeskinke i skiver.|
+oda|palegg|Stranda Fjordskinke 70 g|39.52|49.4|-20 % · maks 10 per kunde · nettbutikk|od-31460|70 g, Stranda|Spekeskinke i skiver.|
+oda|palegg|Stranda Spekeskinkeflak 150 g|40.24|50.3|-20 % · maks 10 per kunde · nettbutikk|od-61570|150 g, Stranda|Flak av spekeskinke – til salat og pasta.|
+oda|palegg|TIND Vellagra coppaskinke 80 g|59.52|74.4|-20 % · maks 10 per kunde · nettbutikk|od-36684|80 g, TIND|Vellagret coppa i skiver.|
+oda|palegg|Mills Remulade tube 160 g|19.9|37.4|Maks 3 til nedsatt pris · nettbutikk|od-565|Tube, 160 g, Mills|Remulade – til fiskekaker og pølser.|
+oda|palegg|Nugatti Original 500 g|30.5|39.4|Maks 3 til nedsatt pris · nettbutikk|od-1117|500 g|Sjokoladepålegg med hasselnøtter.|
+oda|palegg|Sjokade Den Originale 450 g|25.5|34.9|Maks 3 til nedsatt pris · nettbutikk|od-6541|450 g, Orkla|Sjokoladepålegg.|
+oda|palegg|Mills Julerødbetsalat 350 g|31.9|44.9|Maks 3 til nedsatt pris · nettbutikk|od-65443|350 g, Mills|Rødbetsalat – til julebordet.|
+oda|palegg|Lofoten Einerrøkt laks skivet 100 g|59|67.4|Salg · maks 10 per kunde · nettbutikk|od-30931|Skivet, 100 g, Lofoten|Einerrøkt laks i skiver.|
+oda|palegg|Lofoten Einerrøkt ørret skivet 100 g|59|69.8|Salg · maks 10 per kunde · nettbutikk|od-30932|Skivet, 100 g, Lofoten|Einerrøkt ørret i skiver.|
+oda|palegg|Lofoten Einerrøkt laks skivet 220 g|99.9|115|Salg · maks 10 per kunde · nettbutikk|od-64286|Skivet, 220 g, Lofoten|Einerrøkt laks i skiver.|
+oda|palegg|Lofoten Einerrøkt ørret skivet 220 g|99.9|138.9|Salg · maks 10 per kunde · nettbutikk|od-64287|Skivet, 220 g, Lofoten|Einerrøkt ørret i skiver.|
+oda|middag|Grandiosa Original 575 g|29.9|59.9|Maks 3 til nedsatt pris · nettbutikk|7039010019804|575 g|Norges klassiske frossenpizza.|
+oda|middag|Fjordland Risgrøt 460 g|20.5|34.5|Maks 3 til nedsatt pris · nettbutikk|od-98|460 g, Fjordland|Ferdig risgrøt – varmes opp.|
+oda|middag|Fjordland Risgrøt 970 g|30.5|54.9|Maks 3 til nedsatt pris · nettbutikk|od-16786|970 g, Fjordland|Ferdig risgrøt – varmes opp.|
+oda|middag|Gilde Vossakorv 350 g|22.9|42.9|Maks 3 til nedsatt pris · nettbutikk|7090040560070|350 g, Gilde|Vossakorv – til julemat og stuing.|
+oda|middag|Nordfjord Vossakorv 350 g|20|39.9|Maks 3 til nedsatt pris · nettbutikk|od-27044|350 g, Nordfjord|Vossakorv – krydret og bøkerøkt.|
+oda|middag|Gilde Medisterkaker 800 g|69.9|99.9|Maks 3 til nedsatt pris · nettbutikk|7037204726477|800 g, Gilde|Medisterkaker – til julemiddag eller hverdags med surkål.|
+oda|middag|Prima Medisterkaker 800 g|43.9|63.9|Maks 3 til nedsatt pris · nettbutikk|7037204726477|800 g, Prima|Medisterkaker – til julemiddag eller hverdags med surkål.|1
+oda|middag|Prima Lutefiskbacon 400 g|48.5|60.6|Maks 3 til nedsatt pris · nettbutikk||400 g, Prima|Bacon i terninger – til lutefisken.|
+oda|middag|Prima Kokt juleskinke ca. 1,05 kg|119.7|178.9|Maks 3 til nedsatt pris · nettbutikk|7025050023260|ca. 1,05 kg, Prima|Kokt juleskinke – klar til servering.|1
+oda|middag|Sørlandskjøtt Pinnekjøtt urøkt ca. 1,2 kg|142.8|334.8|Maks 3 til nedsatt pris · nettbutikk|2365645100002|Urøkt, ca. 1,2 kg|Pinnekjøtt – tradisjonell julemiddag.|1
+oda|middag|Sørlandskjøtt Pinnekjøtt røkt ca. 1,2 kg|277.5|349|Maks 3 til nedsatt pris · nettbutikk|2365645100002|Røkt, ca. 1,2 kg|Pinnekjøtt – tradisjonell julemiddag.|1
+oda|middag|Tynnribbe fryst ca. 2,35 kg|138.7|329.5|Maks 2 til nedsatt pris · nettbutikk|7467|Rutet svor, ca. 2,35 kg|Ribbe til julemiddagen.|1
+oda|middag|Tynnribbe krydret fersk ca. 2,25 kg|224.9|290.3|Maks 2 til nedsatt pris · nettbutikk|7467|Rutet svor, ca. 2,25 kg|Ribbe til julemiddagen.|1
+oda|middag|Old El Paso Tortillas fullkorn large 6 stk|26.53|37.9|-30 % · maks 10 per kunde · nettbutikk|od-7132|6 stk, 23 cm, 350 g|Tortillas til taco og wraps.|
+oda|middag|Old El Paso Tortillas original medium 8 stk|19.11|27.3|-30 % · maks 10 per kunde · nettbutikk|od-7135|8 stk, 20 cm, 326 g|Tortillas til taco og wraps.|
+oda|middag|Old El Paso Tortillas hvete large 8 stk|36.12|51.6|-30 % · maks 10 per kunde · nettbutikk|od-7369|8 stk, 23 cm, 467 g|Tortillas til taco og wraps.|
+oda|middag|Old El Paso Taco Sauce medium 230 g|10.43|14.9|-30 % · maks 10 per kunde · nettbutikk|od-7252|Medium, 230 g|Tacosaus til fredagstacoen.|
+oda|middag|Old El Paso Taco Sauce hot 230 g|15.54|22.2|-30 % · maks 10 per kunde · nettbutikk|od-7258|Hot, 230 g|Sterk tacosaus.|
+oda|middag|Old El Paso Taco Sauce mild 230 g|17.01|24.3|-30 % · maks 10 per kunde · nettbutikk|od-7264|Mild, 230 g|Mild tacosaus.|
+oda|middag|Old El Paso Taco Salsa medium 226 g|15.89|22.7|-30 % · maks 10 per kunde · nettbutikk|od-17458|Medium, 226 g|Salsa til taco.|
+oda|torr|Old El Paso Taco Spice Mix 25 g|7.7|11|-30 % · maks 10 per kunde · nettbutikk|od-8954|25 g|Tacokrydder til kjøttdeigen.|
+oda|torr|Old El Paso Taco Spice Mix 3-pk 75 g|11.83|16.9|-30 % · maks 10 per kunde · nettbutikk|od-26560|3 x 25 g|Tacokrydder til kjøttdeigen.|
+oda|middag|Waldemars Vårruller med kylling 480 g|78.7|104.93|-25 % · maks 10 per kunde · nettbutikk|od-32910|480 g, Waldemars|Vårruller med kylling – stekes i ovn.|
+oda|middag|Waldemars Vårruller med storfekjøtt 480 g|78.7|104.93|-25 % · maks 10 per kunde · nettbutikk|od-32911|480 g, Waldemars|Vårruller med storfe – stekes i ovn.|
+oda|middag|Nora Rødkål 450 g|15.5|20.5|Maks 3 til nedsatt pris · nettbutikk|od-335|450 g, Nora|Ferdig rødkål – til ribbe og pinnekjøtt.|
+oda|middag|Nora Surkål 450 g|8.9|24.9|Maks 3 til nedsatt pris · nettbutikk|od-987|450 g, Nora|Ferdig surkål – til ribbe og medisterkaker.|
+oda|middag|REMA Surkål 450 g|6.5|13.9|Maks 3 til nedsatt pris · nettbutikk|od-8774|450 g|Ferdig surkål – til ribbe og medisterkaker.|
+oda|middag|Toro Kålrabistappe 85 g|25.7|42.9|Maks 3 til nedsatt pris · nettbutikk|od-735|85 g, Toro|Kålrabistappe – til pinnekjøtt.|
+oda|middag|Toro Ertestuing 167 g|20|29.4|Maks 3 til nedsatt pris · nettbutikk|od-6361|Original, 167 g|Ertestuing – til medisterkaker og kjøttkaker.|
+oda|middag|Toro Snarkokt ertestuing 164 g|9.4|28.9|Maks 3 til nedsatt pris · nettbutikk|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+oda|chips|Maarud Potetgull salt & pepper 250 g|25.5|41.9|Maks 3 til nedsatt pris · nettbutikk|od-916|250 g, Maarud|Potetgull med salt og pepper.|
+oda|chips|Maarud Potetgull classic salt 240 g|25.5|41.9|Maks 3 til nedsatt pris · nettbutikk|od-10037|240 g, Maarud|Klassisk saltet potetgull.|
+oda|chips|Old El Paso Nachips 185 g|20.93|29.9|-30 % · maks 10 per kunde · nettbutikk|od-7366|185 g|Tortillachips til taco og dip.|
+oda|chips|Old El Paso Tortillachips chili 185 g|20.93|29.9|-30 % · maks 10 per kunde · nettbutikk|od-11455|185 g|Tortillachips med chili.|
+oda|chips|Old El Paso Tortillachips sea salt 185 g|20.93|29.9|-30 % · maks 10 per kunde · nettbutikk|od-11458|185 g|Tortillachips med havsalt.|
+oda|chips|Old El Paso Tortillachips cheese 185 g|20.93|29.9|-30 % · maks 10 per kunde · nettbutikk|od-27633|185 g|Tortillachips med ost.|
+oda|torr|Toro Muskatnøtt malt 10 g|8.42|9.9|-15 % · nettbutikk|od-6049|10 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Gressløk 5 g|27.97|32.9|-15 % · nettbutikk|od-6055|5 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Provencekrydder 21 g|55.51|65.3|-15 % · nettbutikk|od-6064|21 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Karri 65 g|48.54|57.1|-15 % · nettbutikk|od-6079|65 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Paprika malt 60 g|39.02|45.9|-15 % · nettbutikk|od-6094|60 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Karve hel 20 g|11.39|13.4|-15 % · nettbutikk|od-6112|20 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Korianderfrø malt 20 g|17.43|20.5|-15 % · nettbutikk|od-6142|20 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Basilikum 23 g|52.45|61.7|-15 % · nettbutikk|od-6154|23 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Ingefær malt 15 g|12.07|14.2|-15 % · nettbutikk|od-6160|15 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Kardemomme 46 g|47.43|55.8|-15 % · nettbutikk|od-6169|46 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Gurkemeie 70 g|41.65|49|-15 % · nettbutikk|od-6175|70 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Einebær 41 g|43.01|50.6|-15 % · nettbutikk|od-6181|41 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Hvitløkspulver 87 g|42.16|49.6|-15 % · nettbutikk|od-6196|87 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Piffikrydder 135 g|33.32|39.2|-15 % · nettbutikk|od-6199|135 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Kajennepepper 62 g|63.92|75.2|-15 % · nettbutikk|od-6202|62 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Persille tørket 15 g|28.05|33|-15 % · nettbutikk|od-6208|15 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Estragon 20 g|43.95|51.7|-15 % · nettbutikk|od-6214|20 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Pizzakrydder 25 g|42.25|49.7|-15 % · nettbutikk|od-6220|25 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Rosmarin tørket 42 g|38.08|44.8|-15 % · nettbutikk|od-6229|42 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Dill tørket 32 g|51.09|60.1|-15 % · nettbutikk|od-6232|32 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Laurbærblad hel 3,5 g|8.5|10|-15 % · nettbutikk|od-6238|3,5 g, Toro Krydderiet|Krydder fra Toro Krydderiet.|
+oda|torr|Toro Vaniljestang 1 stk|25.5|36.7|Maks 3 til nedsatt pris · nettbutikk|od-6118|1 stk, Toro|Ekte vaniljestang – til grøt og dessert.|
+oda|torr|Freia Vaniljesukker 175 g|26.3|37.5|Maks 3 til nedsatt pris · nettbutikk|od-217|175 g, Freia|Vaniljesukker til baking.|
+oda|torr|Dr. Oetker Vaniljesukker 140 g|17.5|25|-30 % · maks 10 per kunde · nettbutikk|od-29995|140 g, Dr. Oetker|Vaniljesukker med ekte bourbonvanilje.|
+oda|torr|Dr. Oetker Natron 100 g|21.7|31|-30 % · maks 10 per kunde · nettbutikk|od-28123|100 g, Dr. Oetker|Natron til baking.|
+oda|torr|Dansukker Melis 500 g|14.5|19.9|Maks 3 til nedsatt pris · nettbutikk|od-6646|500 g, Dansukker|Melis til glasur og baking.|
+oda|torr|Toro Grøtris 800 g|30.5|49.9|Maks 3 til nedsatt pris · nettbutikk|od-68652|800 g, Toro|Grøtris til risgrøt.|
+oda|torr|Toro Geisha grøtris 800 g|15.5|46.9|Maks 3 til nedsatt pris · nettbutikk|od-68656|800 g, Toro|Grøtris til risgrøt.|
+oda|frukt|Agurk 1 stk|30|34.9|2 for 60 kr · nettbutikk|od-9281|Norge, 1 stk|Norsk agurk – til salat og pålegg.|
+oda|frukt|Squash grønn 1 stk|20|27.6|Salg · maks 10 per kunde · nettbutikk|od-9287|Spania/Nederland, 1 stk|Squash – til wok, gryte og ovn.|
+oda|frukt|Ananas Gold ca. 1 kg|25|34.9|Salg · maks 10 per kunde · nettbutikk|7023026110587|Ghana/Costa Rica, ca. 1 kg|Søt ananas.|
+oda|frukt|Kinakål 1 stk|20.5|34.9|Maks 3 til nedsatt pris · nettbutikk|7040513401553|Norge, 1 stk|Kinakål – til salat og wok.|
+oda|frukt|Avokado modnet 2 stk|29.9|39.9|Maks 3 til nedsatt pris · nettbutikk|od-9452|2 stk|Spiseklar avokado.|
+oda|frukt|Ekstra stor avokado moden 1 stk|25|33.6|Salg · maks 10 per kunde · nettbutikk|od-23548|1 stk|Stor, moden avokado.|
+oda|frukt|Grønnkål 200 g|34.5|39.8|2 for 69 kr · nettbutikk|od-10790|Norge, 200 g|Norsk grønnkål.|
+oda|frukt|Rødkål 1,4 kg|14.5|34.9|Maks 3 til nedsatt pris · nettbutikk|ic-38|Nederland, 1,4 kg|Rødkål – til julemiddagen.|
+oda|frukt|Hodekål 1,3 kg|13.5|22|Maks 3 til nedsatt pris · nettbutikk|3166|Norge, 1,3 kg|Hodekål – til fårikål, surkål og salat.|
+oda|frukt|Romanosalat grønn 1 stk|37.5|39.8|2 for 75 kr · nettbutikk|od-26274|Spania, 1 stk, Huseby Gaard|Sprø romanosalat.|
+oda|frukt|Spisskål 1 stk|17.5|37.8|Maks 3 til nedsatt pris · nettbutikk|7040513909523|Norge, 1 stk, Huseby Gaard|Spisskål – sprø og mild.|
+oda|frukt|Pink Lady epler 6 stk|40.5|56.5|Maks 3 til nedsatt pris · nettbutikk|7040510887374|6 stk|Søte, sprø epler.|
+oda|frukt|Små klementiner i nett 2 kg|30.5|79.8|Maks 3 til nedsatt pris · nettbutikk|4055|2 kg|Søte klementiner – julens frukt.|1
+oda|frukt|Klementiner 1 kg|19.9|28.9|Maks 3 til nedsatt pris · nettbutikk|od-27045|Spania, 1 kg|Søte klementiner – julens frukt.|
+oda|frukt|Liten kålrot 500 g|4.9|15|Maks 3 til nedsatt pris · nettbutikk|4747|Norge, 500 g, Huseby Gaard|Kålrot – til stappe og middag.|1
+oda|frukt|Onna Crispisalat 160 g|37.5|39.9|2 for 75 kr · nettbutikk|od-41839|Norge, 160 g|Spiseklar crispisalat.|
+oda|frukt|Knoll Småpoteter 650 g|34.5|37.5|2 for 69 kr · nettbutikk|od-51400|Norge, 650 g|Små, kokefaste poteter – vasket.|
+oda|frukt|Knoll Langpannepoteter 1 kg|32|34.9|2 for 64 kr · nettbutikk|od-51401|Norge, 1 kg|Vaskede poteter i jevn størrelse til ovnen.|
+oda|frukt|KUTTA Hverdagsmiks 300 g|29.5|37.9|2 for 59 kr · nettbutikk|od-68585|Gulrot, brokkoli og blomkål, 300 g|Ferdigkuttede grønnsaker.|
+oda|frukt|KUTTA Familiemiks 250 g|29.5|34.9|2 for 59 kr · nettbutikk|od-68588|Hodekål, gulrot, brokkoli, purre og sukkererter|Ferdigkuttede grønnsaker.|
+oda|frukt|KUTTA Rotfrukt-staver 400 g|29.5|39.9|2 for 59 kr · nettbutikk|od-68583|Gulrot, kålrot og rødbete, 400 g|Rotfruktstaver – klare for ovnen.|
+oda|frukt|Fersk basilikum 20 g|21.33|24.9|3 for 64 kr · nettbutikk|od-15157|I pose, 20 g|Fersk basilikum – til pasta og salat.|
+kiwi|frukt|Bananer (pris per kg)|28.8|28.9|DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+meny|frukt|Bananer (pris per kg)|29.9||DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+obs|frukt|Bananer (pris per kg)|29.9||DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+rema|frukt|Bananer (pris per kg)|28.8||DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+spar|frukt|Bananer (pris per kg)|29.9||DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+extra|frukt|Bananer (pris per kg)|28.8||DinSide-handlekurv uke 50|eh-2|Løsvekt|Modne bananer – pris per kg.|
+kiwi|frukt|Agurk 1 stk|27.8||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+meny|frukt|Agurk 1 stk|29.9||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+obs|frukt|Agurk 1 stk|29.9||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+rema|frukt|Agurk 1 stk|27.8||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+spar|frukt|Agurk 1 stk|28.9||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+extra|frukt|Agurk 1 stk|27.8||DinSide-handlekurv uke 50|od-9281|1 stk|Agurk – til salat og pålegg.|
+kiwi|middag|Gilde Grillpølser|64.9||DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+meny|middag|Gilde Grillpølser|72.5||DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+obs|middag|Gilde Grillpølser|65.9||DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+rema|middag|Gilde Grillpølser|63.6|63.9|DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+spar|middag|Gilde Grillpølser|69.9||DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+extra|middag|Gilde Grillpølser|63.6|63.9|DinSide-handlekurv uke 50|eh-23|10 stk|Grillpølser – middag på 1-2-3.|
+kiwi|middag|Kjøttdeig (billigste type)|64.8|64.9|DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+meny|middag|Kjøttdeig (billigste type)|64.9||DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+obs|middag|Kjøttdeig (billigste type)|64.8||DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+rema|middag|Kjøttdeig (billigste type)|64.8||DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+spar|middag|Kjøttdeig (billigste type)|64.8|64.9|DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+extra|middag|Kjøttdeig (billigste type)|64.8||DinSide-handlekurv uke 50|eh-24|Billigste kjøttdeig i butikken|Kjøttdeig – til taco, saus og kjøttkaker.|1
+kiwi|palegg|Nora Jordbærsyltetøy|30.4||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+meny|palegg|Nora Jordbærsyltetøy|33.9||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+obs|palegg|Nora Jordbærsyltetøy|33.5||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+rema|palegg|Nora Jordbærsyltetøy|30.4||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+spar|palegg|Nora Jordbærsyltetøy|33.9||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+extra|palegg|Nora Jordbærsyltetøy|30.4||DinSide-handlekurv uke 50|eh-83|Hjemmelaget|Jordbærsyltetøy – til brødskiva og vafler.|
+kiwi|middag|Toro Lasagne familiepakning|29.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+meny|middag|Toro Lasagne familiepakning|56.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+obs|middag|Toro Lasagne familiepakning|53.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+rema|middag|Toro Lasagne familiepakning|29.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+spar|middag|Toro Lasagne familiepakning|54.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+extra|middag|Toro Lasagne familiepakning|29.9||DinSide-handlekurv uke 50|eh-107|Familiepakning|Lasagne – middag med restene.|
+kiwi|palegg|Gilde Original ovnsbakt leverpostei|22.9|25.9|DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+meny|palegg|Gilde Original ovnsbakt leverpostei|26.1|29.9|DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+obs|palegg|Gilde Original ovnsbakt leverpostei|28.9||DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+rema|palegg|Gilde Original ovnsbakt leverpostei|22.9|25.9|DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+spar|palegg|Gilde Original ovnsbakt leverpostei|28.9||DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+extra|palegg|Gilde Original ovnsbakt leverpostei|22.9|25.9|DinSide-handlekurv uke 50|eh-186||Ovnsbakt leverpostei – klassisk pålegg.|
+kiwi|ost|Philadelphia light|36.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+meny|ost|Philadelphia light|40.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+obs|ost|Philadelphia light|37.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+rema|ost|Philadelphia light|36.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+spar|ost|Philadelphia light|40.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+extra|ost|Philadelphia light|36.9||DinSide-handlekurv uke 50|eh-204||Lett kremost – til brød og matlaging.|
+kiwi|middag|Toro Amerikansk gryte|32.8||DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+meny|middag|Toro Amerikansk gryte|34.9|49.9|DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+obs|middag|Toro Amerikansk gryte|35.5|43.9|DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+rema|middag|Toro Amerikansk gryte|37.9||DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+spar|middag|Toro Amerikansk gryte|46.9||DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+extra|middag|Toro Amerikansk gryte|32.8||DinSide-handlekurv uke 50|eh-224|3 porsjoner|Gryte med kjøttdeig – ferdig på 20 min.|
+kiwi|middag|Big One Meat Lover 555 g|99||DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+meny|middag|Big One Meat Lover 555 g|109|119|DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+obs|middag|Big One Meat Lover 555 g|107.9||DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+rema|middag|Big One Meat Lover 555 g|99||DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+spar|middag|Big One Meat Lover 555 g|109||DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+extra|middag|Big One Meat Lover 555 g|99|101|DinSide-handlekurv uke 50|eh-249|555 g|Frossenpizza med mye kjøttfyll.|
+kiwi|torr|Toro Geisha grøtris 800 g|14.9|24.9|DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+meny|torr|Toro Geisha grøtris 800 g|39.9|54.9|DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+obs|torr|Toro Geisha grøtris 800 g|29.9|34.9|DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+rema|torr|Toro Geisha grøtris 800 g|24.9||DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+spar|torr|Toro Geisha grøtris 800 g|39.9|52.9|DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+extra|torr|Toro Geisha grøtris 800 g|14.9|24.9|DinSide-handlekurv uke 50|od-68656|800 g|Grøtris til risgrøt.|
+kiwi|middag|Bacon med svor, eget merke|61.9||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+meny|middag|Bacon med svor, eget merke|61.9||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+obs|middag|Bacon med svor, eget merke|61.87||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+rema|middag|Bacon med svor, eget merke|61.9||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+spar|middag|Bacon med svor, eget merke|61.9||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+extra|middag|Bacon med svor, eget merke|61.87||DinSide-handlekurv uke 50|eh-596|Butikkens eget merke|Bacon i skiver – til stek og frokost.|
+kiwi|frukt|Rosenkål|19.9||DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+meny|frukt|Rosenkål|29.9|49.9|DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+obs|frukt|Rosenkål|29.9|49.9|DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+rema|frukt|Rosenkål|19.9||DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+spar|frukt|Rosenkål|29.9|54.9|DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+extra|frukt|Rosenkål|19.9||DinSide-handlekurv uke 50|eh-647||Rosenkål – til julemiddagen.|
+kiwi|middag|Toro Bearnaisesaus 1 pose|6.9|13.9|DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+meny|middag|Toro Bearnaisesaus 1 pose|14.9|16.5|DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+obs|middag|Toro Bearnaisesaus 1 pose|12.9|14.3|DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+rema|middag|Toro Bearnaisesaus 1 pose|12.5|13.9|DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+spar|middag|Toro Bearnaisesaus 1 pose|14.9||DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+extra|middag|Toro Bearnaisesaus 1 pose|6.9|13.8|DinSide-handlekurv uke 50|eh-677|6 porsjoner|Bearnaisesaus – til biff og fisk.|
+kiwi|ost|Castello White med chili|41.9||DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+meny|ost|Castello White med chili|49.9||DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+obs|ost|Castello White med chili|43.5|45.5|DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+rema|ost|Castello White med chili|41.9||DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+spar|ost|Castello White med chili|34.93|49.9|DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+extra|ost|Castello White med chili|39.9|41.9|DinSide-handlekurv uke 50|eh-721|150 g|Hvitmuggost med chili.|
+kiwi|middag|Fersk laks 500 g|119||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+meny|middag|Fersk laks 500 g|139||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+obs|middag|Fersk laks 500 g|179.5||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+rema|middag|Fersk laks 500 g|119||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+spar|middag|Fersk laks 500 g|139||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+extra|middag|Fersk laks 500 g|99||DinSide-handlekurv uke 50|eh-759|500 g|Fersk laksefilet.|1
+kiwi|middag|Kyllingfilet 1 kg|159||DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+meny|middag|Kyllingfilet 1 kg|169||DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+obs|middag|Kyllingfilet 1 kg|169.9||DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+rema|middag|Kyllingfilet 1 kg|159||DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+spar|middag|Kyllingfilet 1 kg|179|199|DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+extra|middag|Kyllingfilet 1 kg|149||DinSide-handlekurv uke 50|eh-760|1 kg|Kyllingfilet – billigste per kg.|1
+kiwi|palegg|Mills Kaviar|34.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+meny|palegg|Mills Kaviar|39.5||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+obs|palegg|Mills Kaviar|37.5||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+rema|palegg|Mills Kaviar|34.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+spar|palegg|Mills Kaviar|39.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+extra|palegg|Mills Kaviar|34.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-18|Tube|Kaviar på tube – klassisk pålegg.|
+kiwi|palegg|Stranda Strandaskinke 135 g|83.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+meny|palegg|Stranda Strandaskinke 135 g|69.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+obs|palegg|Stranda Strandaskinke 135 g|60.83|86.9|DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+rema|palegg|Stranda Strandaskinke 135 g|83.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+spar|palegg|Stranda Strandaskinke 135 g|89.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+extra|palegg|Stranda Strandaskinke 135 g|83.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-510|135 g|Spekeskinke lagret i 6 måneder.|
+kiwi|palegg|Stranda Fenalår|74.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+meny|palegg|Stranda Fenalår|69.9|81.9|DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+obs|palegg|Stranda Fenalår|54.25|72.9|DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+rema|palegg|Stranda Fenalår|74.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+spar|palegg|Stranda Fenalår|84.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+extra|palegg|Stranda Fenalår|74.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-329||Fenalår i skiver.|
+kiwi|middag|Gilde Karbonader|109||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+meny|middag|Gilde Karbonader|125||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+obs|middag|Gilde Karbonader|111.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+rema|middag|Gilde Karbonader|109||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+spar|middag|Gilde Karbonader|119||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+extra|middag|Gilde Karbonader|109||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-79||Karbonader av storfekjøtt.|
+kiwi|palegg|Gilde Stjernebacon 140 g|39.9|41.5|DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+meny|palegg|Gilde Stjernebacon 140 g|43.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+obs|palegg|Gilde Stjernebacon 140 g|34.9|43.5|DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+rema|palegg|Gilde Stjernebacon 140 g|39.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+spar|palegg|Gilde Stjernebacon 140 g|42.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+extra|palegg|Gilde Stjernebacon 140 g|39.9||DinSide-handlekurv uke 49 (siste registrerte pris)|eh-16|140 g|Bacon i skiver.|
+kiwi|middag|Fjordland Risgrøt 970 g|29.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+meny|middag|Fjordland Risgrøt 970 g|39.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+obs|middag|Fjordland Risgrøt 970 g|39.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+rema|middag|Fjordland Risgrøt 970 g|29.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+spar|middag|Fjordland Risgrøt 970 g|59.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+extra|middag|Fjordland Risgrøt 970 g|29.9||DinSide-handlekurv uke 50|od-16786|970 g|Ferdig risgrøt – varmes opp.|
+kiwi|middag|Toro Snarkokt ertestuing 164 g|10.6|28.9|DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+meny|middag|Toro Snarkokt ertestuing 164 g|34.9||DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+obs|middag|Toro Snarkokt ertestuing 164 g|31.5|31.9|DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+rema|middag|Toro Snarkokt ertestuing 164 g|10.6|28.9|DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+spar|middag|Toro Snarkokt ertestuing 164 g|29.9|33.9|DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+extra|middag|Toro Snarkokt ertestuing 164 g|10.6|28.9|DinSide-handlekurv uke 50|od-6430|164 g|Ertestuing – klar på 5 minutter.|
+kiwi|ost|Tine Edamer|138||DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+meny|ost|Tine Edamer|179||DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+obs|ost|Tine Edamer|149|150.1|DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+rema|ost|Tine Edamer|138||DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+spar|ost|Tine Edamer|179||DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+extra|ost|Tine Edamer|138||DinSide-handlekurv uke 50|7038010016851||Norsk Edamer – smakfull ost.|
+willys|melk|Grädde lång hållbarhet 30 % 5 dl|22.9|26.5||wl-101762578|Dairy Food, 5dl|Kremfløte (matfløte) 30 % med lang holdbarhet.|
+willys|melk|Ägg 10 p frigående|32.9|37.9||wl-101218667|Garant, 10p|Egg fra frittgående høner.|
+willys|melk|Mjölkdryck laktosfri 1,5 %|16|18.9|2 för 32 kr|wl-101232592|Garant, 1,5l|Laktosefri lettmelk.|
+willys|melk|Mild naturell yoghurt 3 %|12.9|15.5||wl-101302420|Garant, 1kg|Mild naturell yoghurt.|
+willys|melk|Grekisk yoghurt 10 %|19.9|24.9||wl-101403415|Salakis, 500g|Tykk gresk yoghurt – som tyrkisk yoghurt.|
+willys|melk|Havredryck ekologisk 0,5 %|13.9|15.9||wl-101241133|Garant Eko, 1l|Havredrikk.|
+willys|brod|Lingongrova|19.9|24.9||wl-101920487|Pågen, 500g|Grovt brød med tyttebær.|
+willys|brod|Originalrost skivad|19.9|26.9||wl-100015109|Skogaholm, 1kg|Skivet loff.|
+willys|brod|Kavring|29.9|35.9||wl-100057000|Pågen, 550g|Søtt, mørkt rugbrød.|
+willys|brod|Skogaholms limpa|19.9|23.9||wl-100014716|Skogaholm, 775g|Klassisk svensk brød.|
+willys|brod|Vörtbröd med russin|24.9|29.9||wl-100692760|Östras Bröd, 700g|Julebrød med vørter og rosiner.|
+willys|ost|Präst 6 månader 35 %|49.9|83.9||wl-101511521|Skånemejerier, 670g|Lagret svensk gulost.|
+willys|ost|Julost Edamer 23 % (pris per kg)|79.9|99.9||wl-101880726|Bonalpi, ca. 850 g|Mild edamer – pris per kg.|
+willys|ost|Västerbottensost mittbit 24 mån (pris per kg)|229|299||wl-101774869|Västerbottens, ca. 1 kg|Kraftig lagret svensk ost – pris per kg.|
+willys|ost|Parmigiano Reggiano 22 mån (pris per kg)|299|339||wl-101296619|Garant, ca. 500 g|Lagret italiensk ost – pris per kg.|
+willys|ost|Chèvre getost|20|29.9|2 för 40 kr|wl-101511398|Soignon, 150g|Myk geitost.|
+willys|ost|Crème Bonjour kantarell|9.8|12.9|5 för 49 kr|wl-101296686|Crème Bonjour, 100g|Smøreost med kantarell.|
+willys|ost|Crème Bonjour vitlök|9.8|12.9|5 för 49 kr|wl-101296729|Crème Bonjour, 100g|Smøreost med hvitløk.|
+willys|kaffe|Lavazza Crema e Aroma hela bönor|149|219||wl-101361650|Lavazza, 1kg|Hele bønner – mal selv for friskest smak.|
+willys|kaffe|Gran Dia mellanmörk hela bönor|76.9|87.9||wl-101144851|Arvid Nordquist, 500g|Middels mørkbrente hele bønner.|
+willys|kaffe|Espresso Buono hela bönor|159|175||wl-101841084|Arvid Nordquist, 900g|Espressobønner.|
+willys|kaffe|Nescafé Original|74.9|83.18||wl-101841121|Nescafé, 250g|Pulverkaffe.|
+willys|palegg|Mildrökt kaviar|22.9|26.9||wl-101771581|Eldorado, 300g|Mildrøkt kaviar på tube.|
+willys|palegg|Skinka basturökt deliskivor|15|18.9|2 för 30 kr|wl-101183319|Garant, 120g|Røkt skinke i skiver.|
+willys|palegg|Rökt skinka ekologisk skivad|25|29.9|2 för 50 kr|wl-101262976|Garant Eko, 100g|Økologisk røkt skinke.|
+willys|palegg|Julskinka Mor Matildas skivad|89.9|109||wl-101244520|Jakobsdals, 450g|Skivet juleskinke.|
+willys|palegg|Julmedwurst Haga-petters|24.9|28.9||wl-101300136|Jakobsdals, 180g|Spekepølse til jul.|
+willys|palegg|Rostbiff Sverige (pris per kg)|189|249||wl-101251836|Dalsjöfors, ca. 800 g|Roastbiff i stykke – pris per kg.|
+willys|palegg|Tonfisk i vatten|17|19.9|2 för 34 kr|wl-101825522|Garant, 160/120g|Tunfisk i vann.|
+willys|middag|Falukorv ring|27.9|36.9||wl-100008803|Scan, 800g|Svensk falukorv – stekes i skiver.|
+willys|middag|Falukorv|49.9|59.9||wl-101493050|Härryda Karlsson, 800g|Svensk falukorv – stekes i skiver.|
+willys|middag|Prinskorv|39.9|51.9||wl-101548010|Härryda Karlsson, 335g|Små pølser.|
+willys|middag|Kyckling bröstfilé|87.9|97.9||wl-101804571|Guldfågeln, 1kg|Kyllingfilet.|
+willys|middag|Minutfilé kyckling|69.9|84.9||wl-101886884|Kronfågel, 600g|Tynne kyllingfileter – raske å steke.|
+willys|middag|Kycklingkebab grillad|33|49.9|3 för 99 kr|wl-101869407|Jojjen, 275g|Ferdig kyllingkebab.|
+willys|middag|Köttbullar färdigstekta|49.9|56.9||wl-101540844|Prime Patrol, 1kg|Ferdigstekte kjøttboller.|
+willys|middag|Köttbullar eko|32.9|37.9||wl-101268412|Garant Eko, 300g|Økologiske kjøttboller.|
+willys|middag|Ryggfilé stillahavstorsk|89.9|128||wl-101548221|Royal Greenland, 400g|Torskeloins, frossen.|
+willys|middag|Ryggfilé kolja|99|115||wl-101888476|Findus, 360g|Hyse-loins, frossen.|
+willys|middag|Räkor skalade|64.9|74.9||wl-101859034|Garant, 300g|Pillede reker.|
+willys|middag|Högrev nötkött Irland (pris per kg)|119|159||wl-101342714|Prime, ca. 1,2 kg|Høyrygg av storfe – til gryte og langtidssteking.|
+willys|middag|Julskinka färdigkokt (pris per kg)|49.9|64.9||wl-101229444|Nybergs Deli, ca. 3 kg|Ferdigkokt juleskinke – pris per kg.|
+willys|middag|Lyx lasagne fryst|31.67|36.9|3 för 95 kr|wl-101424219|Dafgårds, 390g|Frossen lasagne, 1 porsjon.|
+willys|middag|Pasta Alfredo fryst|28.33|31.9|3 för 85 kr|wl-100466210|Findus, 400g|Frossen pastarett, 1 porsjon.|
+willys|middag|Pizzabotten Cornicione surdeg|25.9|31.9||wl-101853616|Garant, 230g|Ferdig pizzabunn.|
+willys|middag|Penne rigate|13.8|19.9|5 för 69 kr|wl-101531507|La Molisana, 500g|Italiensk pasta.|
+willys|middag|Fusilli snabbpasta|13|16.9|2 för 26 kr|wl-101885332|Kungsörnen, 500g|Hurtigkokt pasta.|
+willys|middag|Makaroner fullkorn|19.9|22.9||wl-100044328|Kungsörnen, 800g|Fullkornsmakaroni.|
+willys|middag|Jasminris ekologisk|22|28.29|2 för 44 kr|wl-101305504|Garant Eko, 500g|Jasminris.|
+willys|middag|Salsicciafärs naturell|39.9|55.9||wl-101510874|Köttkultur, 400g|Pølsedeig.|
+willys|chips|Sourcream & onion chips|11|14.5|5 för 55 kr|wl-101882763|Olw, 90g|Potetchips med sour cream og løk.|
+willys|chips|Cheez Doodles|29.9|37.9||wl-101346063|Olw, 285g|Ostepuffs.|
+willys|chips|Cheezy corn chips|17|22.5|2 för 34 kr|wl-101542009|El Taco Truck, 150g|Maischips med ost.|
+willys|frukt|Gurka|9.9|14.9||wl-100594956|270g|Agurk.|
+willys|frukt|Äpple Royal Gala (pris per kg)|19.9|23.9||wl-100144504|ca 140 g/stk|Søte epler – pris per kg.|
+willys|frukt|Rödbeta (pris per kg)|9.9|14.9||wl-100151210|ca 150 g/stk|Rødbeter – pris per kg.|
+willys|frukt|Avokado|9.9|13.9||wl-100151933|147g|Avokado.|
+willys|frukt|Broccoli|9.9|14.9||wl-101274134|Garant, 250g|Brokkoli.|
+willys|frukt|Koriander|9.9|13.9||wl-101599943|Garant, 25g|Fersk koriander.|
+willys|frukt|Sötpotatis (pris per kg)|14.9|24.9|||ca 250 g/stk|Søtpotet – pris per kg.|
+willys|frukt|Isbergssallad (pris per kg)|24.9|29.9|||ca 600 g/stk|Isbergsalat – pris per kg.|
+willys|torr|Havregryn|17|18.9|2 för 34 kr|wl-100132394|Gyllenhammars, 1kg|Havregryn til grøt og baking.|
+willys|torr|Vetemjöl|13.9|15.9||wl-101145716|Garant, 2kg|Hvetemel.|
+willys|torr|Malen kanel|17.9|23.56||wl-100696551|Kockens, 85g|Malt kanel.|
+willys|torr|Nejlikor hela|9.9|12.2||wl-100695927|Kockens, 10g|Hele nellik.|
+willys|torr|Köttbuljong tärningar|13|16.9|2 för 26 kr|wl-101269275|Knorr, 10 st|Buljongterninger.|
+ica|melk|Lättyoghurt vanilj|15|19.55|2 för 30 kr|ic-1|ICA, 1 kg|Lett vaniljeyoghurt.|
+ica|melk|Laktosfri mjölkdryck|17.5|19.99|2 för 35 kr|ic-2|Arla, 1,5 l|Laktosefri lettmelk.|
+ica|ost|Mini Babybel / Den skrattande kon|20|24.4|3 för 60 kr|ic-3|120–175 g|Småoster til matpakken.|
+ica|ost|Brie|20|28.29||ic-4|ICA, 200 g|Myk hvitmuggost.|
+ica|ost|Präst, Herrgård, Grevé m.fl.|79|104.8||ic-5|Allerum, 530–675 g|Lagret svensk gulost.|
+ica|ost|Spansk ostbricka|32|41.54||ic-6|ICA, 150 g|Ostebrett med spanske oster.|
+ica|brod|Frukostkusar|22.5|26.9|2 för 45 kr|ic-7|Fazer, 280–420 g|Grove frokostbrød.|
+ica|kaffe|Gevalia kaffe 450 g|62.5|74.9|2 för 125 kr · maks 1 kjøp|ic-8|Gevalia, 450 g|Filtermalt kaffe.|
+ica|kaffe|Kaffekapslar Zoégas / Starbucks|31.67|37.76|3 för 95 kr|ic-9|10-pack|Kaffekapsler (Nespresso-kompatible).|
+ica|palegg|Sill|14|19.9|2 för 28 kr|ic-10|ICA, 215–220 g|Sild i glass.|
+ica|palegg|Rostbiff i bit (pris per kg)|199|239||ic-11|ICA, ca. 900 g|Roastbiff i stykke – pris per kg.|
+ica|palegg|Stora räkor i lake|35|50.03||ic-12|ICA, 360 g|Store reker i lake.|
+ica|palegg|Antipasto|29|47.9||ic-13|ICA, 120 g|Spekemat-fat.|
+ica|middag|Fryst laxfilé|70|104.96|2 för 140 kr · maks 1 kjøp|ic-14|Pacific, 500 g|Frossen laksefilet.|
+ica|middag|Fryst kycklingfilé|87.5|95.9|2 för 175 kr · maks 1 kjøp|ic-15|Kronfågel, 1000 g|Frossen kyllingfilet.|
+ica|middag|Färsk kycklinglårfilé|89|142.2||ic-16|Kronfågel, 900 g|Fersk kylling lårfilet.|
+ica|middag|Köttbullar|37.5|51.01|2 för 75 kr|ic-17|Scan, 400–500 g|Kjøttboller.|
+ica|middag|Kebab|45|48.55||ic-18|Schysst käk, 275–350 g|Ferdig kebabkjøtt.|
+ica|middag|Benfri kotlett / karré|35|41.9||ic-19|ICA, 300 g|Svinekoteletter uten bein.|
+ica|middag|Lutfisk (pris per kg)|109|132||ic-20|Skärhamns, ca. 1 kg|Lutefisk – pris per kg.|
+ica|middag|Falukorv|30|37.65|2 för 60 kr|wl-100008803|Scan, 800 g|Svensk falukorv.|
+ica|middag|Fläskfärs|59|69.9||ic-22|1000 g|Svinekjøttdeig.|
+ica|middag|Högrev (pris per kg)|179|210.7||ic-23|Scan, ca. 1,1 kg|Høyrygg av storfe – pris per kg.|
+ica|middag|Kassler (pris per kg)|79|96.9||ic-24|ICA, ca. 600 g|Kassler – pris per kg.|
+ica|middag|Pizza Billys|11.25|15.04|4 för 45 kr|ic-25|170 g|Frossen minipizza.|
+ica|middag|Laxburgare / Västkustburgare|27.5|39.9|2 för 55 kr|ic-26|ICA, 220 g|Fiskeburgere.|
+ica|middag|Grillkorv extra fin|25|34.15||ic-27|ICA, 500 g|Grillpølser.|
+ica|middag|Ekologiska hamburgare|39|48.43||ic-28|ICA, 226 g|Økologiske hamburgere.|
+ica|middag|Soppa|22|26.94||ic-29|Kelda, 5 dl|Ferdig suppe.|
+ica|middag|Oxpytt|69.5|90.75|2 för 139 kr|ic-30|Findus, 1500 g|Frossen pyttipanne.|
+ica|frukt|Skurna sallader i påse|15|21.9||ic-31|ICA, 125–225 g|Ferdig salatblanding.|
+ica|frukt|Ekologiska blåbär|30|46.9||ic-32|ICA, 125 g|Økologiske blåbær.|
+ica|frukt|Aubergine|10|15.9||ic-33|225 g|Aubergine.|
+ica|frukt|Bimi|25|31.9||ic-34|200 g|Brokkolini.|
+ica|frukt|Ekologisk potatis 2 kg|25|39.9||ic-35|ICA, 2 kg|Økologiske poteter.|
+ica|frukt|Svenska äpplen (pris per kg)|25|29.9||ic-36||Svenske epler – pris per kg.|
+ica|frukt|Avokado|10|14.9|2 för 20 kr|ic-37|165 g|Avokado.|
+ica|frukt|Rödkål (pris per kg)|12|20.9||ic-38||Fersk rødkål – pris per kg.|
+ica|frukt|Småcitrus i nät|20|28.9||ic-39|ICA, 1 kg|Klementiner i nett.|
+ica|frukt|Babyplommontomater|30|39.9||ic-40|ICA, 500 g|Små plommetomater.|
+ica|torr|Vetemjöl|12.5|17.2|2 för 25 kr|ic-41|ICA, 2 kg|Hvetemel.|
+ica|torr|Kryddor Santa Maria|16.13||fra-pris · kjøp 3 betal for 2|ic-42|3–83 g|Krydder – 3 for 2.|
+ica|torr|Buljongtärningar|15|18.83|2 för 30 kr|ic-43|Knorr, 12-pack|Buljongterninger.|
+ica|torr|Bakpulver|10|14.18|2 för 20 kr|ic-44|ICA, 225 g|Bakepulver.|
+eurocash|ost|Jarlsberg og Norvegia (pris per kg)|69.85|||ec-jarlsberg|ca. 800 g|Norsk gulost – pris per kg.|
+eurocash|middag|Ribbe (pris per kg)|59.85|||ec-ribbe|Färskvaruhuset|Ribbe – pris per kg.|
+eurocash|middag|Fläskfärs import (pris per kg)|39.85|||ec-flaskfars|Färskvaruhuset|Svinekjøttdeig – pris per kg.|
+eurocash|middag|Bacon 5-pack|39.85|||ec-bacon|Tulip, 625 g|Bacon i 5-pakning.|
+eurocash|middag|Skinkstek benfri (pris per kg)|49.85||||benfri|Skinkestek uten bein – pris per kg.|
+eurocash|middag|Ankbröst|59.85|||ec-ankbrost|Julius, 500 g|Andebryst.|
+eurocash|palegg|Serranoskinka skivad|69.85|||ec-serrano|Porxas, 400 g|Serranoskinke i skiver.|
+eurocash|kaffe|Gevalia kaffe 450 g|44.5||2 för 89 kr|ic-8|Gevalia, 450 g, flere sorter|Filtermalt kaffe.|
+nordby|kaffe|Löfbergs filtermalt 450 g|49.95||maks 6 pk|nb-kaffe|Löfbergs, 450 g|Filtermalt kaffe, flere smaker.|1
+nordby|middag|Porchetta (pris per kg)|99.95||maks 5 brett|nb-porchetta|Dalsjöfors, fersk|Porchetta – pris per kg.|1
+nordby|middag|Juleskinke ferdigkokt (pris per kg)|69.95|||nb-juleskinke||Ferdigkokt juleskinke – pris per kg.|1
+nordby|palegg|Sild i glass|16.65||3 for 49,95 kr|nb-sild|Klädesholmen, 250 g|Sild, flere smaker.|1
+nordby|ost|Gouda / Edamer bit (pris per kg)|59.95|||nb-gouda|Goda Ostar|Gulost i bit – pris per kg.|1
+nordby|middag|Nystekt ribbe (pris per kg)|169.5||16,95 SEK per hg|nb-ribbe|fra varmeskapet|Nystekt ribbe – pris per kg.|1
+nordby|middag|Spareribs (app-pris)|39.95||kun i Nordby-appen · maks 2|nb-spareribs|Tulip, 500 g|Spareribs.|1`;
+const items=RAW.split('\n').map((l,i)=>{const [s,c,n,p,b,note,ean,pak,txt,ill]=l.split('|');return{id:s+'-'+i+'-'+n.slice(0,12),s,c,n,p:+p,b:b?+b:0,note:note||'',ean:ean||'',pak:pak||'',txt:txt||'',ill:ill==='1'}});
+const SEK_NOK=(TB&&+TB.sekNok)||0.9523; // Norges Bank 8. des 2026: 95,23 NOK per 100 SEK
+const SE_STORES=['willys','ica','eurocash','nordby'];const isSE=i=>SE_STORES.includes(i.s);const nok=i=>isSE(i)?i.p*SEK_NOK:i.p;const cur=i=>isSE(i)?' SEK':'';
+// Willys mot Norge: sammenlign pris per kg/liter/stk med billigste lignende tilbud i Norge
+const unitVal=(i,want)=>{const n=i.n.toLowerCase();if(/pris per kg|pr kg|per kg/.test(n))return want==='kg'?i.p:null;
+  const t=((i.pak||'')+' '+i.n).toLowerCase().replace(/ca\.? /g,'');const m=t.match(/(\d+(?:[.,]\d+)?)\s?(kg|g|ml|dl|cl|l|stk|st|pk|p)\b/);if(!m)return want==='stk'&&i.c==='frukt'?i.p:null;let v=parseFloat(m[1].replace(',','.')),u=m[2];
+  if(u==='g'){v/=1000;u='kg'}if(u==='ml'){v/=1000;u='l'}if(u==='cl'){v/=100;u='l'}if(u==='dl'){v/=10;u='l'}if(/^(st|pk|p)$/.test(u))u='stk';
+  // frukt og grønt som selges per stykk (agurk, avokado, salathode): uten antall regnes det som 1 stk
+  if(want==='stk'&&u!=='stk'&&i.c==='frukt'){const s=t.match(/(\d+)\s?(stk|st|pk|p)\b/);return i.p/(s?+s[1]:1)}
+  if(u!==want||!v)return null;return i.p/v};
+const SE_NO=[[/gurka/i,/agurk/i,'stk'],[/broccoli/i,/^(?!.*(fryst|topper|blanding)).*brokkoli\b/i,'kg'],[/bimi/i,/bimi|brokkolini/i,'kg'],[/rödbet/i,/rødbet/i,'kg'],[/sötpotatis/i,/søtpotet/i,'kg'],[/isbergs/i,/isberg/i,'stk'],[/aubergine/i,/aubergine/i,'stk'],[/blåbär/i,/blåbær/i,'kg'],[/koriander/i,/fersk koriander/i,'stk'],[/rödkål/i,/rødkål/i,'kg'],[/småcitrus|clementin|mandarin/i,/klementin/i,'kg'],[/^(?!.*söt).*potatis/i,/^(?!.*søt).*potet/i,'kg'],[/tomat/i,/tomat(?!.*(saus|puré|purre|bønner|suppe))/i,'kg'],[/^(?!.*isberg).*sallad/i,/salat(?!.*(rødbet|potet|pålegg))/i,'kg'],[/banan/i,/banan/i,'kg'],[/blomkål/i,/blomkål/i,'kg'],[/paprika/i,/paprika(?!.*(malt|krydder))/i,'kg'],[/morot/i,/gulrot/i,'kg'],[/lök/i,/\bløk/i,'kg'],[/grädde/i,/kremfløte/i,'l'],[/mjölk/i,/lettmelk|helmelk|\bmelk\b/i,'l'],[/ägg/i,/\begg\b/i,'stk'],[/yoghurt/i,/yoghurt/i,'kg'],
+  [/grova|rost|limpa|kavring|bröd/i,/^(?!.*(jule|flat)).*(brød|loff)/i,'stk'],[/västerbotten/i,null,'kg'],[/gevalia|löfbergs|kaffe 450/i,/filtermalt|frokostkaffe/i,'kg'],[/lutfisk/i,/lutefisk/i,'kg'],[/laxfil/i,/laksefilet|laks loin/i,'kg'],[/\bsill\b/i,/\bsild\b|sursild/i,'kg'],[/fläskfärs/i,/kjøttdeig|medisterdeig/i,'kg'],[/ribbe/i,/ribbe/i,'kg'],[/präst|edamer|jarlsberg|norvegia|gouda|herrgård/i,/jarlsberg|norvegia|gulost|edamer|gräddost|ridder|østavind/i,'kg'],[/parmigiano/i,/parmigiano/i,'kg'],
+  [/bönor/i,/hele bønner|kaffebønner/i,'kg'],[/nescaf/i,/pulverkaffe|nescaf/i,'kg'],[/serrano/i,/serrano/i,'kg'],[/julskinka.*skivad/i,/juleskinke/i,'kg'],[/julskinka/i,null,'kg'],[/skinka/i,/^(?!.*(speke|serrano|parma|prosciutto|jule|stryn|stranda|coppa)).*skinke/i,'kg'],[/medwurst/i,/spekepølse|rødvinspølse|salami/i,'kg'],[/kaviar/i,/kaviar/i,'kg'],[/tonfisk/i,/tunfisk/i,'kg'],
+  [/torsk/i,/torsk/i,'kg'],[/kolja/i,/hyse|kolje/i,'kg'],[/räkor/i,/reker/i,'kg'],[/köttbullar/i,/kjøttboller|kjøttkaker/i,'kg'],[/kyckling bröst/i,/kyllingfilet(?!.*pålegg)/i,'kg'],
+  [/penne|fusilli|makaroner|pasta(?!.*fryst)/i,/spaghetti|penne|fusilli|linguine|tagliatelle|makaroni|pasta\b/i,'kg'],[/\bris\b|jasminris/i,/\bris\b/i,'kg'],
+  [/chips/i,/potetgull|potetchips/i,'kg'],[/avokado/i,/avocado|avokado/i,'stk'],[/äpple/i,/epler|eple/i,'kg'],[/havregryn/i,/havregryn/i,'kg'],[/vetemjöl/i,/hvetemel/i,'kg'],[/kanel/i,/kanel/i,'kg']];
+function vsNorway(i){const rule=SE_NO.find(r=>r[0].test(i.n));if(!rule||!rule[1])return null;const [,re,u]=rule;const se=unitVal(i,u);if(se==null)return null;const seN=se*SEK_NOK;
+  let best=null;items.forEach(x=>{if(isSE(x)||x.c!==i.c||!re.test(x.n))return;const v=unitVal(x,u);if(v!=null&&(!best||v<best.v))best={v,x}});if(!best)return null;
+  const per={kg:'kg',l:'liter',stk:'stk'}[u];return {d:seN-best.v,per,seN,no:best.v,x:best.x}}
+function vsSweden(i){const rule=SE_NO.find(r=>r[0].test(i.n));if(!rule)return null;const re=rule[0],u=rule[2];const me=unitVal(i,u);if(me==null)return null;
+  let best=null,n=0;items.forEach(x=>{if(!isSE(x)||x.s===i.s||x.c!==i.c||!re.test(x.n)||!on.includes(x.s))return;const v=unitVal(x,u);if(v==null)return;n++;if(!best||v<best.v)best={v,x}});
+  if(!best)return null;return {d:me-best.v,per:{kg:'kg',l:'liter',stk:'stk'}[u],me,other:best.v,x:best.x,n}}
+function swLine(i){const c=vsSweden(i);if(!c)return '';const d=Math.round(c.d);const per=c.per==='stk'?'per stk':'per '+c.per;
+  const lbl=Math.abs(c.d)<1?`Omtrent samme pris som ${STORES[c.x.s][0]}`:c.d<0?`Billigst i Sverige: ca. ${Math.abs(d)} SEK billigere ${per} enn ${STORES[c.x.s][0]}`:`Ca. ${d} SEK dyrere ${per} enn ${STORES[c.x.s][0]}`;
+  return `<p class="lastp"><b class="${Math.abs(c.d)<1?'':c.d<0?'dn':'up'}">${lbl}</b><br><small>${esc(STORES[i.s][0])} ${kr(c.me)} SEK/${c.per} · ${esc(STORES[c.x.s][0])} ${kr(c.other)} SEK/${c.per}: ${esc(c.x.n)}</small></p>`}
+function seLine(i){const c=vsNorway(i);if(!c){const r=SE_NO.find(r=>r[0].test(i.n));return i.c==='frukt'&&r&&r[1]?'<p class="lastp"><small>Ingen norsk pris å sammenligne med denne uka.</small></p>':''}const d=Math.round(c.d);const lbl=Math.abs(c.d)<1?'Omtrent samme pris som i Norge':`Ca. ${Math.abs(d)} kr ${c.d<0?'billigere':'dyrere'} ${c.per==='stk'?'per stk':'per '+c.per} enn i Norge`;
+  return `<p class="lastp"><b class="${Math.abs(c.d)<1?'':c.d<0?'dn':'up'}">${lbl}</b><br><small>${esc(STORES[i.s][0])} ca. ${kr(c.seN)} kr/${c.per} · Norge ${kr(c.no)} kr/${c.per}: ${esc(c.x.n)} hos ${esc(STORES[c.x.s][0])}</small></p>`}
+const UNTIL=(TB&&TB.until)||{kiwi:'søn. 13. des',rema:'lør. 12. des',extra:'søn. 13. des',europris:'lør. 12. des',rusta:'søn. 13. des'};
+const MND=['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
+const until=i=>{if(i.s==='holdbart')return 'så lenge lageret rekker';if(i.s==='willys')return 'denne uka (e-handel, Willys)';if(['ica','eurocash','nordby'].includes(i.s))return 't.o.m. søn. 13. des';const m=i.note.match(/t\.o\.m\. (\d\d)\/(\d\d)/);if(m)return 't.o.m. '+(+m[1])+'. '+MND[+m[2]-1];return UNTIL[i.s]?'t.o.m. '+UNTIL[i.s]:''};
+const cleanNote=n=>n.replace(/\s*·?\s*t\.o\.m\. \d\d\/\d\d/,'').replace(/^\s*·\s*/,'');
+const unit=i=>{const t=(i.pak||i.n).toLowerCase().replace(/ca\. /,'');const m=t.match(/(\d+(?:,\d+)?)\s?(kg|g|dl|l|stk|pk)\b/);if(!m)return '';let v=parseFloat(m[1].replace(',','.')),u=m[2];if(u==='g'){v/=1000;u='kg'}if(u==='dl'){v/=10;u='l'}if(u==='pk')u='stk';if(!v)return '';return kr(i.p/v)+(isSE(i)?' SEK/':' kr/')+u};
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const kr=v=>v.toFixed(2).replace('.',',');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let land=load('tb-land','no');const inLand=i=>(land==='se')===isSE(i);
+let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]), q='', sort=load('tb-sort','price'), fav=load('tb-fav',[]), homes=load('tb-homes',(()=>{const o=load('tb-home','');return o?[o]:[]})());
+// nye butikker slås på automatisk for de som allerede har lagret et butikkvalg
+{const known=load('tb-known',Object.keys(STORES).filter(k=>!['oda','obs','spar'].includes(k)));Object.keys(STORES).forEach(k=>{if(!known.includes(k)&&!on.includes(k))on.push(k)});save('tb-known',Object.keys(STORES));save('tb-stores',on)}
+const $=id=>document.getElementById(id);
+const IMG_REMOTE=(TB&&TB.imgBase)||'';
+const imgFb=e=>IMG_REMOTE?`onerror="this.onerror=null;this.src='${IMG_REMOTE}${encodeURIComponent(e)}.webp'"`:'';
+if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTxt').innerHTML=TB.validHtml}
+if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
+homes=homes.filter(s=>STORES[s]);
+// samme vare = samme produktbilde (EAN), ellers samme navn uten merke og størrelse
+const norm=n=>n.toLowerCase().replace(/\(.*?\)/g,'').replace(/\d+(?:,\d+)?\s?(?:g|kg|dl|l|stk|pk|%)\b/g,'').replace(/\b(coop|xtra|tine|maarud|gilde|prima|fersk|fryst|norsk|original|ca\.)\b/g,'').replace(/[^a-zæøåäö]+/g,' ').trim();
+const size=i=>((i.pak||i.n).toLowerCase().replace(/ca\. /,'').match(/\d+(?:,\d+)?\s?(?:kg|g|dl|l|stk|pk)\b/)||[''])[0].replace(/\s/g,'');
+// ulik (kjent) pakningsstørrelse regnes som ulike produkter
+// samme vare fra ulike butikker/merker slås sammen til ett kort, slik at bare det billigste tilbudet vises:
+// 1) samme EAN/bilde, 2) samme varenavn uten merke + samme størrelse og varegruppe.
+// Mangler størrelsen i kundeavisen, brukes den eneste kjente størrelsen for samme vare (ikke for løsvekt frukt og grønt).
+{const BR=/\b(tine|gilde|prima|nora|rema|coop|xtra|first price|bama|gartner|jacobs utvalgte|synnøve|old el paso|toro|staur fjellbakeri|staur|solvinge|lofoten|stranda|strøm-larsen|knoll|friele|löfbergs|evergood|kiwi|meny|fjordland|freia|dr\.? oetker|nordfjord|korn bakeri|mills|maarud|sørlandskjøtt|q|eldorado|änglamark|garant|ica|willys)\b/gi;
+  const base=i=>i.c+':'+norm(i.n.replace(BR,' ')).replace(/\s+/g,' ').trim();const st=i=>/\bstor\b/i.test(i.n)?'|stor':'';
+  const known={};items.forEach(i=>{const z=size(i);if(!z)return;[i.ean&&'e'+i.ean,'n'+base(i)].filter(Boolean).forEach(id=>{(known[id]=known[id]||new Set()).add(z)})});
+  const sz=i=>{const z=size(i);if(z)return z;for(const id of [i.ean&&'e'+i.ean,'n'+base(i)].filter(Boolean)){const s=known[id];if(s&&s.size===1){const v=[...s][0];if(i.c!=='frukt'||/stk/.test(v))return v}}return ''};
+  const par={};const f=x=>par[x]===x?x:(par[x]=f(par[x]));const u=(a,b)=>{a=f(a);b=f(b);if(a!==b)par[b]=a};
+  items.forEach(i=>{const z=sz(i)+st(i),a='n'+base(i)+'|'+z;par[a]=par[a]||a;if(i.ean){const e='e'+i.ean+'|'+z;par[e]=par[e]||e;u(e,a)}i._a=a});
+  items.forEach(i=>i.k=f(i._a))}
+// én rad per unike produkt: billigste tilbud først, resten som «også hos»
+function groups(pool){const m=new Map();pool.forEach(i=>{if(!m.has(i.k))m.set(i.k,[]);m.get(i.k).push(i)});return [...m.values()].map(a=>a.sort((x,y)=>x.p-y.p||/^(xtra|coop|änglamark)/i.test(x.n)-/^(xtra|coop|änglamark)/i.test(y.n)||x.s.localeCompare(y.s)))}
+function renderBar(){
+  $('cats').innerHTML=CATS.map(([k,l])=>{const pool=items.filter(i=>on.includes(i.s)&&inLand(i));const n=groups(k==='alle'?pool:pool.filter(i=>i.c===k)).length;return `<button data-c="${k}" aria-pressed="${cat===k}">${l}<small>${n}</small></button>`}).join('')+`<button data-c="fav" aria-pressed="${cat==='fav'}">Handler ofte<small>${groups(items.filter(i=>on.includes(i.s)&&inLand(i))).filter(g=>fav.includes(g[0].k)).length}</small></button>`;
+  $('land').innerHTML=[['no','Norge'],['se','Sverige']].map(([k,l])=>`<button data-land="${k}" aria-pressed="${land===k}">${l}</button>`).join('');
+  $('stores').innerHTML=Object.entries(STORES).filter(([k])=>(land==='se')===SE_STORES.includes(k)&&(!myStores().length||myStores().includes(k))).map(([k,[l,col]])=>`<button data-s="${k}" aria-pressed="${on.includes(k)}"><span class="dot" style="background:${col}"></span>${l}</button>`).join('');
+}
+function renderBest(){
+  const groups=cat==='alle'?CATS.slice(1).map(c=>c[0]):[cat];
+  $('best').innerHTML=groups.map(g=>{const pool=items.filter(i=>i.c===g&&on.includes(i.s)&&inLand(i));if(!pool.length)return '';const m=pool.reduce((a,b)=>b.p<a.p?b:a);const lbl=CATS.find(c=>c[0]===g)[1];return `<div><b>Billigst · ${lbl}</b><span>${esc(m.n)} – ${kr(m.p)} kr</span> <small>${STORES[m.s][0]}</small></div>`}).join('');
+}
+function renderGrid(){
+  const qq=q.trim().toLowerCase();
+  const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
+  const mine=myStores();let G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)&&(!mine.length||mine.includes(i.s)))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
+  const sv=i=>i.b?(i.b-i.p)/i.b:(/3 for 2/.test(i.note)?1/3:0);
+  const hm=g=>g.some(x=>homes.includes(x.s))?0:1;
+  G.sort(sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p);
+  $('count').textContent=G.length+' produkter';
+  if(!G.length){$('grid').innerHTML=cat==='fav'?'<div class="empty">Du har ikke merket noen varer som «Handler ofte» som er på tilbud nå. Trykk «Handler ofte» på varene dere kjøper jevnlig, så dukker de opp her og i forslaget til handleliste.</div>':'<div class="empty">Ingen tilbud matcher. Prøv et annet søk eller slå på flere butikker.</div>';return}
+  $('grid').innerHTML=G.map(g=>{const i=g[0];const inL=list.includes(i.id);const pct=i.b?Math.round((i.b-i.p)/i.b*100):0;
+    const nt=cleanNote(i.note), up=unit(i), ut=until(i);
+    const tie=[...new Set(g.filter(x=>x.p===i.p).map(x=>x.s))], rest=g.filter(x=>x.p>i.p);
+    const stores=new Set(g.map(x=>x.s)).size;
+    const badge=stores>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+stores+' butikker'}</span>`:'';
+    return `<article class="card">${badge}
+    <figure class="pic">${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(CATS.find(c=>c[0]===i.c)[1])}</span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
+    <div class="st"><span class="dot" style="background:${STORES[i.s][1]}"></span>${STORES[i.s][0]}${homes.includes(i.s)?'<span class="homeTag">Din butikk</span>':''}</div>
+    <h3>${esc(i.n)}</h3>
+    <button class="fav" data-fav="${esc(i.k)}" aria-pressed="${fav.includes(i.k)}">${fav.includes(i.k)?'✓ Handler ofte':'+ Handler ofte'}</button>
+    <dl class="info"><dt>Pakning</dt><dd>${i.pak?esc(i.pak):'Ikke oppgitt i kundeavisen'}</dd>${up?`<dt>Pris per enhet</dt><dd>${up}</dd>`:''}${nt?`<dt>Kampanje</dt><dd>${esc(nt)}</dd>`:''}</dl>
+    ${i.txt?`<p class="desc">${esc(i.txt)}</p>`:''}
+    ${ut?`<p class="until">Gjelder ${ut}</p>`:''}
+    ${(()=>{const nx=rest.find(x=>!tie.includes(x.s));return nx?`<p class="cost save">${kr(nx.p-i.p)}${isSE(i)?' SEK':' kr'} billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)}${isSE(i)?' SEK':',-'})</small></p>`:''})()}
+    ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==i.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
+    ${isSE(i)?swLine(i)+seLine(i):''}
+    ${lastLine(i)}
+    <div class="price"><span class="tag">${isSE(i)?kr(i.p)+'<small style="font-size:15px"> SEK</small>':(Math.abs(i.p-Math.round(i.p))<0.005?Math.round(i.p):kr(i.p))+',-'}</span>${isSE(i)?`<span class="was" style="text-decoration:none">≈ ${kr(nok(i))} kr</span>`:''}${i.b?`<span class="was">før ${kr(i.b)}</span><span class="deal">−${pct} %</span>`:''}${/3 for 2/.test(i.note)?'<span class="deal">3 for 2</span>':''}</div>
+    <button class="add" data-id="${esc(i.id)}" aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('');
+}
+// avdelinger i den rekkefølgen man vanligvis går gjennom en matbutikk
+const AISLES=['','Frukt og grønt','Brød og bakevarer','Kjøtt og fjærkre','Fisk og sjømat','Middagsprodukter','Pålegg','Ost','Meieriprodukter og egg','Tørrvarer','Hermetikk','Sauser og krydder','Frokostprodukter','Kaffe og te','Bakeingredienser','Internasjonal mat','Frysevarer','Drikkevarer','Øl og alkoholfritt','Husholdning','Personlig pleie','Babyprodukter','Dyremat','Snacks og godteri','Kassevarer'];
+function aisle(i){const n=i.n.toLowerCase(),c=i.c,t=r=>r.test(n);
+  if(t(/tyggegummi|pastill|\bifa\b|mentos/))return 24;
+  if(t(/\bøl\b|pils|cider|alkoholfri/))return 18;
+  if(t(/\bbrus\b|cola|fanta|sprite|pepsi|\bsolo\b|\burge\b|monster|\bburn\b|juice|\bvann\b|farris|tonic|ingefærøl|\bsaft\b|\biste\b|nektar/))return 17;
+  if(t(/bleie|barnemat|grøt baby|smoothie.*baby/))return 21;
+  if(t(/hundemat|kattemat|dyremat|\bkatt\b|\bhund\b/))return 22;
+  if(t(/sjampo|tannkrem|deodorant|dusj|håndsåpe|strømpebukse|barberskum|vitamin|tran\b/))return 20;
+  if(t(/vaskemiddel|oppvask|toalett|tørkerull|servietter|kubbelys|kronelys|gravlys|\blys\b|folie|husvask|multispray|stjernesåpe|zalo|jif|omo|blenda|wc /))return 19;
+  if(c==='chips'||t(/potetgull|chips|nachips|smågodt|godteri|seigmenn|\bnøtter|mandler|cashew|kjeks|\bsjokolade\b|melkesjokolade|kvikk lunsj|daim|stratos|freia (?!vanilje)|lakris/)&&!t(/kokesjokolade|sjokoladeknapper|sjokolademelk|sjokoladepudding/))return 23;
+  if(c==='frukt')return 1;
+  if(c==='brod')return 2;
+  if(c==='torr'&&t(/krydder|salt\b|buljong|nellik|nejlik|pepper|sennep/))return 11;
+  if(t(/lutefiskbacon/))return 3;
+  if(t(/pizzamel|bakpulver|bakepulver/))return t(/mel/)?9:14;
+  if(t(/^toro .*gryte|\bgryte\b.*\d+ g/))return 5;
+  if(t(/spaghetti|tagliatelle|linguine|penne|fusilli|makaroni(?! )|\bpasta(?!.*fryst)|\bris\b|basmati|jasmin/)&&!t(/fryst|risgrøt/))return 9;
+  if(t(/grandiosa|big one|peppes|pizza(?!bunn|krydder)|iskrem|\bis\b|fryst|frossen|vårrull|fiskepinner|pommes/))return 16;
+  if(c==='palegg')return 6;
+  if(c==='ost')return 7;
+  if(c==='melk'||t(/\begg\b/))return 8;
+  if(c==='kaffe'||t(/kaffe|espresso|\bte\b|teposer|kakao|nescaf/))return 13;
+  if(t(/taco|tortilla|salsa|guacamole|enchilada|fajita|\bwok|woksaus|soya|tikka|curry|asiat|indisk|\bnan\b|naan|nudler|oyster|sriracha|sweet.*sour|old el paso|santa maria/))return 15;
+  if(t(/laks|ørret|torsk|reker|\bfisk|\bsei\b|lutefisk|krabbe|scampi|sjømat|\bsild/))return 4;
+  if(t(/kjøttdeig|kylling|biff|svin|ribbe|pinnekjøtt|\blam\b|karbonade|entrecote|indrefilet|ytrefilet|kotelett|juleskinke|\bbacon|medisterdeig|kalkun|kjøtt (?!kaker)/))return 3;
+  if(t(/surkål|rødkål|ertestuing|kålrabistappe|suppe|tomatbønner|hakkede tomater|tomatpur|\bmais\b|kidney|bønner|pariseragurk|sylteagurk|rødbeter|hermetikk|makrell i tomat/))return 10;
+  if(t(/havregryn|müsli|musli|frokostbland|cornflakes|granola|cheerios|cruesli/))return 12;
+  if(t(/gjær|bakepulver|natron|vaniljesukker|vaniljestang|melis|\bsukker|marsipan|kokesjokolade|sjokoladeknapper|kransekake|nougat|kakepynt/))return 14;
+  if(t(/bearnaise|saus|ketchup|majones|sennep|\bolje|krydder|pepper|\bsalt\b|karri|paprika malt|kanel|laurbær|\bdill\b|rosmarin|basilikum|oregano|persille|gurkemeie|kardemomme|einebær|muskat|karve|estragon|ingefær|hvitløkspulver|kajenne|gressløk|korianderfrø|piffi/))return 11;
+  if(c==='middag')return 5;
+  return 9}
+function renderList(){
+  const L=items.filter(i=>list.includes(i.id));checked=checked.filter(id=>list.includes(id));save('tb-checked',checked);
+  const tot=L.reduce((a,i)=>a+nok(i),0);
+  $('dsum').textContent=L.length?`${L.length} varer · ${kr(tot)} kr`:'0 varer';
+  $('lc').textContent=L.length;$('lc2').textContent=L.length;$('lc2').dataset.n=L.length;
+  if(!L.length){$('dlist').innerHTML='<p style="opacity:.75;margin:14px 0">Lista er tom. Trykk «Legg i handlelista» på et tilbud.</p>';return}
+  const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
+  const nDone=L.filter(i=>checked.includes(i.id)).length,allDone=nDone===L.length;
+  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span></h4><ul>${a.sort((x,y)=>aisle(x)-aisle(y)||x.n.localeCompare(y.n,'nb')).map((i,k,arr)=>{const d=checked.includes(i.id);const ai=aisle(i);return `<li class="lrow ${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span>${i.ean?`<img class="th" src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="th"></span>'}<span class="nm"><b>${esc(i.n)}</b><small>${esc((CATS.find(c=>c[0]===i.c)||[,''])[1])} · ${esc(STORES[i.s][0])}${i.b?` · før ${kr(i.b)}`:''}</small></span></button><span class="pr">${kr(i.p)}${cur(i)}<button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}<li class="ssum"><span>Sum</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></li></ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
+   +(Object.keys(by).length>1?`<div class="ltot"><span>Totalt${L.some(isSE)?' <small>SEK regnet om</small>':''}</span><span>${kr(tot)} kr</span></div>`:'')+`<p class="lprog">${nDone} av ${L.length} varer handlet</p>`
+
+   +`<div class="acts"><button id="copy">Kopier lista</button><button id="clear">Tøm lista</button><span id="msg" style="align-self:center;font-size:14px"></span></div>`;
+}
+// forslag: billigste tilbud på hver vare i «Varer vi handler ofte» + produkter merket «Handler ofte»
+const DEFAULT_OFTEN=['Melk','Brød','Kaviar','Ost','Kaffe','Kjøttpålegg','Middag','Potetgull','Frukt','Grønnsaker','Havregryn','Mel','Tyrkisk yoghurt','Rømme','Crème fraîche','Krydder'];
+let often=load('tb-often',DEFAULT_OFTEN);
+const SYN={'melk':{re:/lettmelk|helmelk|skummet melk|kulturmj|\bmelk\b|mjölk/i},'brød':{re:/^(?!.*(julebrød|flatbrød)).*(brød|loff|baguette|bröd|limpa|grova|kavring|rost)/i},'ost':{c:'ost'},'kaffe':{c:'kaffe',re:/filtermalt|frokostkaffe|kokmalt|evergood kaffe|kaffe \d|bönor|bryggkaffe|nescaf/i},'pålegg':{c:'palegg'},'kjøttpålegg':{c:'palegg',re:/skinke|salam|roastbiff|kalkun|kylling|spekepølse|serrano|ribberull|pastrami|bacon|skinka|medwurst|rostbiff/i},'middag':{c:'middag'},'potetgull':{re:/potetgull|chips/i},'frukt':{c:'frukt',re:/klementin|eple|pære|druer|appelsin|banan|mango|kiwi|avocado|ananas|bær|äpple|päron|druv|avokado/i},'grønnsaker':{c:'frukt',re:/kål|potet|løk|gulrot|brokkoli|salat|tomat|paprika|purre|rødbet|bønner|erter|gurka|morot|broccoli|sallad|rödbeta|sötpotatis|koriander/i},'grønt':{c:'frukt'},'mel':{re:/\bmel\b|hvetemel|sammalt|mjöl/i},'krydder':{re:/krydder|pepper|kanel|urtesalt|chilisalt|dry rub|krydd|nejlikor|peppar/i},'tyrkisk yoghurt':{re:/tyrkisk|gresk|grekisk|turkisk/i},'crème fraîche':{re:/cr[eè]me ?fra[iî]che/i},'creme fraiche':{re:/cr[eè]me ?fra[iî]che/i},'yoghurt':{re:/yoghurt|skyr/i},'rømme':{re:/rømme|gräddfil/i}};
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function matcher(w){const t=w.toLowerCase().trim();if(SYN[t])return SYN[t];const st=t.length>4?t.replace(/(ene|er|en|et|e)$/,''):t;return {re:new RegExp(escRe(st),'i')}}
+const pick=g=>g.find(x=>x.p===g[0].p&&homes.includes(x.s))||g[0];
+function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)));const used=new Set(),out=[];
+  often.forEach(w=>{const m=matcher(w);const c=G.filter(g=>!used.has(g[0].k)&&(!m.c||g[0].c===m.c)&&(!m.re||g.some(x=>m.re.test(x.n)))&&!/per stk/i.test(g[0].n)).map(g=>({g,i:pick(g)})).sort((a,b)=>nok(a.i)-nok(b.i));
+    if(c.length){used.add(c[0].g[0].k);out.push({why:w,g:c[0].g,i:c[0].i,n:c.length})}else out.push({why:w,miss:true})});
+  G.filter(g=>fav.includes(g[0].k)&&!used.has(g[0].k)).forEach(g=>{used.add(g[0].k);out.push({why:'Merket «Handler ofte»',g,i:pick(g),n:1})});
+  return out}
+function renderOften(){$('often').innerHTML=often.map((w,k)=>`<li>${esc(w)}<button data-ro="${k}" aria-label="Fjern ${esc(w)}">✕</button></li>`).join('')}
+function renderSugg(){const S=suggestion(),H=S.filter(o=>!o.miss);const tot=H.reduce((a,o)=>a+nok(o.i),0);
+  $('suggSum').textContent=H.length?`${H.length} varer på tilbud · ca. ${kr(tot)} kr`:'Ingen av varene er på tilbud nå.';
+  $('suggIntro').textContent='Det billigste tilbudet denne uka på hver vare over'+(fav.length?', pluss produkter du har merket «Handler ofte»':'')+'.'+' Bare det billigste tilbudet vises'+(homes.length?` – ved lik pris velges ${homes.map(s=>STORES[s][0]).join(' eller ')}.`:'.');
+  $('sugg').innerHTML=S.map(o=>{if(o.miss)return `<li class="miss"><span class="ni"></span><span><b>${esc(o.why)}</b><small>Ikke på tilbud denne uka</small></span><span></span></li>`;
+    const i=o.i,inL=list.includes(i.id),cheaper=o.g[0].p<i.p?` · ${kr(o.g[0].p)} hos ${STORES[o.g[0].s][0]}`:'';
+    return `<li>${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+  $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=H.length+' varer lagt i handlelista.'};
+}
+let checked=load('tb-checked',[]);
+let trips=load('tb-trips',[]), fromListSave=0, fromList=false, tripCol=null, openTrip=null;
+// handleturer lagres i appens database (privat per bruker, følger kontoen på tvers av enheter); localStorage er reserve
+(async()=>{try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;tripCol=db.collection('data/users/'+id+'/lists/trips');let first=true;
+  tripCol.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;const remote=snap.docs.map(d=>d.data());
+    if(first&&!(snap.metadata&&snap.metadata.fromCache)){first=false;const ids=new Set(remote.map(t=>t.t));trips.filter(t=>!ids.has(t.t)).forEach(t=>tripCol.doc(String(t.t)).set(t).catch(()=>{}))}
+    const byT=new Map(trips.map(t=>[t.t,t]));remote.forEach(t=>byT.set(t.t,t));trips=[...byT.values()].filter(t=>!t.del);save('tb-trips',trips);refreshPrices();if(document.body.classList.contains('budmode'))renderBudget()},()=>{})}catch(e){}})();
+function putTrip(t){trips=[...trips.filter(x=>x.t!==t.t),t];save('tb-trips',trips);if(tripCol)tripCol.doc(String(t.t)).set(t).catch(()=>{})}
+function dropTrip(t){trips=trips.filter(x=>x.t!==t);save('tb-trips',trips);if(tripCol)tripCol.doc(String(t)).delete().catch(()=>{})}
+// sist betalte pris per produkt (fra kvitteringer)
+let lastPaid={};
+function refreshPrices(){lastPaid={};[...trips].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t).forEach(t=>(t.items||[]).forEach(x=>{if(x.k&&x.p>0)lastPaid[x.k]={p:x.p/(x.q||1),d:t.d,s:t.s}}));if(!document.body.classList.contains('budmode'))renderGrid()}
+function lastLine(i){const l=lastPaid[i.k];if(!l)return '';const d=Math.round((i.p-l.p)*100)/100;const when=fmtD(l.d)+(STORES[l.s]?' hos '+STORES[l.s][0]:'');
+  return `<p class="lastp">Prisen sist gang: ${kr(l.p)} kr (${esc(when)}) – ${Math.abs(d)<0.01?'<b>den samme</b>':d<0?`<b class="dn">${kr(-d)} kr billigere</b> nå`:`<b class="up">${kr(d)} kr dyrere</b> nå`}</p>`}
+// kvittering → Claude leser bildet
+const NATIVE_OCR=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ocr);
+let sampler=null;(async()=>{if(NATIVE_OCR)return;try{sampler=await claude.use('sample');if(sampler&&!(await sampler.limits()).images)sampler=null}catch(e){sampler=null}if(!sampler){$('rcptBox').hidden=true;$('rcptNo').hidden=false}})();
+// --- lokal kvitteringslesing (iPhone-appen): Apple Vision gir tekstrader, appen tolker dem her ---
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(b)});
+async function ocrRows(files){const rows=[];for(const f of files){let im;try{im=await decode(f)}catch(e){continue}const j=await toJpg(im,0,0,im.width,im.height,3200);const r=await window.webkit.messageHandlers.ocr.postMessage(await blobB64(j));(r&&r.rows||[]).forEach(x=>rows.push(String(x)))}return rows}
+const AMT=/(-?\d{1,5}(?:[ .]\d{3})*[.,]\d{2})\s*(?:kr|sek|nok|[A-Z])?\s*$/i;
+const amt=s=>{const m=s.match(AMT);return m?+m[1].replace(/[ .](?=\d{3}[.,])/g,'').replace(',','.'):NaN};
+function parseReceipt(rows){const txt=rows.join('\n'),low=txt.toLowerCase();
+  const SN=[['coop extra','extra'],['extra','extra'],['kiwi','kiwi'],['rema','rema'],['meny','meny'],['europris','europris'],['rusta','rusta'],['holdbart','holdbart'],['oda','oda'],['coop obs','obs'],['obs','obs'],['spar','spar'],['willys','willys'],['ica','ica'],['eurocash','eurocash'],['nordby','nordby']];
+  const st=(SN.find(([w])=>new RegExp('\\b'+w+'\\b','i').test(low))||[0,'annet'])[1];
+  let dato=null;const d1=txt.match(/(20\d\d)-(\d\d)-(\d\d)/),d2=txt.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/);
+  if(d1)dato=`${d1[1]}-${d1[2]}-${d1[3]}`;else if(d2){let y=+d2[3];if(y<100)y+=2000;const m=+d2[2],d=+d2[1];if(m>=1&&m<=12&&d>=1&&d<=31)dato=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+  const sek=/\bsek\b|att betala|summa|moms/i.test(txt)||SE_STORES.includes(st);
+  const TOT=/(å\s*betale|a\s*betale|att\s*betala|totalt|total|summa|sum\b|til betaling|betalt)/i;
+  let total=NaN,ti=-1;rows.forEach((r,k)=>{if(TOT.test(r)&&!/(mva|moms|rabatt|spart|bonus|antall)/i.test(r)){const v=amt(r)||(rows[k+1]?amt(rows[k+1]):NaN);if(v>0&&(/(betale|betala|totalt|summa)/i.test(r)||!(total>0))){total=v;ti=k}}});
+  const SKIP=/(pant|pose|bærepose|bärkasse|mva|moms|bank|kort|visa|mastercard|terminal|ref\.?|org\.?nr|tlf|telefon|kvittering|veksel|kontant|betal|total|summa|sum\b|bonus|trumf|medlem|saldo|avrund|öresavr|kasse|kassa|ordre|dato|tid\b)/i;
+  const linjer=[];const end=ti>0?ti:rows.length;
+  let pend=null;for(let k=0;k<end;k++){const r=rows[k].trim();const v=amt(r);if(!(Math.abs(v)>0)){pend=/[a-zæøåäö]{3,}/i.test(r)&&!SKIP.test(r)&&!/\d{1,2}[.:]\d{2}/.test(r)?r.slice(0,80):null;continue}let name=r.replace(AMT,'').replace(/\s{2,}/g,' ').trim();
+    const qm=name.match(/(\d+)\s*[x×*]\s*\d+[.,]\d{2}/i);let q=1;if(qm){q=+qm[1];name=name.replace(qm[0],'').trim()}
+    if(/rabatt|avslag|kampanj|tilbud|spart|-\s*\d/i.test(r)&&v<0){if(linjer.length)linjer[linjer.length-1].pris+=v;continue}
+    if(!/[a-zæøåäö]{2,}/i.test(name)){if(qm&&pend){linjer.push({tekst:pend,antall:q,pris:Math.round(v*100)/100})}else if(qm&&linjer.length){const L=linjer[linjer.length-1];L.antall=q;L.pris=Math.round(v*100)/100}pend=null;continue}pend=null;
+    if(SKIP.test(name))continue;
+    linjer.push({tekst:name.slice(0,80),antall:q,pris:Math.round(v*100)/100})}
+  return {butikk:st,dato,valuta:sek?'SEK':'NOK',total:total>0?total:null,linjer}}
+// kobler kvitteringslinjer til varene i appen uten nett (forkortelser som «EVERG FILTERM» godtas)
+function localMatch(lines,G){const W=s=>String(s).toLowerCase().replace(/[^a-z0-9æøåäöé]+/g,' ').split(' ').filter(w=>w.length>=3&&!/^\d+$/.test(w));
+  const cat=G.map(g=>({k:g[0].k,w:W(g[0].n+' '+(g[0].pak||''))}));
+  lines.forEach(x=>{const t=W(x.n);if(!t.length)return;let best=null,bs=0;
+    cat.forEach(c=>{let hit=0;t.forEach(a=>{if(c.w.some(b=>b.startsWith(a)||a.startsWith(b)))hit++});const s=hit/t.length;if(hit&&s>bs&&t.some(a=>a.length>=4&&c.w.some(b=>b.startsWith(a)||a.startsWith(b)))){bs=s;best=c.k}});
+    if(bs>=.6)x.k=best})}
+// bildet gjøres klart: hele kvitteringen + skarpe utsnitt ovenfra og ned (zoom), slik at liten skrift blir lesbar
+async function decode(file){try{if(window.createImageBitmap)return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+  return await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('decode'));img.src=URL.createObjectURL(file)})}
+const toJpg=(src,sx,sy,sw,sh,max)=>new Promise((res,rej)=>{const s=Math.min(1,max/Math.max(sw,sh));const c=document.createElement('canvas');c.width=Math.round(sw*s);c.height=Math.round(sh*s);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.9)});
+async function prepImages(file){let im;try{im=await decode(file)}catch(e){return {imgs:[file],preview:file}}
+  const W=im.width,H=im.height;const full=await toJpg(im,0,0,W,H,2000);const imgs=[full];
+  if(H>W*1.4){const n=Math.min(4,Math.ceil(H/(W*1.15)));const step=H/n,ov=step*.12;for(let k=0;k<n;k++){const y=Math.max(0,k*step-ov),hh=Math.min(H-y,step+2*ov);imgs.push(await toJpg(im,0,y,W,hh,1600))}}
+  return {imgs,preview:full}}
+const parseJSON=t=>{if(!t)return null;const s=String(t).replace(/```(json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return null;try{return JSON.parse(s.slice(a,b+1))}catch(e){return null}};
+const num=v=>{if(typeof v==='number')return v;const m=String(v||'').replace(/\s/g,'').replace(/,(?=\d{2}\b)/,'.').match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN};
+async function readReceipt(files){if(!sampler&&!NATIVE_OCR)return;const msg=$('rcptMsg');$('rcptOut').innerHTML='';
+  try{msg.textContent='Gjør klar bildet …';let imgs=[],preview=null;for(const f of (NATIVE_OCR?files.slice(0,1):files)){const r=await prepImages(f);imgs.push(...r.imgs);preview=preview||r.preview}
+    const lim=NATIVE_OCR?{}:await sampler.limits().catch(()=>({}));const maxImg=typeof lim.maxImages==='number'?lim.maxImages:imgs.length;const send=imgs.slice(0,Math.max(1,maxImg));
+    const ask=`Bildene viser én dagligvarekvittering (norsk eller svensk).${send.length>1?' Bildene er hele kvitteringen (kan være delt i flere bilder) og forstørrede utsnitt av den samme kvitteringen ovenfra og ned – bruk dem til å lese den lille skriften. Ikke tell varer dobbelt der utsnittene overlapper.':''}
+Les av og svar KUN med JSON, ingen annen tekst:
+{"butikk":"kiwi|rema|extra|meny|europris|rusta|holdbart|willys|ica|eurocash|nordby|annet","dato":"YYYY-MM-DD eller null","valuta":"NOK|SEK","total":tall,"linjer":[{"tekst":"varenavn slik det står","antall":tall,"pris":linjesum som tall}]}
+Regler: total = beløpet som faktisk ble betalt (Å BETALE / TOTALT / SUMMA). pris er linjesummen etter eventuell rabatt på linjen. Ikke ta med pant, bæreposer eller rabattlinjer som egne linjer. Bruk punktum som desimaltegn. Er noe uleselig, gjett ikke – utelat linjen.`;
+    let out=null,lastErr=null;
+    if(NATIVE_OCR){msg.textContent='Leser kvitteringen på telefonen …';const rows=await ocrRows(files);out=parseReceipt(rows);if(!rows.length||(!(out.total>0)&&!out.linjer.length))throw new Error('ocr')}
+    else for(const tier of ['complex','default']){msg.textContent=tier==='complex'?'Leser kvitteringen … (tar ofte 10–30 sekunder)':'Prøver en gang til …';
+      try{const r=await sampler(ask,{images:send,modelTier:tier,cache:false});out=parseJSON(r&&r.text);if(out&&(num(out.total)>0||(out.linjer||[]).length))break}catch(e){lastErr=e;if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}}
+    if(!out){throw lastErr||new Error('parse')}
+    const lines=(Array.isArray(out.linjer)?out.linjer:[]).map(x=>({n:String(x.tekst||'').slice(0,80),q:num(x.antall)>0?num(x.antall):1,p:num(x.pris)||0,k:null})).filter(x=>x.n);
+    let total=num(out.total);if(!(total>0))total=lines.reduce((a,x)=>a+x.p,0);
+    const s=STORES[out.butikk]?out.butikk:'annet';const sek=out.valuta==='SEK'||SE_STORES.includes(s);const d=/^\d{4}-\d\d-\d\d$/.test(out.dato||'')?out.dato:today();
+    // koble varelinjer til produktene i appen (egen, rask tekstforespørsel)
+    msg.textContent='Kobler varer til produktene i appen …';
+    if(NATIVE_OCR){try{localMatch(lines,groups(items.filter(i=>sek?isSE(i):!isSE(i))))}catch(e){}}
+    else try{const G=groups(items.filter(i=>sek?isSE(i):!isSE(i)));const cat=G.map(g=>g[0].k+' = '+g[0].n+(g[0].pak?' ('+g[0].pak+')':'')).join('\n');
+      const r2=await sampler(`Koble varelinjer fra en kvittering til en produktkatalog. Svar KUN med JSON {"0":"nøkkel eller null","1":...} – én oppføring per linjenummer. Bruk en nøkkel bare når linjen helt klart er samme produkt (samme type og merke, omtrent samme størrelse). Kvitteringer forkorter navn (f.eks. «EVERG FILTERM 250G» = Evergood filtermalt 250 g).
+Linjer:
+${lines.map((x,k)=>k+': '+x.n).join('\n')}
+Katalog (nøkkel = navn):
+${cat}`,{modelTier:'quick',cache:false});const mp=parseJSON(r2&&r2.text)||{};const keys=new Set(G.map(g=>g[0].k));lines.forEach((x,k)=>{if(keys.has(mp[k]))x.k=mp[k]})}catch(e){}
+    const t={t:Date.now(),d,s,a:Math.round((sek?total*SEK_NOK:total)*100)/100,sek:sek?Math.round(total*100)/100:undefined,sv:0,items:lines,src:'kvittering'};putTrip(t);refreshPrices();renderBudget();
+    const url=URL.createObjectURL(preview);const matched=lines.filter(x=>x.k).length;
+    $('rcptOut').innerHTML=`<div class="card2"><img src="${url}" alt="Kvitteringen"><b>Lagret i budsjettet: ${kr(t.a)} kr${sek?` (${kr(total)} SEK)`:''} · ${esc(STORES[s]?.[0]||'Annen butikk')} · ${fmtD(d)}</b><p class="lead">${lines.length} varelinjer lest, ${matched} koblet til produkter i appen. Stemmer ikke totalen, rett den her:</p>
+      <form class="trip" id="fixForm"><label>Beløp (kr)<input type="number" step="0.01" id="fixAmt" value="${t.a.toFixed(2)}"></label><label>Dato<input type="date" id="fixDate" value="${d}"></label><button class="btn">Oppdater</button></form>
+      <ul class="lines">${lines.map(x=>`<li><span>${x.q>1?x.q+' × ':''}${esc(x.n)}${x.k?'':' <em>(ikke koblet)</em>'}</span><span>${kr(x.p)}${sek?' SEK':''}</span></li>`).join('')}</ul></div>`;
+    $('fixForm').onsubmit=ev=>{ev.preventDefault();const a=num($('fixAmt').value);if(a>0)t.a=Math.round(a*100)/100;t.d=$('fixDate').value||t.d;putTrip(t);refreshPrices();renderBudget();msg.textContent='Oppdatert.'};
+    msg.textContent='Ferdig!'}
+  catch(e){const code=e&&e.code;msg.textContent=code==='rate_limited'?'For mange forespørsler akkurat nå – vent et minutt og prøv igjen.':code==='not_granted'?'Appen fikk ikke lov til å spørre Claude. Trykk på knappen igjen og godta forespørselen.':'Fikk ikke lest kvitteringen'+(code?` (${code})`:'')+'. Prøv igjen – legg kvitteringen flatt, med godt lys, og ta bildet rett ovenfra.'}
+  finally{$('rcpt').value=''}}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{const [y,m,d]=s.split('-');return (+d)+'. '+MND[+m-1]};
+const sorted=()=>[...trips].sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t);
+function renderBudget(){const T=sorted();
+  $('tStore').innerHTML=Object.entries(STORES).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('')+'<option value="annet">Annen butikk</option>';
+  if(homes.length)$('tStore').value=homes[0];if(!$('tDate').value)$('tDate').value=today();
+  if(!T.length){$('res').innerHTML='<div class="empty2" style="grid-column:1/-1">Ingen handleturer ennå. Registrer den første nedenfor – etter to turer ser du om dere sparte eller brukte mer.</div>'}
+  else{const last=T[T.length-1],prev=T[T.length-2];const d=prev?last.a-prev.a:0;const ym=last.d.slice(0,7);const month=T.filter(t=>t.d.startsWith(ym)).reduce((a,t)=>a+t.a,0);const avg=T.reduce((a,t)=>a+t.a,0)/T.length;const saved=T.reduce((a,t)=>a+(t.sv||0),0);
+    $('res').innerHTML=`<div><small>Siste handletur · ${fmtD(last.d)}</small><b>${kr(last.a)} kr</b><p>${esc(STORES[last.s]?.[0]||'Annen butikk')}</p></div>`+
+    (prev?`<div class="${d>0?'up':'down'}"><small>Mot forrige gang (${fmtD(prev.d)})</small><b>${d>0?'+':d<0?'−':''}${kr(Math.abs(d))} kr</b><p>${d>0?'Brukte mer enn forrige gang':d<0?'Sparte i forhold til forrige gang':'Samme som forrige gang'}${prev.a?` (${d>0?'+':d<0?'−':''}${Math.round(Math.abs(d)/prev.a*100)} %)`:''}</p></div>`:'<div><small>Mot forrige gang</small><b>–</b><p>Kommer etter neste handletur</p></div>')+
+    `<div><small>Brukt i ${['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'][+ym.slice(5)-1]}</small><b>${kr(month)} kr</b><p>Snitt per tur: ${kr(avg)} kr</p></div>`+
+    (saved?`<div class="down"><small>Spart på tilbud (fra handlelista)</small><b>${kr(saved)} kr</b><p>Sammenlignet med førpris</p></div>`:'')}
+  $('trips').innerHTML=T.slice().reverse().map(t=>`<li data-ot="${t.t}"><span>${fmtD(t.d)} · ${esc(STORES[t.s]?.[0]||'Annen butikk')}${t.items&&t.items.length?` · ${t.items.length} varer (kvittering)`:''}</span><span>${kr(t.a)} kr</span><button data-dt="${t.t}" aria-label="Slett handletur ${fmtD(t.d)}">✕</button>${openTrip===t.t&&t.items?`<ul class="lines tdet">${t.items.map(x=>`<li><span>${x.q>1?x.q+' × ':''}${esc(x.n)}</span><span>${kr(x.p)}</span></li>`).join('')}</ul>`:''}</li>`).join('')||'<li><span>Ingen ennå.</span></li>';
+  drawChart();}
+function drawChart(){const s=$('chart');const W=s.clientWidth,H=s.clientHeight;if(!W)return;const T=sorted().slice(-12);
+  if(!T.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="15">Diagrammet fylles når dere registrerer handleturer</text>`;return}
+  const pl=W<520?44:58,pr=12,pt=28,pb=40,max=Math.max(...T.map(t=>t.a))*1.15||1,bw=(W-pl-pr)/T.length,yy=v=>pt+(H-pt-pb)*(1-v/max);
+  const raw=max/3,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);const ticks=[0,1,2,3,4].map(k=>k*step).filter(v=>v<=max);
+  let o=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`).join('');
+  T.forEach((t,k)=>{const x=pl+k*bw+bw*.18,w=bw*.64,y=yy(t.a),last=k===T.length-1,prev=T[k-1];const col=last?'var(--red)':'#8a857d';
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${H-pb-y}" rx="3" fill="${col}"/>`;
+    if(W>=520||last)o+=`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${Math.round(t.a)}</text>`;
+    if(W>=520||k%2===T.length%2||last)o+=`<text x="${x+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${fmtD(t.d)}</text>`;
+    if(prev&&W>=520){const d=t.a-prev.a;o+=`<text x="${x+w/2}" y="${H-pb+32}" text-anchor="middle" font-size="11" fill="${d>0?'var(--red)':'#0a7a3a'}">${d>0?'+':'−'}${Math.round(Math.abs(d))}</text>`}});
+  s.innerHTML=o}
+const chartRO=new ResizeObserver(()=>{if(document.body.classList.contains('budmode'))drawChart()});chartRO.observe($('fig'));
+function route(){const lm=location.hash==='#handleliste',bm=location.hash==='#budsjett';document.body.classList.toggle('listmode',lm);document.body.classList.toggle('budmode',bm);$('openList').setAttribute('aria-expanded',lm);$('openBudget').setAttribute('aria-expanded',bm);document.querySelectorAll('#tabbar [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===(lm?'handleliste':bm?'budsjett':'')));document.querySelectorAll('#tabbar [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));if(lm){renderOften();renderSugg()}if(bm)renderBudget();if(lm||bm)window.scrollTo(0,0)}
+function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-homes',homes);renderBar();renderSugg();renderBest();renderGrid();renderList()}
+// butikkene valgt under «Mine butikker» i landet som vises nå
+function myStores(){return homes.filter(s=>land==='se'?SE_STORES.includes(s):!SE_STORES.includes(s))}
+function homeLabel(){const n=homes.filter(s=>land==='se'?SE_STORES.includes(s):!SE_STORES.includes(s)).length;return 'Mine butikker'+(n?` (${n})`:'')}
+function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+ks.map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}</label>`).join('');
+  $('homePanel').innerHTML=(land==='se'?box('Sverige',SE_STORES.filter(k=>STORES[k])):box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k))))+'<button type="button" class="done">Ferdig</button>';
+  $('homeSum').textContent=homeLabel()}
+renderHomes();
+$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homeLabel();all()});
+$('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
+document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
+$('sort').value=sort;
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
+$('openList').addEventListener('click',()=>{location.hash=location.hash==='#handleliste'?'':'handleliste'});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;all()}});
+$('land').addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;land=b.dataset.land;save('tb-land',land);renderHomes();if(land==='se')SE_STORES.forEach(s=>{if(!on.includes(s))on=[...on,s]});all();if(document.body.classList.contains('listmode'))renderSugg()});
+$('stores').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;on=on.includes(s)?on.filter(x=>x!==s):[...on,s];all()});
+$('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+$('sort').addEventListener('change',e=>{sort=e.target.value;save('tb-sort',sort);renderGrid()});
+$('grid').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){const k=f.dataset.fav;fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];save('tb-fav',fav);renderBar();renderSugg();renderGrid();return}
+  const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
+$('dtog').addEventListener('click',()=>{location.hash='handleliste'});
+$('back').addEventListener('click',()=>{location.hash=''});
+$('back2').addEventListener('click',()=>{location.hash=''});
+$('openBudget').addEventListener('click',()=>{location.hash=location.hash==='#budsjett'?'':'budsjett'});
+$('fromList').addEventListener('click',()=>{const L=items.filter(i=>list.includes(i.id));if(!L.length){$('fromMsg').textContent='Handlelista er tom.';return}
+  const tot=L.reduce((a,i)=>a+nok(i),0);fromListSave=L.reduce((a,i)=>a+(i.b?(i.b-i.p)*(isSE(i)?SEK_NOK:1):0),0);fromList=true;$('tAmt').value=tot.toFixed(2);
+  const st={};L.forEach(i=>st[i.s]=(st[i.s]||0)+i.p);$('tStore').value=Object.entries(st).sort((a,b)=>b[1]-a[1])[0][0];
+  $('fromMsg').textContent=`${L.length} varer, ${kr(tot)} kr. Endre beløpet hvis kvitteringen ble annerledes.`});
+$('tAmt').addEventListener('input',()=>{});
+$('tripForm').addEventListener('submit',e=>{e.preventDefault();const a=parseFloat($('tAmt').value.replace(',','.'));if(!(a>=0))return;
+  const L=fromList?items.filter(i=>list.includes(i.id)).map(i=>({n:i.n,q:1,p:i.p,k:i.k})):[];putTrip({t:Date.now(),d:$('tDate').value||today(),s:$('tStore').value,a,sv:fromList?Math.round(fromListSave*100)/100:0,items:L});refreshPrices();
+  if(fromList&&$('tClear').checked){list=[];save('tb-list',list);renderGrid();renderList()}
+  fromList=false;fromListSave=0;$('tAmt').value='';$('fromMsg').textContent='Handleturen er lagret.';renderBudget()});
+$('rcpt').addEventListener('change',e=>{const fs=[...(e.target.files||[])].slice(0,3);if(fs.length)readReceipt(fs)});
+$('trips').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b){const o=e.target.closest('[data-ot]');if(o){const t=+o.dataset.ot;openTrip=openTrip===t?null:t;renderBudget()}return}const t=+b.dataset.dt;const gone=trips.find(x=>x.t===t);dropTrip(t);refreshPrices();renderBudget();
+  $('fromMsg').innerHTML='Handleturen ble slettet. <button type="button" class="back" id="undoT">Angre</button>';$('undoT').onclick=()=>{putTrip(gone);refreshPrices();$('fromMsg').textContent='';renderBudget()}});
+window.addEventListener('hashchange',route);
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;if(('#'+g)===location.hash||(!g&&!location.hash)){window.scrollTo({top:0,behavior:'smooth'});return}location.hash=g;if(!g)history.replaceState(null,'',location.pathname+location.search)});
+$('oftenForm').addEventListener('submit',e=>{e.preventDefault();const v=$('oftenIn').value.trim();if(v&&!often.some(w=>w.toLowerCase()===v.toLowerCase())){often=[...often,v];save('tb-often',often)}$('oftenIn').value='';renderOften();renderSugg()});
+$('often').addEventListener('click',e=>{const b=e.target.closest('[data-ro]');if(!b)return;often=often.filter((_,k)=>k!=+b.dataset.ro);save('tb-often',often);renderOften();renderSugg()});
+$('dlist').addEventListener('click',async e=>{
+  const tk=e.target.closest('[data-tick]');if(tk){const id=tk.dataset.tick;checked=checked.includes(id)?checked.filter(x=>x!==id):[...checked,id];save('tb-checked',checked);renderList();return}
+  const rg=e.target.closest('[data-rcpt]');if(rg){const st=rg.dataset.rcpt;location.hash='budsjett';$('rcpt').click();setTimeout(()=>{$('tStore').value=st},150);return}
+  const rm=e.target.closest('[data-rm]');if(rm){list=list.filter(x=>x!==rm.dataset.rm);save('tb-list',list);renderGrid();renderList();renderSugg();return}
+  if(e.target.id==='clear'){list=[];checked=[];save('tb-list',list);renderGrid();renderList();renderSugg();return}
+  if(e.target.id==='copy'){const L=items.filter(i=>list.includes(i.id));const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
+    const txt=Object.entries(by).map(([s,a])=>STORES[s][0]+'\n'+a.sort((x,y)=>aisle(x)-aisle(y)).map(i=>'- '+i.n+' ('+kr(i.p)+(isSE(i)?' SEK':' kr')+')').join('\n')).join('\n\n');
+    try{await navigator.clipboard.writeText(txt);$('msg').textContent='Kopiert!'}catch(err){$('msg').textContent='Kunne ikke kopiere her.'}}
+});
+items.forEach(()=>{});list=list.filter(id=>items.some(i=>i.id===id));
+refreshPrices();
+all();
+route();
+}
+</script>
+</body>
+</html>
