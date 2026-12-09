@@ -173,6 +173,15 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 #dlist ul{list-style:none;margin:0;padding:0}
 #dlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 #dlist li button{background:none;border:0;min-width:44px;min-height:32px;color:var(--mute)}
+#dlist li{align-items:center}
+#dlist li .tick{display:flex;align-items:center;gap:12px;flex:1;text-align:left;color:var(--ink);font:inherit;padding:4px 0;min-height:44px}
+#dlist li .box{flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+#dlist li.done .box{background:var(--ink);color:var(--bg)}
+#dlist li.done .nm,#dlist li.done>span:last-child{text-decoration:line-through;opacity:.5}
+.ltot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink);font:700 18px "Archivo Narrow"}
+.ltot b{font-size:26px}
+.lprog{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rcptGo{width:100%;margin-top:14px;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 19px "Archivo Narrow"}
 #dlist .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #dlist .acts button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:none;font-weight:600}
 </style>
@@ -180,10 +189,8 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
   <div class="lv">
     <button class="back" id="back">← Tilbake til tilbudene</button>
 
-    <h2>Varer vi handler ofte</h2>
-    <p class="lead">Skriv inn det dere kjøper jevnlig. Appen finner det billigste tilbudet på hver vare denne uka og lager et forslag til handleliste.</p>
-    <ul class="often" id="often"></ul>
-    <form class="addOften" id="oftenForm"><input id="oftenIn" type="text" placeholder="F.eks. kaviar, havregryn, bananer" aria-label="Legg til vare dere handler ofte"><button>Legg til</button></form>
+    <h2>Handlelista</h2>
+    <div id="dlist"></div>
 
     <div class="sugg">
       <h2>Forslag til handleliste</h2>
@@ -193,8 +200,11 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
       <p id="suggMsg" class="lead" aria-live="polite"></p>
     </div>
 
-    <h2>Handlelista</h2>
-    <div id="dlist"></div>
+    <h2>Varer vi handler ofte</h2>
+    <p class="lead">Skriv inn det dere kjøper jevnlig. Appen finner det billigste tilbudet på hver vare denne uka og lager et forslag til handleliste.</p>
+    <ul class="often" id="often"></ul>
+    <form class="addOften" id="oftenForm"><input id="oftenIn" type="text" placeholder="F.eks. kaviar, havregryn, bananer" aria-label="Legg til vare dere handler ofte"><button>Legg til</button></form>
+
   </div>
 </section>
 
@@ -1156,13 +1166,16 @@ function renderGrid(){
     <button class="add" data-id="${esc(i.id)}" aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('');
 }
 function renderList(){
-  const L=items.filter(i=>list.includes(i.id));
+  const L=items.filter(i=>list.includes(i.id));checked=checked.filter(id=>list.includes(id));save('tb-checked',checked);
   const tot=L.reduce((a,i)=>a+nok(i),0);
   $('dsum').textContent=L.length?`${L.length} varer · ${kr(tot)} kr`:'0 varer';
   $('lc').textContent=L.length;$('lc2').textContent=L.length;$('lc2').dataset.n=L.length;
   if(!L.length){$('dlist').innerHTML='<p style="opacity:.75;margin:14px 0">Lista er tom. Trykk «Legg i handlelista» på et tilbud.</p>';return}
   const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
-  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.map(i=>`<li><span>${esc(i.n)}</span><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`).join('')}</ul>`).join('')
+  const nDone=L.filter(i=>checked.includes(i.id)).length,allDone=nDone===L.length;
+  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.map(i=>{const d=checked.includes(i.id);return `<li class="${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span><span class="nm">${esc(i.n)}</span></button><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}</ul>`).join('')
+   +`<div class="ltot"><span>Sum${L.some(isSE)?' (SEK regnet om)':''}</span><b>${kr(tot)} kr</b></div><p class="lprog">${nDone} av ${L.length} varer handlet</p>`
+   +(allDone?`<button class="rcptGo" id="rcptGo">📷 Ta bilde av kvitteringen</button><p class="lprog">Kvitteringen legges i budsjettet, og prisene blir husket til neste gang.</p>`:'')
    +`<div class="acts"><button id="copy">Kopier lista</button><button id="clear">Tøm lista</button><span id="msg" style="align-self:center;font-size:14px"></span></div>`;
 }
 // forslag: billigste tilbud på hver vare i «Varer vi handler ofte» + produkter merket «Handler ofte»
@@ -1186,6 +1199,7 @@ function renderSugg(){const S=suggestion(),H=S.filter(o=>!o.miss);const tot=H.re
     return `<li>${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
   $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=H.length+' varer lagt i handlelista.'};
 }
+let checked=load('tb-checked',[]);
 let trips=load('tb-trips',[]), fromListSave=0, fromList=false, tripCol=null, openTrip=null;
 // handleturer lagres i appens database (privat per bruker, følger kontoen på tvers av enheter); localStorage er reserve
 (async()=>{try{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;tripCol=db.collection('data/users/'+id+'/lists/trips');let first=true;
@@ -1340,8 +1354,10 @@ $('tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');i
 $('oftenForm').addEventListener('submit',e=>{e.preventDefault();const v=$('oftenIn').value.trim();if(v&&!often.some(w=>w.toLowerCase()===v.toLowerCase())){often=[...often,v];save('tb-often',often)}$('oftenIn').value='';renderOften();renderSugg()});
 $('often').addEventListener('click',e=>{const b=e.target.closest('[data-ro]');if(!b)return;often=often.filter((_,k)=>k!=+b.dataset.ro);save('tb-often',often);renderOften();renderSugg()});
 $('dlist').addEventListener('click',async e=>{
+  const tk=e.target.closest('[data-tick]');if(tk){const id=tk.dataset.tick;checked=checked.includes(id)?checked.filter(x=>x!==id):[...checked,id];save('tb-checked',checked);renderList();return}
+  if(e.target.closest('#rcptGo')){location.hash='budsjett';$('rcpt').click();return}
   const rm=e.target.closest('[data-rm]');if(rm){list=list.filter(x=>x!==rm.dataset.rm);save('tb-list',list);renderGrid();renderList();renderSugg();return}
-  if(e.target.id==='clear'){list=[];save('tb-list',list);renderGrid();renderList();renderSugg();return}
+  if(e.target.id==='clear'){list=[];checked=[];save('tb-list',list);renderGrid();renderList();renderSugg();return}
   if(e.target.id==='copy'){const L=items.filter(i=>list.includes(i.id));const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
     const txt=Object.entries(by).map(([s,a])=>STORES[s][0]+'\n'+a.map(i=>'- '+i.n+' ('+kr(i.p)+(isSE(i)?' SEK':' kr')+')').join('\n')).join('\n\n');
     try{await navigator.clipboard.writeText(txt);$('msg').textContent='Kopiert!'}catch(err){$('msg').textContent='Kunne ikke kopiere her.'}}
