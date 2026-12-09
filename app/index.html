@@ -174,6 +174,7 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 #dlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 #dlist li button{background:none;border:0;min-width:44px;min-height:32px;color:var(--mute)}
 #dlist li{align-items:center}
+#dlist li.aisle{display:block;border:0;padding:10px 0 0;font:700 12px "Archivo Narrow";letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 #dlist li .tick{display:flex;align-items:center;gap:12px;flex:1;text-align:left;color:var(--ink);font:inherit;padding:4px 0;min-height:44px}
 #dlist li .box{flex:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
 #dlist li.done .box{background:var(--ink);color:var(--bg)}
@@ -1165,6 +1166,38 @@ function renderGrid(){
     <div class="price"><span class="tag">${isSE(i)?kr(i.p)+'<small style="font-size:15px"> SEK</small>':(Math.abs(i.p-Math.round(i.p))<0.005?Math.round(i.p):kr(i.p))+',-'}</span>${isSE(i)?`<span class="was" style="text-decoration:none">≈ ${kr(nok(i))} kr</span>`:''}${i.b?`<span class="was">før ${kr(i.b)}</span><span class="deal">−${pct} %</span>`:''}${/3 for 2/.test(i.note)?'<span class="deal">3 for 2</span>':''}</div>
     <button class="add" data-id="${esc(i.id)}" aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('');
 }
+// avdelinger i den rekkefølgen man vanligvis går gjennom en matbutikk
+const AISLES=['','Frukt og grønt','Brød og bakevarer','Kjøtt og fjærkre','Fisk og sjømat','Middagsprodukter','Pålegg','Ost','Meieriprodukter og egg','Tørrvarer','Hermetikk','Sauser og krydder','Frokostprodukter','Kaffe og te','Bakeingredienser','Internasjonal mat','Frysevarer','Drikkevarer','Øl og alkoholfritt','Husholdning','Personlig pleie','Babyprodukter','Dyremat','Snacks og godteri','Kassevarer'];
+function aisle(i){const n=i.n.toLowerCase(),c=i.c,t=r=>r.test(n);
+  if(t(/tyggegummi|pastill|\bifa\b|mentos/))return 24;
+  if(t(/\bøl\b|pils|cider|alkoholfri/))return 18;
+  if(t(/\bbrus\b|cola|fanta|sprite|pepsi|\bsolo\b|\burge\b|monster|\bburn\b|juice|\bvann\b|farris|tonic|ingefærøl|\bsaft\b|\biste\b|nektar/))return 17;
+  if(t(/bleie|barnemat|grøt baby|smoothie.*baby/))return 21;
+  if(t(/hundemat|kattemat|dyremat|\bkatt\b|\bhund\b/))return 22;
+  if(t(/sjampo|tannkrem|deodorant|dusj|håndsåpe|strømpebukse|barberskum|vitamin|tran\b/))return 20;
+  if(t(/vaskemiddel|oppvask|toalett|tørkerull|servietter|kubbelys|kronelys|gravlys|\blys\b|folie|husvask|multispray|stjernesåpe|zalo|jif|omo|blenda|wc /))return 19;
+  if(c==='chips'||t(/potetgull|chips|nachips|smågodt|godteri|seigmenn|\bnøtter|mandler|cashew|kjeks|\bsjokolade\b|melkesjokolade|kvikk lunsj|daim|stratos|freia (?!vanilje)|lakris/)&&!t(/kokesjokolade|sjokoladeknapper|sjokolademelk|sjokoladepudding/))return 23;
+  if(c==='frukt')return 1;
+  if(c==='brod')return 2;
+  if(c==='torr'&&t(/krydder|salt\b|buljong|nellik|nejlik|pepper|sennep/))return 11;
+  if(t(/lutefiskbacon/))return 3;
+  if(t(/pizzamel|bakpulver|bakepulver/))return t(/mel/)?9:14;
+  if(t(/^toro .*gryte|\bgryte\b.*\d+ g/))return 5;
+  if(t(/spaghetti|tagliatelle|linguine|penne|fusilli|makaroni(?! )|\bpasta(?!.*fryst)|\bris\b|basmati|jasmin/)&&!t(/fryst|risgrøt/))return 9;
+  if(t(/grandiosa|big one|peppes|pizza(?!bunn|krydder)|iskrem|\bis\b|fryst|frossen|vårrull|fiskepinner|pommes/))return 16;
+  if(c==='palegg')return 6;
+  if(c==='ost')return 7;
+  if(c==='melk'||t(/\begg\b/))return 8;
+  if(c==='kaffe'||t(/kaffe|espresso|\bte\b|teposer|kakao|nescaf/))return 13;
+  if(t(/taco|tortilla|salsa|guacamole|enchilada|fajita|\bwok|woksaus|soya|tikka|curry|asiat|indisk|\bnan\b|naan|nudler|oyster|sriracha|sweet.*sour|old el paso|santa maria/))return 15;
+  if(t(/laks|ørret|torsk|reker|\bfisk|\bsei\b|lutefisk|krabbe|scampi|sjømat|\bsild/))return 4;
+  if(t(/kjøttdeig|kylling|biff|svin|ribbe|pinnekjøtt|\blam\b|karbonade|entrecote|indrefilet|ytrefilet|kotelett|juleskinke|\bbacon|medisterdeig|kalkun|kjøtt (?!kaker)/))return 3;
+  if(t(/surkål|rødkål|ertestuing|kålrabistappe|suppe|tomatbønner|hakkede tomater|tomatpur|\bmais\b|kidney|bønner|pariseragurk|sylteagurk|rødbeter|hermetikk|makrell i tomat/))return 10;
+  if(t(/havregryn|müsli|musli|frokostbland|cornflakes|granola|cheerios|cruesli/))return 12;
+  if(t(/gjær|bakepulver|natron|vaniljesukker|vaniljestang|melis|\bsukker|marsipan|kokesjokolade|sjokoladeknapper|kransekake|nougat|kakepynt/))return 14;
+  if(t(/bearnaise|saus|ketchup|majones|sennep|\bolje|krydder|pepper|\bsalt\b|karri|paprika malt|kanel|laurbær|\bdill\b|rosmarin|basilikum|oregano|persille|gurkemeie|kardemomme|einebær|muskat|karve|estragon|ingefær|hvitløkspulver|kajenne|gressløk|korianderfrø|piffi/))return 11;
+  if(c==='middag')return 5;
+  return 9}
 function renderList(){
   const L=items.filter(i=>list.includes(i.id));checked=checked.filter(id=>list.includes(id));save('tb-checked',checked);
   const tot=L.reduce((a,i)=>a+nok(i),0);
@@ -1173,7 +1206,7 @@ function renderList(){
   if(!L.length){$('dlist').innerHTML='<p style="opacity:.75;margin:14px 0">Lista er tom. Trykk «Legg i handlelista» på et tilbud.</p>';return}
   const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
   const nDone=L.filter(i=>checked.includes(i.id)).length,allDone=nDone===L.length;
-  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.map(i=>{const d=checked.includes(i.id);return `<li class="${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span><span class="nm">${esc(i.n)}</span></button><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}</ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
+  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.sort((x,y)=>aisle(x)-aisle(y)||x.n.localeCompare(y.n,'nb')).map((i,k,arr)=>{const d=checked.includes(i.id);const ai=aisle(i);return (k===0||aisle(arr[k-1])!==ai?`<li class="aisle">${ai}. ${AISLES[ai]}</li>`:'')+`<li class="${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span><span class="nm">${esc(i.n)}</span></button><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}</ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
    +`<div class="ltot"><span>Sum${L.some(isSE)?' (SEK regnet om)':''}</span><b>${kr(tot)} kr</b></div><p class="lprog">${nDone} av ${L.length} varer handlet</p>`
 
    +`<div class="acts"><button id="copy">Kopier lista</button><button id="clear">Tøm lista</button><span id="msg" style="align-self:center;font-size:14px"></span></div>`;
@@ -1361,7 +1394,7 @@ $('dlist').addEventListener('click',async e=>{
   const rm=e.target.closest('[data-rm]');if(rm){list=list.filter(x=>x!==rm.dataset.rm);save('tb-list',list);renderGrid();renderList();renderSugg();return}
   if(e.target.id==='clear'){list=[];checked=[];save('tb-list',list);renderGrid();renderList();renderSugg();return}
   if(e.target.id==='copy'){const L=items.filter(i=>list.includes(i.id));const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
-    const txt=Object.entries(by).map(([s,a])=>STORES[s][0]+'\n'+a.map(i=>'- '+i.n+' ('+kr(i.p)+(isSE(i)?' SEK':' kr')+')').join('\n')).join('\n\n');
+    const txt=Object.entries(by).map(([s,a])=>STORES[s][0]+'\n'+a.sort((x,y)=>aisle(x)-aisle(y)).map(i=>'- '+i.n+' ('+kr(i.p)+(isSE(i)?' SEK':' kr')+')').join('\n')).join('\n\n');
     try{await navigator.clipboard.writeText(txt);$('msg').textContent='Kopiert!'}catch(err){$('msg').textContent='Kunne ikke kopiere her.'}}
 });
 items.forEach(()=>{});list=list.filter(id=>items.some(i=>i.id===id));
