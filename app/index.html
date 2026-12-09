@@ -181,7 +181,7 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 .ltot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink);font:700 18px "Archivo Narrow"}
 .ltot b{font-size:26px}
 .lprog{margin:4px 0 0;color:var(--mute);font-size:14px}
-.rcptGo{width:100%;margin-top:14px;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 19px "Archivo Narrow"}
+.rcptGo{width:100%;margin:10px 0 6px;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 19px "Archivo Narrow"}
 #dlist .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #dlist .acts button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:none;font-weight:600}
 </style>
@@ -1173,9 +1173,9 @@ function renderList(){
   if(!L.length){$('dlist').innerHTML='<p style="opacity:.75;margin:14px 0">Lista er tom. Trykk «Legg i handlelista» på et tilbud.</p>';return}
   const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
   const nDone=L.filter(i=>checked.includes(i.id)).length,allDone=nDone===L.length;
-  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.map(i=>{const d=checked.includes(i.id);return `<li class="${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span><span class="nm">${esc(i.n)}</span></button><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}</ul>`).join('')
+  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></h4><ul>${a.map(i=>{const d=checked.includes(i.id);return `<li class="${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span><span class="nm">${esc(i.n)}</span></button><span>${kr(i.p)}${cur(i)} <button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}</ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
    +`<div class="ltot"><span>Sum${L.some(isSE)?' (SEK regnet om)':''}</span><b>${kr(tot)} kr</b></div><p class="lprog">${nDone} av ${L.length} varer handlet</p>`
-   +(allDone?`<button class="rcptGo" id="rcptGo">📷 Ta bilde av kvitteringen</button><p class="lprog">Kvitteringen legges i budsjettet, og prisene blir husket til neste gang.</p>`:'')
+
    +`<div class="acts"><button id="copy">Kopier lista</button><button id="clear">Tøm lista</button><span id="msg" style="align-self:center;font-size:14px"></span></div>`;
 }
 // forslag: billigste tilbud på hver vare i «Varer vi handler ofte» + produkter merket «Handler ofte»
@@ -1357,7 +1357,7 @@ $('oftenForm').addEventListener('submit',e=>{e.preventDefault();const v=$('often
 $('often').addEventListener('click',e=>{const b=e.target.closest('[data-ro]');if(!b)return;often=often.filter((_,k)=>k!=+b.dataset.ro);save('tb-often',often);renderOften();renderSugg()});
 $('dlist').addEventListener('click',async e=>{
   const tk=e.target.closest('[data-tick]');if(tk){const id=tk.dataset.tick;checked=checked.includes(id)?checked.filter(x=>x!==id):[...checked,id];save('tb-checked',checked);renderList();return}
-  if(e.target.closest('#rcptGo')){location.hash='budsjett';$('rcpt').click();return}
+  const rg=e.target.closest('[data-rcpt]');if(rg){const st=rg.dataset.rcpt;location.hash='budsjett';$('rcpt').click();setTimeout(()=>{$('tStore').value=st},150);return}
   const rm=e.target.closest('[data-rm]');if(rm){list=list.filter(x=>x!==rm.dataset.rm);save('tb-list',list);renderGrid();renderList();renderSugg();return}
   if(e.target.id==='clear'){list=[];checked=[];save('tb-list',list);renderGrid();renderList();renderSugg();return}
   if(e.target.id==='copy'){const L=items.filter(i=>list.includes(i.id));const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
