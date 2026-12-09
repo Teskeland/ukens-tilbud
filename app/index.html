@@ -321,7 +321,21 @@ h1{font-size:34px}
 .app .homes summary{max-width:170px;min-height:38px;padding:0 10px;font-size:14px}
 header .land button{padding:0 11px!important;font-size:14px!important;min-height:38px}
 .app .stamp{font-size:13px;padding:6px 8px}
-@media(max-width:385px){.app .homes summary{max-width:118px;font-size:13px;padding:0 7px}header .land button{padding:0 8px!important;font-size:13px!important}.app .stamp{font-size:12px;padding:5px 6px}.app header .wrap{padding-left:12px;padding-right:12px}}
+/* tre like store knapper i toppen */
+.app .hact{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.app .hact>*{min-width:0}
+.app .hact .home,.app .homes{width:100%}
+.app .homes summary,.app .stamp,header .land{box-sizing:border-box;width:100%;height:42px;min-height:42px;max-width:none;border:2px solid #141414;border-radius:6px;font:700 13px Archivo,system-ui,sans-serif!important}
+.app .homes summary{padding:0 8px;justify-content:center;gap:4px}
+.app .homes summary::after{margin-left:2px}
+.app .stamp{display:flex;align-items:center;justify-content:center;padding:0 4px;white-space:nowrap;overflow:hidden}
+header .land{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+header .land button{min-height:0!important;height:100%;padding:0 2px!important;font-size:13px!important}
+.app .homes summary{overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0 4px!important}
+.app .homes summary::after{display:none}
+.app .homes summary,.app .stamp,header .land button{font-size:12px!important;letter-spacing:-.1px}
+@media(max-width:370px){.app header .wrap{padding-left:8px!important;padding-right:8px!important}.app .hact{gap:4px}.app .homes summary,.app .stamp,header .land button{font-size:11px!important;letter-spacing:-.2px}header .land button{padding:0!important}}
+@media(max-width:400px){.app .homes summary,.app .stamp{font-size:12px!important}header .land button{font-size:12px!important}.app .homes summary::after{display:none}.app .homes summary{padding:0 3px}.app .hact{gap:6px}}
 header .land{border-color:#141414;background:#fff}
 header .land button{color:#141414;min-height:38px;padding:0 16px;font-size:15px}
 header .land button[aria-pressed=true]{background:#141414;color:#ffe14d}
