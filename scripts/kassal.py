@@ -94,43 +94,67 @@ def write(started, prods, prices, unknown, page, done):
 OFF_URL = 'https://world.openfoodfacts.org/api/v2/search'
 OFF_UA = 'MinHandleliste/1.0 (+https://github.com/Teskeland/ukens-tilbud)'
 
+def off_get(url):
+    r = urllib.request.Request(url, headers={'User-Agent': OFF_UA, 'Accept': 'application/json'})
+    with urllib.request.urlopen(r, timeout=90) as res:
+        return json.load(res)
+
 def off_norway(pool):
     """Strekkoder for varer som selges i Norge, fra Open Food Facts (åpen database)."""
-    page, added = 1, 0
-    while page <= 80:
-        q = urllib.parse.urlencode({'countries_tags_en': 'norway', 'fields': 'code,product_name,brands,quantity,image_front_small_url',
-                                    'page_size': 1000, 'page': page})
-        try:
-            r = urllib.request.Request(OFF_URL + '?' + q, headers={'User-Agent': OFF_UA})
-            with urllib.request.urlopen(r, timeout=90) as res:
-                d = json.load(res)
-        except Exception as e:
-            errors.append(f'OFF side {page}: {type(e).__name__}')
-            time.sleep(15)
-            page += 1
-            continue
-        ps = d.get('products') or []
-        for p in ps:
-            e = str(p.get('code') or '').strip()
-            if not e.isdigit() or len(e) < 8:
+    fields = 'code,product_name,brands,quantity,image_front_small_url'
+    urls = [
+        lambda pg: OFF_URL + '?' + urllib.parse.urlencode({'countries_tags': 'en:norway', 'fields': fields, 'page_size': 250, 'page': pg}),
+        lambda pg: 'https://world.openfoodfacts.org/cgi/search.pl?' + urllib.parse.urlencode({'action': 'process', 'tagtype_0': 'countries', 'tag_contains_0': 'contains', 'tag_0': 'norway', 'json': 1, 'fields': fields, 'page_size': 250, 'page': pg}),
+        lambda pg: f'https://no.openfoodfacts.org/{pg}.json?fields={fields}',
+    ]
+    added, fails = 0, 0
+    for mk in urls:
+        page, ok = 1, False
+        while page <= 400:
+            try:
+                d = off_get(mk(page))
+                fails = 0
+            except urllib.error.HTTPError as e:
+                errors.append(f'OFF {mk(page)[:60]} side {page}: HTTP {e.code}')
+                fails += 1
+                if fails >= 3:
+                    break
+                time.sleep(20)
                 continue
-            if e not in pool:
-                pool[e] = {}
-                added += 1
-            info = pool[e]
-            if p.get('product_name') and not info.get('n'):
-                info['n'] = p['product_name'].strip()
-            if p.get('brands') and not info.get('b'):
-                info['b'] = p['brands'].split(',')[0].strip()
-            if p.get('quantity') and not info.get('k'):
-                info['k'] = p['quantity'].strip()[:20]
-            if p.get('image_front_small_url') and not info.get('io'):
-                info['io'] = p['image_front_small_url'].replace('https://', '')
-        print(f'OFF side {page}: {len(ps)} varer, pool {len(pool)}', flush=True)
-        if len(ps) < 1000:
+            except Exception as e:
+                errors.append(f'OFF side {page}: {type(e).__name__}')
+                fails += 1
+                if fails >= 3:
+                    break
+                time.sleep(20)
+                continue
+            ps = d.get('products') or []
+            ok = ok or bool(ps)
+            for p in ps:
+                e = str(p.get('code') or '').strip()
+                if not e.isdigit() or len(e) < 8:
+                    continue
+                if e not in pool:
+                    pool[e] = {}
+                    added += 1
+                info = pool[e]
+                if p.get('product_name') and not info.get('n'):
+                    info['n'] = p['product_name'].strip()
+                if p.get('brands') and not info.get('b'):
+                    info['b'] = p['brands'].split(',')[0].strip()
+                if p.get('quantity') and not info.get('k'):
+                    info['k'] = p['quantity'].strip()[:20]
+                if p.get('image_front_small_url') and not info.get('io'):
+                    info['io'] = p['image_front_small_url'].replace('https://', '')
+            if page % 10 == 1:
+                print(f'OFF side {page}: {len(ps)} varer, pool {len(pool)}', flush=True)
+            if len(ps) < 20:
+                break
+            page += 1
+            time.sleep(7)  # OFF tillater ca. 10 søk i minuttet
+        if ok:
             break
-        page += 1
-        time.sleep(7)  # OFF tillater ca. 10 søk i minuttet
+        fails = 0
     return added
 
 def main():
@@ -155,7 +179,7 @@ def main():
     off_added = off_norway(pool)
     page = 0
     try:
-        for page in range(1, int(os.environ.get('LIST_PAGES', '60')) + 1):
+        for page in range(1, int(os.environ.get('LIST_PAGES', '130')) + 1):
             r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page, 'sort': 'date_desc'}))
             for p in (r or {}).get('data', []):
                 e = (p.get('ean') or '').strip()
