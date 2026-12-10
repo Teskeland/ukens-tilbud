@@ -5,7 +5,7 @@ import json, os, sys, time, datetime, subprocess, urllib.request, urllib.parse, 
 
 KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
-MAXCALLS = int(os.environ.get('MAXCALLS', '1500'))
+MAXCALLS = int(os.environ.get('MAXCALLS', '2000'))
 MAXDAYS = 21
 SAVE = ('git add alle.json alle-meta.json && git fetch -q origin main && git reset -q --soft origin/main && '
         'git add alle.json alle-meta.json && (git diff --cached --quiet || git commit -qm "Alle varer fra Kassalapp") && git push -q origin HEAD:main')
@@ -102,7 +102,7 @@ def main():
     try:
         while True:
             page += 1
-            r = call('/products?' + urllib.parse.urlencode({'exclude_without_ean': 1, 'size': 100, 'page': page, 'sort': 'date_desc'}))
+            r = call('/products?' + urllib.parse.urlencode({'exclude_without_ean': 1, 'size': 100, 'page': page}))
             if not r or not r.get('data'):
                 done = True
                 break
@@ -141,9 +141,6 @@ def main():
                 print(f'side {page}: {n} varer med pris, {calls} kall, eldste på siden {oldest} d | {seen} | ukjente {dict(list(unknown.items())[:6])}', flush=True)
                 if os.environ.get('COMMIT_PROGRESS') and page % 200 == 0:
                     subprocess.run(SAVE, shell=True)
-            if oldest > MAXDAYS:
-                done = True  # resten av lista er eldre priser
-                break
             if len(r['data']) < 100:
                 done = True
                 break
