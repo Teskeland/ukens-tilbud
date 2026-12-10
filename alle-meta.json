@@ -1,0 +1,24 @@
+{
+ "t": "2026-12-10T21:33+00:00",
+ "done": false,
+ "calls": 200,
+ "pages": 100,
+ "products_found": 9978,
+ "products_with_prices": 537,
+ "stores": [
+  "bunnpris",
+  "europris",
+  "joker",
+  "kiwi",
+  "meny",
+  "oda",
+  "spar"
+ ],
+ "unknown_stores": {
+  "Engrosnett": 224,
+  "FUDI": 317,
+  "Havaristen": 18,
+  "FastCandy.no": 27
+ },
+ "errors": []
+}
