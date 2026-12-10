@@ -1,0 +1,36 @@
+name: Kassalapp-priser (alle varer)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1'   # hver mandag ca. 10:17 norsk tid, etter at Kassalapp har oppdatert
+  push:
+    branches: [main]
+    paths: ['scripts/kassal.py', '.github/workflows/kassal.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: kassal
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hent priser
+        env:
+          KASSALAPP_API_KEY: ${{ secrets.KASSALAPP_API_KEY }}
+        run: python3 scripts/kassal.py
+      - name: Lagre i repoet
+        if: always()
+        run: |
+          git config user.name "min-handleliste-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add alle.json alle-meta.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Oppdater alle varer fra Kassalapp"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Publiser Pages
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
