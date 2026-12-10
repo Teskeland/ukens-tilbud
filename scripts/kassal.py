@@ -7,6 +7,8 @@ KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
 MAXCALLS = int(os.environ.get('MAXCALLS', '2400'))
 MAXDAYS = 180
+SAVE = ('git add alle.json alle-meta.json && git fetch -q origin main && git reset -q --soft origin/main && '
+        'git add alle.json alle-meta.json && (git diff --cached --quiet || git commit -qm "Alle varer fra Kassalapp") && git push -q origin HEAD:main')
 calls = 0
 errors = []
 seen, stale = {}, {}
@@ -124,6 +126,7 @@ def main():
         sys.exit(1)
     now = started
     done = False
+    last_n = 0
     try:
         while True:
             page += 1
@@ -145,9 +148,14 @@ def main():
                 fetch_prices(new, prices, unknown, now)
             if page % 25 == 0:
                 n = write(started, prods, prices, unknown, page, False)
+                if page >= 75 and n - last_n < 40:  # nesten ingen nye varer med ferske priser: ferdig
+                    print(f'stopper ved side {page}: bare {n - last_n} nye varer med pris siste 25 sider', flush=True)
+                    done = True
+                    break
+                last_n = n
                 print(f'side {page}: {len(prods)} varer, {n} med pris, {calls} kall | butikker {seen} | for gamle {stale} | ukjente {dict(list(unknown.items())[:8])}', flush=True)
             if page % 100 == 0 and os.environ.get('COMMIT_PROGRESS'):
-                subprocess.run('git add alle.json alle-meta.json && git commit -qm "Alle varer: delvis oppdatert" && git pull -q --rebase && git push -q', shell=True)
+                subprocess.run(SAVE, shell=True)
             if len(r['data']) < 100 or not (r.get('links') or {}).get('next'):
                 done = True
                 break
