@@ -1,7 +1,7 @@
 """Henter hele dagligvaresortimentet med butikkpriser fra Kassalapp (kassal.app)
 og skriver alle.json + alle-meta.json for Min Handleliste.
 Krever miljøvariabelen KASSALAPP_API_KEY (GitHub secret). Hobby-kvote: 60/min, 10 000/mnd."""
-import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
+import json, os, sys, time, datetime, subprocess, urllib.request, urllib.parse, urllib.error
 
 KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
@@ -9,6 +9,8 @@ MAXCALLS = int(os.environ.get('MAXCALLS', '2400'))
 MAXDAYS = 180
 calls = 0
 errors = []
+seen, stale = {}, {}
+empty_bulk = [0]
 
 STORE_KEYS = [  # (tekst i butikknavn/kode, nøkkel i appen) – første treff vinner
     ('extra', 'extra'), ('mega', 'mega'), ('prix', 'prix'), ('obs', 'obs'), ('marked', 'marked'),
@@ -65,7 +67,9 @@ def cat_name(p):
     return ''
 
 def fetch_prices(eans, prices, unknown, now):
-    r = call('/products/prices-bulk', {'eans': eans, 'days': 1})
+    r = call('/products/prices-bulk', {'eans': eans, 'days': 90})
+    if not (r or {}).get('data'):
+        empty_bulk[0] += 1
     for d in (r or {}).get('data', []):
         e = d.get('ean')
         for s in d.get('stores') or []:
@@ -74,6 +78,7 @@ def fetch_prices(eans, prices, unknown, now):
             if not key:
                 unknown[nm] = unknown.get(nm, 0) + 1
                 continue
+            seen[key] = seen.get(key, 0) + 1
             try:
                 pr = float(s.get('current_price'))
             except (TypeError, ValueError):
@@ -86,6 +91,7 @@ def fetch_prices(eans, prices, unknown, now):
             except Exception:
                 pass
             if age > MAXDAYS:
+                stale[key] = stale.get(key, 0) + 1
                 continue
             cur = prices.setdefault(e, {})
             if key not in cur or pr < cur[key][0]:
@@ -106,7 +112,7 @@ def write(started, prods, prices, unknown, page, done):
         os.replace(tmp, 'alle.json')
     json.dump({'t': started.isoformat(timespec='minutes'), 'done': done, 'calls': calls, 'pages': page,
                'products_found': len(prods), 'products_with_prices': len(rows), 'stores': stores,
-               'unknown_stores': unknown, 'errors': errors[:50]}, open('alle-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+               'unknown_stores': unknown, 'store_prices_seen': seen, 'store_prices_too_old': stale, 'empty_bulk_calls': empty_bulk[0], 'errors': errors[:50]}, open('alle-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return len(rows)
 
 def main():
@@ -121,7 +127,7 @@ def main():
     try:
         while True:
             page += 1
-            r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page}))
+            r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page, 'sort': 'date_desc'}))
             if not r or not r.get('data'):
                 done = True
                 break
@@ -139,7 +145,9 @@ def main():
                 fetch_prices(new, prices, unknown, now)
             if page % 25 == 0:
                 n = write(started, prods, prices, unknown, page, False)
-                print(f'side {page}: {len(prods)} varer, {n} med pris, {calls} kall', flush=True)
+                print(f'side {page}: {len(prods)} varer, {n} med pris, {calls} kall | butikker {seen} | for gamle {stale} | ukjente {dict(list(unknown.items())[:8])}', flush=True)
+            if page % 100 == 0 and os.environ.get('COMMIT_PROGRESS'):
+                subprocess.run('git add alle.json alle-meta.json && git commit -qm "Alle varer: delvis oppdatert" && git pull -q --rebase && git push -q', shell=True)
             if len(r['data']) < 100 or not (r.get('links') or {}).get('next'):
                 done = True
                 break

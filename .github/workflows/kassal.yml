@@ -23,7 +23,11 @@ jobs:
         continue-on-error: true
         env:
           KASSALAPP_API_KEY: ${{ secrets.KASSALAPP_API_KEY }}
-        run: python3 scripts/kassal.py
+          COMMIT_PROGRESS: '1'
+        run: |
+          git config user.name "min-handleliste-bot"
+          git config user.email "actions@users.noreply.github.com"
+          python3 scripts/kassal.py
       - name: Lagre i repoet
         if: always()
         run: |
