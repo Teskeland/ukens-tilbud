@@ -64,65 +64,34 @@ def cat_name(p):
         return c.get('name', '')[:80]
     return ''
 
-def main():
-    if not KEY:
-        sys.exit('Mangler KASSALAPP_API_KEY')
-    started = datetime.datetime.now(datetime.timezone.utc)
-    prods, page, last_page = {}, 1, None
-    # 1) alle unike varer (én per EAN)
-    while True:
-        try:
-            r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page}))
-        except RuntimeError:
-            errors.append('kvotegrense nådd under oppslag')
-            break
-        if not r or not r.get('data'):
-            break
-        for p in r['data']:
-            e = (p.get('ean') or '').strip()
-            if not e or e in prods:
+def fetch_prices(eans, prices, unknown, now):
+    r = call('/products/prices-bulk', {'eans': eans, 'days': 1})
+    for d in (r or {}).get('data', []):
+        e = d.get('ean')
+        for s in d.get('stores') or []:
+            nm = s.get('name') or s.get('store')
+            key = store_key(s.get('name') or '', s.get('store') or '')
+            if not key:
+                unknown[nm] = unknown.get(nm, 0) + 1
                 continue
-            w, u = p.get('weight'), (p.get('weight_unit') or '').lower()
-            pak = f'{w:g} {u}' if isinstance(w, (int, float)) and w and u else ''
-            prods[e] = {'n': (p.get('name') or '').strip(), 'b': (p.get('brand') or '').strip(),
-                        'k': pak, 'i': (p.get('image') or '').replace('https://', ''), 'c': cat_name(p)}
-        last_page = page
-        if len(r['data']) < 100 or not (r.get('links') or {}).get('next'):
-            break
-        page += 1
-    found = len(prods)
-    # 2) butikkpriser, 100 EAN per kall
-    eans, prices, unknown = list(prods), {}, {}
-    now = datetime.datetime.now(datetime.timezone.utc)
-    for k in range(0, len(eans), 100):
-        try:
-            r = call('/products/prices-bulk', {'eans': eans[k:k + 100], 'days': 1})
-        except RuntimeError:
-            errors.append('kvotegrense nådd under prishenting')
-            break
-        for d in (r or {}).get('data', []):
-            e = d.get('ean')
-            for s in d.get('stores') or []:
-                key = store_key(s.get('name') or '', s.get('store') or '')
-                if not key:
-                    unknown[s.get('name') or s.get('store')] = unknown.get(s.get('name') or s.get('store'), 0) + 1
-                    continue
-                try:
-                    pr = float(s.get('current_price'))
-                except (TypeError, ValueError):
-                    continue
-                if pr <= 0:
-                    continue
-                age = 999
-                try:
-                    age = (now - datetime.datetime.fromisoformat(str(s.get('last_checked')).replace('Z', '+00:00'))).days
-                except Exception:
-                    pass
-                if age > MAXDAYS:
-                    continue
-                cur = prices.setdefault(e, {})
-                if key not in cur or pr < cur[key][0]:
-                    cur[key] = [round(pr, 2), max(age, 0)]
+            try:
+                pr = float(s.get('current_price'))
+            except (TypeError, ValueError):
+                continue
+            if pr <= 0:
+                continue
+            age = 999
+            try:
+                age = (now - datetime.datetime.fromisoformat(str(s.get('last_checked')).replace('Z', '+00:00'))).days
+            except Exception:
+                pass
+            if age > MAXDAYS:
+                continue
+            cur = prices.setdefault(e, {})
+            if key not in cur or pr < cur[key][0]:
+                cur[key] = [round(pr, 2), max(age, 0)]
+
+def write(started, prods, prices, unknown, page, done):
     stores = sorted({s for v in prices.values() for s in v})
     si = {s: n for n, s in enumerate(stores)}
     rows = []
@@ -131,12 +100,55 @@ def main():
         rows.append([e, p['n'], p['b'], p['k'], p['i'], p['c'], [[si[s], x[0], x[1]] for s, x in sorted(v.items(), key=lambda t: t[1][0])]])
     rows.sort(key=lambda r: r[1].lower())
     if rows:
+        tmp = 'alle.json.tmp'
         json.dump({'t': started.isoformat(timespec='minutes'), 'src': 'kassal.app', 's': stores, 'p': rows},
-                  open('alle.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    json.dump({'t': started.isoformat(timespec='minutes'), 'calls': calls, 'pages': last_page, 'products_found': found,
-               'products_with_prices': len(rows), 'stores': stores, 'unknown_stores': unknown,
-               'errors': errors[:50]}, open('alle-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'{calls} kall, {found} varer, {len(rows)} med pris, butikker: {stores}, ukjente: {unknown}, feil: {len(errors)}')
+                  open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        os.replace(tmp, 'alle.json')
+    json.dump({'t': started.isoformat(timespec='minutes'), 'done': done, 'calls': calls, 'pages': page,
+               'products_found': len(prods), 'products_with_prices': len(rows), 'stores': stores,
+               'unknown_stores': unknown, 'errors': errors[:50]}, open('alle-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return len(rows)
+
+def main():
+    started = datetime.datetime.now(datetime.timezone.utc)
+    prods, prices, unknown, page = {}, {}, {}, 0
+    if not KEY:
+        errors.append('mangler KASSALAPP_API_KEY')
+        write(started, prods, prices, unknown, 0, False)
+        sys.exit(1)
+    now = started
+    done = False
+    try:
+        while True:
+            page += 1
+            r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page}))
+            if not r or not r.get('data'):
+                done = True
+                break
+            new = []
+            for p in r['data']:
+                e = (p.get('ean') or '').strip()
+                if not e or e in prods:
+                    continue
+                w, u = p.get('weight'), (p.get('weight_unit') or '').lower()
+                pak = f'{w:g} {u}' if isinstance(w, (int, float)) and w and u else ''
+                prods[e] = {'n': (p.get('name') or '').strip(), 'b': (p.get('brand') or '').strip(),
+                            'k': pak, 'i': (p.get('image') or '').replace('https://', ''), 'c': cat_name(p)}
+                new.append(e)
+            if new:
+                fetch_prices(new, prices, unknown, now)
+            if page % 25 == 0:
+                n = write(started, prods, prices, unknown, page, False)
+                print(f'side {page}: {len(prods)} varer, {n} med pris, {calls} kall', flush=True)
+            if len(r['data']) < 100 or not (r.get('links') or {}).get('next'):
+                done = True
+                break
+    except RuntimeError:
+        errors.append('kvotegrense for denne kjøringen nådd')
+    except urllib.error.HTTPError as e:
+        errors.append(f'stoppet: HTTP {e.code}')
+    n = write(started, prods, prices, unknown, page, done)
+    print(f'{calls} kall, {len(prods)} varer, {n} med pris, ukjente: {unknown}, feil: {errors[:5]}')
 
 if __name__ == '__main__':
     main()
