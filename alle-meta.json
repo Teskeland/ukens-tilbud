@@ -1,12 +1,13 @@
 {
- "t": "2026-12-10T22:19+00:00",
- "done": false,
- "calls": 200,
- "pages": 200,
- "products_with_prices": 977,
+ "t": "2026-12-10T22:30+00:00",
+ "done": true,
+ "calls": 123,
+ "pages": 60,
+ "products_with_prices": 2730,
  "stores": [
   "bunnpris",
   "europris",
+  "holdbart",
   "joker",
   "kiwi",
   "meny",
@@ -14,19 +15,26 @@
   "spar"
  ],
  "store_prices_seen": {
-  "oda": 147,
-  "spar": 239,
-  "meny": 718,
-  "bunnpris": 51,
-  "joker": 109,
-  "europris": 40,
-  "kiwi": 6
+  "spar": 970,
+  "joker": 518,
+  "meny": 1659,
+  "oda": 324,
+  "europris": 112,
+  "bunnpris": 156,
+  "kiwi": 35,
+  "holdbart": 395
  },
  "unknown_stores": {
-  "Engrosnett": 277,
-  "FUDI": 319,
-  "Havaristen": 20,
-  "FastCandy.no": 27
+  "FUDI": 2105,
+  "FastCandy.no": 32,
+  "Havaristen": 168,
+  "Engrosnett": 17
  },
- "errors": []
+ "errors": [
+  "OFF side 1: HTTPError",
+  "OFF side 2: HTTPError",
+  "OFF side 3: HTTPError",
+  "OFF side 4: HTTPError",
+  "OFF side 5: HTTPError"
+ ]
 }
