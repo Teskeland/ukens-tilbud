@@ -1,0 +1,1151 @@
+{
+ "search_grandiosa": {
+  "n": 20,
+  "meta": {
+   "current_page": 1,
+   "current_page_url": "https://kassal.app/api/v1/products?page=1",
+   "from": 1,
+   "path": "https://kassal.app/api/v1/products",
+   "per_page": 20,
+   "to": 20
+  },
+  "items": [
+   {
+    "name": "Grandiosa Original 575g",
+    "ean": "7039010019804",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 61.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T22:26:45.000000Z"
+   },
+   {
+    "name": "Grandiosa Tynn Bunn Pepperoni 305g",
+    "ean": "7039010560078",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 49.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T22:27:09.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza 575g",
+    "ean": "7039010019804",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 69.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T14:15:19.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Hj.laget m/kjøttdeig 1kg",
+    "ean": "7039010019705",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 169.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:39.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Fredagspizza 540g",
+    "ean": "7039010570817",
+    "category": null,
+    "current_price": 65.9,
+    "store": "JOKER_NO",
+    "updated_at": "2024-05-05T20:55:56.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Pepperoni 500g",
+    "ean": "7039010019828",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 89.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:52.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza 4 Oster 505g",
+    "ean": "7039010019767",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 79.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:40.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Kjøttdeig&Løk 520g Stabburet",
+    "ean": "7039010019811",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 49.9,
+    "store": "JOKER_NO",
+    "updated_at": "2025-08-30T07:00:43.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Tynn Bunn Norsk Mozzarella 340g",
+    "ean": "7039010560061",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 54.9,
+    "store": "JOKER_NO",
+    "updated_at": "2024-05-05T20:56:55.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza glutenfri 590g",
+    "ean": "7039010019989",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 99.9,
+    "store": "JOKER_NO",
+    "updated_at": "2025-08-30T07:01:03.000000Z"
+   },
+   {
+    "name": "Pizzarull Ost&Skinke 155g Grandiosa",
+    "ean": "7039010071512",
+    "category": null,
+    "current_price": 24.9,
+    "store": "JOKER_NO",
+    "updated_at": "2024-05-05T20:57:21.000000Z"
+   },
+   {
+    "name": "Grandiosa Mandagspizza 528g",
+    "ean": "7039010562300",
+    "category": null,
+    "current_price": 63.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T20:59:30.000000Z"
+   },
+   {
+    "name": "Grandiosa Fredagspizza 540g",
+    "ean": "7039010570817",
+    "category": null,
+    "current_price": 59.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:01:37.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Fredagspizza 540g",
+    "ean": "7039010570817",
+    "category": null,
+    "current_price": 55.1,
+    "store": "MENY_NO",
+    "updated_at": "2024-05-05T21:02:49.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza 4 Oster 505g",
+    "ean": "7039010019767",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 75.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:02:06.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Hj.laget m/kjøttdeig 1kg",
+    "ean": "7039010019705",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 169,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:48.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza 575g",
+    "ean": "7039010019804",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 65.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T14:15:19.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Pepperoni 500g",
+    "ean": "7039010019828",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 79.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:23.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Fredagspizza 540g",
+    "ean": "7039010570817",
+    "category": null,
+    "current_price": 59.9,
+    "store": "SPAR_NO",
+    "updated_at": "2024-05-05T21:05:11.000000Z"
+   },
+   {
+    "name": "Grandiosa Pizza Kjøttdeig&Løk 520g Stabburet",
+    "ean": "7039010019811",
+    "category": [
+     {
+      "id": 33,
+      "depth": -2,
+      "name": "Middag"
+     },
+     {
+      "id": 91,
+      "depth": -1,
+      "name": "Pizza"
+     },
+     {
+      "id": 92,
+      "depth": 0,
+      "name": "Pizza"
+     }
+    ],
+    "current_price": 47.34,
+    "store": "SPAR_NO",
+    "updated_at": "2025-09-23T07:01:23.000000Z"
+   }
+  ]
+ },
+ "search_lettmelk": {
+  "n": 20,
+  "meta": {
+   "current_page": 1,
+   "current_page_url": "https://kassal.app/api/v1/products?page=1",
+   "from": 1,
+   "path": "https://kassal.app/api/v1/products",
+   "per_page": 20,
+   "to": 20
+  },
+  "items": [
+   {
+    "name": "Tine Laktoseredusert Lettmelk 1,0% fett 1l",
+    "ean": "7038010001833",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 26.5,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T20:58:46.000000Z"
+   },
+   {
+    "name": "Lettmelk 1,0% 1l Tine",
+    "ean": "7038010001642",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 24.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:40.000000Z"
+   },
+   {
+    "name": "Lettmelk 0,5% 1l Tine",
+    "ean": "7038010001918",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 22.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:41.000000Z"
+   },
+   {
+    "name": "Lettmelk 1,0% Laktoseredusert 1l Tine",
+    "ean": "7038010001833",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 33.9,
+    "store": "JOKER_NO",
+    "updated_at": "2024-05-05T20:59:50.000000Z"
+   },
+   {
+    "name": "Lettmelk 1% Laktosefri 1l Tine",
+    "ean": "7038010002748",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 37.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:48.000000Z"
+   },
+   {
+    "name": "Lettmelk 0,5% Laktosefri 1l Tine",
+    "ean": "7038010052682",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 32.9,
+    "store": "JOKER_NO",
+    "updated_at": "2026-12-10T08:00:47.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk 0,5% fett 1l",
+    "ean": "7038010001918",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 17.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:01:49.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk 1% Storhusholdning 10l",
+    "ean": "7038010001611",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 299,
+      "depth": 0,
+      "name": "Helmelk"
+     }
+    ],
+    "current_price": 199.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:04:24.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk med Skrukork 1/4l",
+    "ean": "7038010001727",
+    "category": null,
+    "current_price": 8.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:04:57.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk med Vaniljesmak 1l",
+    "ean": "7038010065477",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 830,
+      "depth": 0,
+      "name": "Vaniljemelk"
+     }
+    ],
+    "current_price": 26.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:05:52.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk 0,5% fett 1,75l",
+    "ean": "7038010000911",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 29.5,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:09:00.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk med Kaffe & Kakao 1l",
+    "ean": "7038010058639",
+    "category": null,
+    "current_price": 36.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:09:01.000000Z"
+   },
+   {
+    "name": "Lettmelk 0,5% 1l Tine",
+    "ean": "7038010001918",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 21.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:11.000000Z"
+   },
+   {
+    "name": "Lettmelk 1,0% 1l Tine",
+    "ean": "7038010001642",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 23.5,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:12.000000Z"
+   },
+   {
+    "name": "Tine Lettmelk 1% fett 1,75l",
+    "ean": "7038010000980",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 31.9,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:10:20.000000Z"
+   },
+   {
+    "name": "Lettmelk 1,0% 1,75l Tine",
+    "ean": "7038010000980",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 35.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:11.000000Z"
+   },
+   {
+    "name": "Lettmelk 0,5% Laktosefri 1l Tine",
+    "ean": "7038010052682",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 32.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:27.000000Z"
+   },
+   {
+    "name": "Lettmelk 1% Laktosefri 1l Tine",
+    "ean": "7038010002748",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 35.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:25.000000Z"
+   },
+   {
+    "name": "Lettmelk Sjokolade Usøtet 1l Tine",
+    "ean": "7038010064609",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 386,
+      "depth": 0,
+      "name": "Sjokolademelk"
+     }
+    ],
+    "current_price": 38.9,
+    "store": "SPAR_NO",
+    "updated_at": "2026-12-10T08:01:32.000000Z"
+   },
+   {
+    "name": "Tine Laktosefri Lettmelk 0,5% fett 1l",
+    "ean": "7038010052682",
+    "category": [
+     {
+      "id": 8,
+      "depth": -2,
+      "name": "Meieri & egg"
+     },
+     {
+      "id": 177,
+      "depth": -1,
+      "name": "Melk"
+     },
+     {
+      "id": 179,
+      "depth": 0,
+      "name": "Lettmelk"
+     }
+    ],
+    "current_price": 26.5,
+    "store": "COOP_NO",
+    "updated_at": "2024-05-05T21:13:47.000000Z"
+   }
+  ]
+ },
+ "ean_grandiosa": {
+  "name": null,
+  "products": [
+   [
+    "SPAR_NO",
+    {
+     "price": 51.9,
+     "unit_price": 90.26,
+     "date": "2023-09-19T05:08:49.000000Z"
+    },
+    "2024-05-05T22:04:31.000000Z"
+   ],
+   [
+    "JOKER_NO",
+    {
+     "price": 54.9,
+     "unit_price": 95.48,
+     "date": "2023-09-19T05:01:49.000000Z"
+    },
+    "2024-05-05T22:04:31.000000Z"
+   ],
+   [
+    "MENY_NO",
+    {
+     "price": 49.9,
+     "unit_price": 86.78,
+     "date": "2023-09-14T05:05:50.000000Z"
+    },
+    "2024-05-05T22:04:31.000000Z"
+   ],
+   [
+    "KIWI",
+    {
+     "price": 46.9,
+     "unit_price": null,
+     "date": "2023-04-13T04:59:42.000000Z"
+    },
+    "2024-05-05T22:05:15.000000Z"
+   ],
+   [
+    "BUNNPRIS",
+    {
+     "price": 59.9,
+     "unit_price": null,
+     "date": "2023-08-28T05:17:35.000000Z"
+    },
+    "2024-05-05T22:06:48.000000Z"
+   ]
+  ]
+ },
+ "bulk_grandiosa": {
+  "data": [
+   {
+    "ean": "7039010019743",
+    "name": "Grandiosa Pizza u/Paprika 575g",
+    "weight": 575,
+    "weight_unit": "g",
+    "stores": []
+   },
+   {
+    "ean": "7038010009457",
+    "name": "Yoghurt Skogsbær 4x150g Tine",
+    "weight": 600,
+    "weight_unit": "g",
+    "stores": [
+     {
+      "store": "JOKER_NO",
+      "name": "Joker",
+      "current_price": "19.90",
+      "current_unit_price": 33.17,
+      "current_unit_price_unit": "kg",
+      "last_checked": "2026-12-10T08:00:45.000000Z"
+     },
+     {
+      "store": "SPAR_NO",
+      "name": "SPAR",
+      "current_price": "28.90",
+      "current_unit_price": 48.17,
+      "current_unit_price_unit": "kg",
+      "last_checked": "2026-12-10T08:01:23.000000Z"
+     },
+     {
+      "store": "MENY_NO",
+      "name": "Meny",
+      "current_price": "29.50",
+      "current_unit_price": 49.17,
+      "current_unit_price_unit": "kg",
+      "last_checked": "2026-12-10T08:00:24.000000Z"
+     },
+     {
+      "store": "ODA_NO",
+      "name": "Oda",
+      "current_price": "26.50",
+      "current_unit_price": 44.17,
+      "current_unit_price_unit": "kg",
+      "last_checked": "2026-12-10T09:29:07.000000Z"
+     },
+     {
+      "store": "BUNNPRIS",
+      "name": "Bunnpris",
+      "current_price": "29.90",
+      "current_unit_price": null,
+      "current_unit_price_unit": "kg",
+      "last_checked": "2026-12-10T08:15:26.000000Z"
+     }
+    ]
+   }
+  ],
+  "meta": {
+   "requested_eans": 2,
+   "found_products": 2,
+   "days_included": 90,
+   "is_premium": false
+  }
+ },
+ "cat_pizza": {
+  "n": 5,
+  "meta": {
+   "current_page": 1,
+   "current_page_url": "https://kassal.app/api/v1/products?page=1",
+   "from": 1,
+   "path": "https://kassal.app/api/v1/products",
+   "per_page": 5,
+   "to": 5
+  },
+  "items": [
+   {
+    "name": "Calzone Ost og skinke, 200 g",
+    "ean": null,
+    "category": [
+     {
+      "id": 33,
+      "depth": -1,
+      "name": "Middag"
+     },
+     {
+      "id": 8777,
+      "depth": 0,
+      "name": "Pizzaretter"
+     }
+    ],
+    "current_price": 49.9,
+    "store": "ODA_NO",
+    "updated_at": "2026-11-17T15:04:37.000000Z"
+   },
+   {
+    "name": "Frosne italienske pizzadeiger 4stk, 1 kg",
+    "ean": null,
+    "category": [
+     {
+      "id": 33,
+      "depth": -1,
+      "name": "Middag"
+     },
+     {
+      "id": 8777,
+      "depth": 0,
+      "name": "Pizzaretter"
+     }
+    ],
+    "current_price": 104.9,
+    "store": "ODA_NO",
+    "updated_at": "2026-12-10T08:59:12.000000Z"
+   },
+   {
+    "name": "Krydder Pizza Pasta 85g Chef Paul",
+    "ean": "047997123657",
+    "category": [
+     {
+      "id": 4,
+      "depth": -2,
+      "name": "Middagstilbehør"
+     },
+     {
+      "id": 249,
+      "depth": -1,
+      "name": "Krydder"
+     },
+     {
+      "id": 1012,
+      "depth": 0,
+      "name": "Pizzakrydder"
+     }
+    ],
+    "current_price": 85,
+    "store": "MENY_NO",
+    "updated_at": "2026-12-10T08:02:32.000000Z"
+   },
+   {
+    "name": "Krydder Pizza Pasta 102g Chef Paul",
+    "ean": "047997123701",
+    "category": [
+     {
+      "id": 4,
+      "depth": -2,
+      "name": "Middagstilbehør"
+     },
+     {
+      "id": 249,
+      "depth": -1,
+      "name": "Krydder"
+     },
+     {
+      "id": 1012,
+      "depth": 0,
+      "name": "Pizzakrydder"
+     }
+    ],
+    "current_price": 87,
+    "store": "MENY_NO",
+    "updated_at": "2026-11-17T15:00:50.000000Z"
+   },
+   {
+    "name": "Pinsella pizzabunn Porsjonbunner, 2 stk",
+    "ean": null,
+    "category": [
+     {
+      "id": 4,
+      "depth": -2,
+      "name": "Middagstilbehør"
+     },
+     {
+      "id": 205,
+      "depth": -1,
+      "name": "Deiger og rører"
+     },
+     {
+      "id": 206,
+      "depth": 0,
+      "name": "Pizzabunn"
+     }
+    ],
+    "current_price": 64,
+    "store": "ODA_NO",
+    "updated_at": "2026-12-10T09:58:14.000000Z"
+   }
+  ]
+ },
+ "sort_price": {
+  "n": 5,
+  "meta": {
+   "current_page": 300,
+   "current_page_url": "https://kassal.app/api/v1/products?page=300",
+   "from": 1496,
+   "path": "https://kassal.app/api/v1/products",
+   "per_page": 5,
+   "to": 1500
+  },
+  "items": [
+   {
+    "name": "Addi Bambus Rundpinne 40 Cm 4 mm",
+    "ean": "7071281740407",
+    "category": null,
+    "current_price": null,
+    "store": null,
+    "updated_at": "2024-05-05T23:45:17.000000Z"
+   },
+   {
+    "name": "Addi Bambus Rundpinne 40 Cm 4.5 mm",
+    "ean": "7071281740452",
+    "category": null,
+    "current_price": null,
+    "store": null,
+    "updated_at": "2024-05-05T23:45:16.000000Z"
+   },
+   {
+    "name": "Addi Bambus Rundpinne 40 Cm 5 mm",
+    "ean": "7071281740506",
+    "category": null,
+    "current_price": null,
+    "store": null,
+    "updated_at": "2024-05-05T23:44:59.000000Z"
+   },
+   {
+    "name": "Addi Bambus Rundpinne 40 Cm 6 mm",
+    "ean": "7071281740605",
+    "category": null,
+    "current_price": null,
+    "store": null,
+    "updated_at": "2024-05-05T23:41:59.000000Z"
+   },
+   {
+    "name": "Addi Bambus Rundpinne 40 Cm 7 mm",
+    "ean": "7071281740704",
+    "category": null,
+    "current_price": null,
+    "store": null,
+    "updated_at": "2024-05-05T23:42:21.000000Z"
+   }
+  ]
+ }
+}
