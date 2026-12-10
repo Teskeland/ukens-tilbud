@@ -5,9 +5,9 @@ import json, os, sys, time, datetime, subprocess, urllib.request, urllib.parse, 
 
 KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
-MAXCALLS = int(os.environ.get('MAXCALLS', '2000'))
+MAXCALLS = int(os.environ.get('MAXCALLS', '1200'))
 MAXDAYS = 21
-SAVE = ('git add alle.json alle-meta.json && git fetch -q origin main && git reset -q --soft origin/main && '
+SAVE = ('git add alle.json alle-meta.json eans.json && git fetch -q origin main && git reset -q --soft origin/main && '
         'git add alle.json alle-meta.json && (git diff --cached --quiet || git commit -qm "Alle varer fra Kassalapp") && git push -q origin HEAD:main')
 calls = 0
 errors = []
@@ -91,65 +91,142 @@ def write(started, prods, prices, unknown, page, done):
                'unknown_stores': unknown, 'errors': errors[:50]}, open('alle-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return len(rows)
 
+OFF_URL = 'https://world.openfoodfacts.org/api/v2/search'
+OFF_UA = 'MinHandleliste/1.0 (+https://github.com/Teskeland/ukens-tilbud)'
+
+def off_norway(pool):
+    """Strekkoder for varer som selges i Norge, fra Open Food Facts (åpen database)."""
+    page, added = 1, 0
+    while page <= 80:
+        q = urllib.parse.urlencode({'countries_tags_en': 'norway', 'fields': 'code,product_name,brands,quantity,image_front_small_url',
+                                    'page_size': 1000, 'page': page})
+        try:
+            r = urllib.request.Request(OFF_URL + '?' + q, headers={'User-Agent': OFF_UA})
+            with urllib.request.urlopen(r, timeout=90) as res:
+                d = json.load(res)
+        except Exception as e:
+            errors.append(f'OFF side {page}: {type(e).__name__}')
+            time.sleep(15)
+            page += 1
+            continue
+        ps = d.get('products') or []
+        for p in ps:
+            e = str(p.get('code') or '').strip()
+            if not e.isdigit() or len(e) < 8:
+                continue
+            if e not in pool:
+                pool[e] = {}
+                added += 1
+            info = pool[e]
+            if p.get('product_name') and not info.get('n'):
+                info['n'] = p['product_name'].strip()
+            if p.get('brands') and not info.get('b'):
+                info['b'] = p['brands'].split(',')[0].strip()
+            if p.get('quantity') and not info.get('k'):
+                info['k'] = p['quantity'].strip()[:20]
+            if p.get('image_front_small_url') and not info.get('io'):
+                info['io'] = p['image_front_small_url'].replace('https://', '')
+        print(f'OFF side {page}: {len(ps)} varer, pool {len(pool)}', flush=True)
+        if len(ps) < 1000:
+            break
+        page += 1
+        time.sleep(7)  # OFF tillater ca. 10 søk i minuttet
+    return added
+
 def main():
-    """Butikkpriser (én rad per vare per butikk), sist oppdaterte først. Stopper når prisene er eldre enn MAXDAYS."""
     started = datetime.datetime.now(datetime.timezone.utc)
-    prods, prices, unknown, page, done = {}, {}, {}, 0, False
+    prods, prices, unknown = {}, {}, {}
     if not KEY:
         errors.append('mangler KASSALAPP_API_KEY')
         write(started, prods, prices, unknown, 0, False)
         sys.exit(1)
     try:
-        while True:
-            page += 1
-            r = call('/products?' + urllib.parse.urlencode({'exclude_without_ean': 1, 'size': 100, 'page': page}))
-            if not r or not r.get('data'):
-                done = True
-                break
-            oldest = 0
-            for p in r['data']:
-                a = age_days(p.get('updated_at'), started)
-                oldest = max(oldest, a)
-                if a > MAXDAYS:
+        pool = json.load(open('eans.json', encoding='utf-8'))
+    except Exception:
+        pool = {}
+    # 1) strekkoder: lagret liste + ukens tilbud + Open Food Facts + Kassalapps sist endrede varer
+    try:
+        for e in json.load(open('tilbud.json', encoding='utf-8')).get('raw', '').split('\n'):
+            f = e.split('|')
+            if len(f) > 6 and f[6].isdigit() and len(f[6]) >= 8:
+                pool.setdefault(f[6], {})
+    except Exception as ex:
+        errors.append(f'tilbud.json: {type(ex).__name__}')
+    off_added = off_norway(pool)
+    page = 0
+    try:
+        for page in range(1, int(os.environ.get('LIST_PAGES', '60')) + 1):
+            r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page, 'sort': 'date_desc'}))
+            for p in (r or {}).get('data', []):
+                e = (p.get('ean') or '').strip()
+                if not e:
                     continue
-                st = p.get('store') or {}
-                key = store_key(st.get('name') or '', st.get('code') or '')
+                info = pool.setdefault(e, {})
+                info['n'] = (p.get('name') or info.get('n') or '').strip()
+                if p.get('brand'):
+                    info['b'] = p['brand'].strip()
+                w, u = p.get('weight'), (p.get('weight_unit') or '').lower()
+                if isinstance(w, (int, float)) and w and u:
+                    info['k'] = f'{w:g} {u}'
+                if p.get('image'):
+                    info['i'] = p['image'].replace('https://', '')
+                c = cat_name(p)
+                if c:
+                    info['c'] = c
+            if not r or len(r.get('data') or []) < 100:
+                break
+    except RuntimeError:
+        errors.append('kvotegrense nådd under varelista')
+    print(f'pool: {len(pool)} strekkoder (+{off_added} fra Open Food Facts), {calls} kall', flush=True)
+    # 2) butikkpriser, 100 strekkoder per kall; varer som hadde pris sist kommer først
+    order = sorted(pool, key=lambda e: (0 if pool[e].get('hit') else 1, e))
+    now = started
+    done = True
+    for k in range(0, len(order), 100):
+        chunk = order[k:k + 100]
+        try:
+            r = call('/products/prices-bulk', {'eans': chunk, 'days': 90})
+        except RuntimeError:
+            errors.append('kvotegrense nådd under prishenting')
+            done = False
+            break
+        for d in (r or {}).get('data', []):
+            e = d.get('ean')
+            info = pool.setdefault(e, {})
+            if d.get('name') and not info.get('n'):
+                info['n'] = d['name'].strip()
+            w, u = d.get('weight'), (d.get('weight_unit') or '').lower()
+            if isinstance(w, (int, float)) and w and u and not info.get('k'):
+                info['k'] = f'{w:g} {u}'
+            for st in d.get('stores') or []:
+                nm = st.get('name') or st.get('store') or '?'
+                key = store_key(st.get('name') or '', st.get('store') or '')
                 if not key:
-                    nm = st.get('name') or st.get('code') or '?'
                     unknown[nm] = unknown.get(nm, 0) + 1
                     continue
-                e = (p.get('ean') or '').strip()
                 try:
-                    pr = float(p.get('current_price'))
+                    pr = float(st.get('current_price'))
                 except (TypeError, ValueError):
                     continue
-                if not e or pr <= 0:
+                a = age_days(st.get('last_checked'), now)
+                if pr <= 0 or a > MAXDAYS:
                     continue
                 seen[key] = seen.get(key, 0) + 1
-                if e not in prods:
-                    w, u = p.get('weight'), (p.get('weight_unit') or '').lower()
-                    pak = f'{w:g} {u}' if isinstance(w, (int, float)) and w and u else ''
-                    prods[e] = {'n': (p.get('name') or '').strip(), 'b': (p.get('brand') or '').strip(),
-                                'k': pak, 'i': (p.get('image') or '').replace('https://', ''), 'c': cat_name(p)}
-                elif not prods[e]['i'] and p.get('image'):
-                    prods[e]['i'] = p['image'].replace('https://', '')
                 cur = prices.setdefault(e, {})
                 if key not in cur or pr < cur[key][0]:
                     cur[key] = [round(pr, 2), max(a, 0)]
-            if page % 50 == 0:
-                n = write(started, prods, prices, unknown, page, False)
-                print(f'side {page}: {n} varer med pris, {calls} kall, eldste på siden {oldest} d | {seen} | ukjente {dict(list(unknown.items())[:6])}', flush=True)
-                if os.environ.get('COMMIT_PROGRESS') and page % 200 == 0:
-                    subprocess.run(SAVE, shell=True)
-            if len(r['data']) < 100:
-                done = True
-                break
-    except RuntimeError:
-        errors.append('kvotegrense for denne kjøringen nådd')
-    except urllib.error.HTTPError as e:
-        errors.append(f'stoppet: HTTP {e.code}')
+            if e in prices:
+                info['hit'] = 1
+                prods[e] = {'n': info.get('n', ''), 'b': info.get('b', ''), 'k': info.get('k', ''),
+                            'i': info.get('i') or info.get('io') or '', 'c': info.get('c', '')}
+        if (k // 100) % 50 == 49:
+            n = write(started, prods, prices, unknown, k // 100 + 1, False)
+            print(f'pris-kall {k // 100 + 1}: {n} varer med pris | {seen}', flush=True)
+    prods = {e: v for e, v in prods.items() if v['n']}
+    prices = {e: v for e, v in prices.items() if e in prods}
+    json.dump(pool, open('eans.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     n = write(started, prods, prices, unknown, page, done)
-    print(f'{calls} kall, {page} sider, {n} varer med pris, butikker {seen}, ukjente {unknown}, feil {errors[:5]}')
+    print(f'{calls} kall, {len(pool)} strekkoder, {n} varer med pris, butikker {seen}, ukjente {unknown}, feil {errors[:5]}')
 
 if __name__ == '__main__':
     main()
