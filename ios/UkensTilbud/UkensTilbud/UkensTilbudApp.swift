@@ -9,7 +9,7 @@ struct UkensTilbudApp: App {
         WindowGroup {
             WebContainer(store: store)
                 .ignoresSafeArea()
-                .background(Color(red: 1.0, green: 0.882, blue: 0.302)) // gul topp, samme som appen
+                .background(Color(red: 0.976, green: 0.753, blue: 0.012)) // gul topp, samme som appen
                 .task { await store.refresh() }
         }
         .onChange(of: scenePhase) { phase in
