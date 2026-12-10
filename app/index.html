@@ -85,6 +85,7 @@ input[type=search]{width:min(240px,100%)}
 <div class="bar"><div class="wrap">
   <div class="cats" id="cats" role="toolbar" aria-label="Varegrupper"></div>
   <div class="row">
+    <div class="mode" id="mode" role="group" aria-label="Vis"><button data-mode="tilbud">Tilbud</button><button data-mode="alle">Alle varer</button></div>
     <div class="stores" id="stores" aria-label="Butikker"></div>
     <div class="tools">
       <input type="search" id="q" placeholder="Søk, f.eks. Evergood" aria-label="Søk i tilbud">
@@ -107,6 +108,14 @@ input[type=search]{width:min(240px,100%)}
 .best div{background:var(--soft);border-left:6px solid var(--red);padding:10px 14px;border-radius:4px}
 .best b{display:block;font:700 13px "Archivo Narrow";text-transform:none;color:var(--mute)}
 .best span{font:700 18px "Archivo Narrow"}
+.mode{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.mode button{font:700 15px "Archivo Narrow",sans-serif;min-height:38px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--yel);color:#111}
+.achips{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.achips button{flex:none;font:600 14px "Archivo Narrow",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.achips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.more{grid-column:1/-1;justify-self:center;font:700 15px "Archivo Narrow",sans-serif;padding:10px 22px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;margin:6px 0 10px}
+.ghint{grid-column:1/-1}
 .empty{padding:28px;border:2px dashed var(--line);border-radius:8px;color:var(--mute);margin-top:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
@@ -375,7 +384,7 @@ header .land button[aria-pressed=true]{background:#141414;color:#f9c003}
 </style>
 <script>
 {
-const STORES={kiwi:["KIWI","#00a650"],rema:["REMA 1000","#1d3f8f"],extra:["Coop Extra","#f2b300"],meny:["MENY","#c8102e"],europris:["Europris","#e85d04"],rusta:["Rusta","#0071bc"],holdbart:["Holdbart","#0b7a75"],oda:["Oda","#d6336c"],obs:["Coop Obs","#153c7d"],spar:["Spar","#e03131"],willys:["Willys","#d71920"],ica:["ICA Kvantum Strömstad","#b8002b"],eurocash:["Eurocash Svinesund","#0057a8"],nordby:["Nordby Supermarket","#f39200"]};
+const STORES={kiwi:["KIWI","#00a650"],rema:["REMA 1000","#1d3f8f"],extra:["Coop Extra","#f2b300"],meny:["MENY","#c8102e"],europris:["Europris","#e85d04"],rusta:["Rusta","#0071bc"],holdbart:["Holdbart","#0b7a75"],oda:["Oda","#d6336c"],obs:["Coop Obs","#153c7d"],spar:["Spar","#e03131"],willys:["Willys","#d71920"],ica:["ICA Kvantum Strömstad","#b8002b"],eurocash:["Eurocash Svinesund","#0057a8"],nordby:["Nordby Supermarket","#f39200"],joker:["Joker","#d4002a"],bunnpris:["Bunnpris","#e2001a"],mega:["Coop Mega","#00843d"],prix:["Coop Prix","#e6a700"],marked:["Coop Marked","#5f9e2f"]};
 const CATS=[["alle","Alle"],["frukt","Frukt & grønt"],["melk","Melk & meieri"],["brod","Brød"],["ost","Ost"],["kaffe","Kaffe"],["palegg","Pålegg"],["middag","Middag"],["chips","Potetgull"],["torr","Mel, gryn & krydder"]];
 // butikk|kategori|vare|pris|før|merknad|ean-bilde|pakning|varetekst|illustrasjonsbilde(1)
 const TB=window.__TB||null;
@@ -1119,10 +1128,13 @@ let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]
 {const known=load('tb-known',Object.keys(STORES).filter(k=>!['oda','obs','spar'].includes(k)));Object.keys(STORES).forEach(k=>{if(!known.includes(k)&&!on.includes(k))on.push(k)});save('tb-known',Object.keys(STORES));save('tb-stores',on)}
 const $=id=>document.getElementById(id);
 const IMG_REMOTE=(TB&&TB.imgBase)||'';
+const picSrc=i=>i.img?(/^https?:/.test(i.img)?i.img:'https://'+i.img):'img/'+encodeURIComponent(i.ean)+'.webp';const picFb=i=>i.img?'':imgFb(i.ean);
 const imgFb=e=>IMG_REMOTE?`onerror="this.onerror=null;this.src='${IMG_REMOTE}${encodeURIComponent(e)}.webp'"`:'';
 if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTxt').innerHTML=TB.validHtml}
 if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
 homes=homes.filter(s=>STORES[s]);
+// varer lagt i handlelista fra «Alle varer» (ordinær pris fra kassal.app)
+let EXTRA=load('tb-extra',[]).filter(x=>list.includes(x.id));save('tb-extra',EXTRA);EXTRA.forEach(x=>items.push(x));
 // samme vare = samme produktbilde (EAN), ellers samme navn uten merke og størrelse
 const norm=n=>n.toLowerCase().replace(/\(.*?\)/g,'').replace(/\d+(?:,\d+)?\s?(?:g|kg|dl|l|stk|pk|%)\b/g,'').replace(/\b(coop|xtra|tine|maarud|gilde|prima|fersk|fryst|norsk|original|ca\.)\b/g,'').replace(/[^a-zæøåäö]+/g,' ').trim();
 const size=i=>((i.pak||i.n).toLowerCase().replace(/ca\. /,'').match(/\d+(?:,\d+)?\s?(?:kg|g|dl|l|stk|pk)\b/)||[''])[0].replace(/\s/g,'');
@@ -1142,13 +1154,14 @@ function groups(pool){const m=new Map();pool.forEach(i=>{if(!m.has(i.k))m.set(i.
 function renderBar(){
   $('cats').innerHTML=CATS.map(([k,l])=>{const pool=items.filter(i=>on.includes(i.s)&&inLand(i));const n=groups(k==='alle'?pool:pool.filter(i=>i.c===k)).length;return `<button data-c="${k}" aria-pressed="${cat===k}">${l}<small>${n}</small></button>`}).join('')+`<button data-c="fav" aria-pressed="${cat==='fav'}">Handler ofte<small>${groups(items.filter(i=>on.includes(i.s)&&inLand(i))).filter(g=>fav.includes(g[0].k)).length}</small></button>`;
   $('land').innerHTML=[['no','Norge'],['se','Sverige']].map(([k,l])=>`<button data-land="${k}" aria-pressed="${land===k}">${l}</button>`).join('');
-  $('stores').innerHTML=Object.entries(STORES).filter(([k])=>(land==='se')===SE_STORES.includes(k)&&(!myStores().length||myStores().includes(k))).map(([k,[l,col]])=>`<button data-s="${k}" aria-pressed="${on.includes(k)}"><span class="dot" style="background:${col}"></span>${l}</button>`).join('');
+  $('stores').innerHTML=Object.entries(STORES).filter(([k])=>(land==='se')===SE_STORES.includes(k)&&(!myStores().length||myStores().includes(k))&&(mode==='alle'||items.some(i=>i.s===k&&!i.x))).map(([k,[l,col]])=>`<button data-s="${k}" aria-pressed="${on.includes(k)}"><span class="dot" style="background:${col}"></span>${l}</button>`).join('');
 }
 function renderBest(){
   const groups=cat==='alle'?CATS.slice(1).map(c=>c[0]):[cat];
   $('best').innerHTML=groups.map(g=>{const pool=items.filter(i=>i.c===g&&on.includes(i.s)&&inLand(i));if(!pool.length)return '';const m=pool.reduce((a,b)=>b.p<a.p?b:a);const lbl=CATS.find(c=>c[0]===g)[1];return `<div><b>Billigst · ${lbl}</b><span>${esc(m.n)} – ${kr(m.p)} kr</span> <small>${STORES[m.s][0]}</small></div>`}).join('');
 }
 function renderGrid(){
+  if(mode==='alle')return renderAll();
   const qq=q.trim().toLowerCase();
   const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
   const mine=myStores();let G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)&&(!mine.length||mine.includes(i.s)))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
@@ -1156,6 +1169,8 @@ function renderGrid(){
   const hm=g=>g.some(x=>homes.includes(x.s))?0:1;
   G.sort(sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p);
   $('count').textContent=G.length+' produkter';
+  const hint=qq.length>1?`<button class="more ghint" data-goall="1">Søk etter «${esc(q.trim())}» i alle varer</button>`:'';
+  if(!G.length&&hint){$('grid').innerHTML=`<div class="empty ghint">Ingen tilbud på «${esc(q.trim())}» denne uka.</div>`+hint;return}
   if(!G.length){$('grid').innerHTML=cat==='fav'?'<div class="empty">Du har ikke merket noen varer som «Handler ofte» som er på tilbud nå. Trykk «Handler ofte» på varene dere kjøper jevnlig, så dukker de opp her og i forslaget til handleliste.</div>':'<div class="empty">Ingen tilbud matcher. Prøv et annet søk eller slå på flere butikker.</div>';return}
   $('grid').innerHTML=G.map(g=>{const i=g[0];const inL=list.includes(i.id);const pct=i.b?Math.round((i.b-i.p)/i.b*100):0;
     const nt=cleanNote(i.note), up=unit(i), ut=until(i);
@@ -1163,7 +1178,7 @@ function renderGrid(){
     const stores=new Set(g.map(x=>x.s)).size;
     const badge=stores>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+stores+' butikker'}</span>`:'';
     return `<article class="card">${badge}
-    <figure class="pic">${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(CATS.find(c=>c[0]===i.c)[1])}</span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
+    <figure class="pic">${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(CATS.find(c=>c[0]===i.c)[1])}</span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
     <div class="st"><span class="dot" style="background:${STORES[i.s][1]}"></span>${STORES[i.s][0]}${homes.includes(i.s)?'<span class="homeTag">Din butikk</span>':''}</div>
     <h3>${esc(i.n)}</h3>
     <button class="fav" data-fav="${esc(i.k)}" aria-pressed="${fav.includes(i.k)}">${fav.includes(i.k)?'✓ Handler ofte':'+ Handler ofte'}</button>
@@ -1175,8 +1190,60 @@ function renderGrid(){
     ${isSE(i)?swLine(i)+seLine(i):''}
     ${lastLine(i)}
     <div class="price"><span class="tag">${isSE(i)?kr(i.p)+'<small style="font-size:15px"> SEK</small>':(Math.abs(i.p-Math.round(i.p))<0.005?Math.round(i.p):kr(i.p))+',-'}</span>${isSE(i)?`<span class="was" style="text-decoration:none">≈ ${kr(nok(i))} kr</span>`:''}${i.b?`<span class="was">før ${kr(i.b)}</span><span class="deal">−${pct} %</span>`:''}${/3 for 2/.test(i.note)?'<span class="deal">3 for 2</span>':''}</div>
-    <button class="add" data-id="${esc(i.id)}" aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('');
+    <button class="add" data-id="${esc(i.id)}" aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')+hint;
 }
+// ===== Alle varer: hele sortimentet med ordinære priser fra kassal.app, slått sammen med ukens tilbud =====
+let mode=load('tb-mode','tilbud'),ALL=null,ALLT='',allState='',allShown=60,aSel=0;
+const ALL_URL=(TB&&TB.allUrl)||'https://teskeland.github.io/ukens-tilbud/alle.json';
+const kCat=c=>{c=(c||'').toLowerCase();return /frukt|grønt|grønnsak|bær\b/.test(c)?'frukt':/brød|bakeri|knekkebrød/.test(c)?'brod':/\bost/.test(c)?'ost':/meieri|melk|yoghurt|egg\b|smør|fløte|rømme/.test(c)?'melk':/kaffe|\bte\b/.test(c)?'kaffe':/pålegg/.test(c)?'palegg':/snacks|chips|godteri|sjokolade/.test(c)?'chips':/middag|kjøtt|fisk|kylling|pizza|frys/.test(c)?'middag':'torr'};
+function loadAll(){if(ALL||allState==='loading')return;allState='loading';
+  fetch(ALL_URL+'?v='+Math.floor(Date.now()/36e5),{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+    ALLT=d.t||'';const pk=t=>{const m=String(t||'').match(/^([\d.]+)\s*(ml|cl|kg|g|dl|l|stk|pk)$/i);if(!m)return t||'';let v=+m[1],u=m[2].toLowerCase();if(u==='ml'){v/=1000;u='l'}if(u==='cl'){v/=100;u='l'}return String(+v.toFixed(3)).replace('.',',')+' '+u};ALL=d.p.map(r=>{const o={e:r[0],n:r[1],br:r[2],pak:pk(r[3]),img:r[4],cat:r[5],c:kCat(r[5]+' '+r[1]),ps:r[6].map(x=>[d.s[x[0]],x[1],x[2]]).filter(x=>STORES[x[0]])};o.low=(o.n+' '+o.br).toLowerCase();o.a=aisle(o);return o}).filter(o=>o.ps.length);
+    allState='ok';if(mode==='alle')renderGrid()}).catch(()=>{allState='err';if(mode==='alle')renderGrid()})}
+const ageTxt=a=>a<=0?'i dag':a===1?'i går':a<14?`for ${a} dager siden`:a<60?`for ${Math.round(a/7)} uker siden`:`for ${Math.round(a/30)} mnd siden`;
+function allRows(){
+  const S=myStores().length?myStores():on.filter(s=>!SE_STORES.includes(s));
+  const offers={};items.forEach(i=>{if(i.ean&&!isSE(i)&&!i.x&&S.includes(i.s))(offers[i.ean]=offers[i.ean]||[]).push(i)});
+  const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const out=[];for(const o of ALL){if(words.length?!words.every(w=>o.low.includes(w)):(aSel&&o.a!==aSel))continue;
+    const by={};o.ps.forEach(([s,p,a])=>{if(S.includes(s)&&(!by[s]||p<by[s].p))by[s]={s,p,a}});
+    (offers[o.e]||[]).forEach(i=>{if(!by[i.s]||i.p<=by[i.s].p)by[i.s]={s:i.s,p:i.p,a:0,off:i}});
+    const ps=Object.values(by).sort((x,y)=>x.p-y.p||(homes.includes(y.s)-homes.includes(x.s)));if(ps.length)out.push({o,ps})}
+  const sv=r=>r.ps[1]?r.ps[1].p-r.ps[0].p:0,hm=r=>homes.includes(r.ps[0].s)?0:1;
+  const rel=r=>words.length&&r.o.n.toLowerCase().startsWith(words[0])?0:1;
+  out.sort(sort==='save'?(a,b)=>sv(b)-sv(a):sort==='store'?(a,b)=>a.ps[0].s.localeCompare(b.ps[0].s)||a.ps[0].p-b.ps[0].p:sort==='home'?(a,b)=>hm(a)-hm(b)||a.ps[0].p-b.ps[0].p:words.length?(a,b)=>rel(a)-rel(b)||a.ps[0].p-b.ps[0].p:(a,b)=>a.o.n.localeCompare(b.o.n,'nb'));
+  return out}
+function renderAll(){
+  const g=$('grid');
+  if(land==='se'){$('count').textContent='0 varer';g.innerHTML='<div class="empty">Alle varer finnes foreløpig bare for norske butikker. Bytt til Norge, eller se tilbudene fra Sverige under «Tilbud».</div>';return}
+  if(!ALL){loadAll();$('count').textContent='… varer';g.innerHTML=allState==='err'?'<div class="empty">Fikk ikke hentet varelista akkurat nå. Sjekk nettet og prøv igjen.</div>':'<div class="empty">Henter alle varer …</div>';return}
+  const R=allRows();$('count').textContent=R.length.toLocaleString('nb-NO')+' varer';
+  const chips=q.trim()?'':`<div class="achips" id="achips"><button data-a="0" aria-pressed="${!aSel}">Alle</button>${AISLES.slice(1).map((l,k)=>`<button data-a="${k+1}" aria-pressed="${aSel===k+1}">${l}</button>`).join('')}</div>`;
+  if(!R.length){g.innerHTML=chips+`<div class="empty ghint">Fant ingen varer${q.trim()?` som matcher «${esc(q.trim())}»`:''} i butikkene du har valgt.</div>`;return}
+  const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
+  g.innerHTML=chips+R.slice(0,allShown).map(({o,ps})=>{const b=ps[0];const tie=ps.filter(x=>x.p===b.p).map(x=>x.s),nx=ps.find(x=>x.p>b.p);
+    const id=b.off?b.off.id:'x-'+o.e+'-'+b.s,inL=list.includes(id);const pi={n:o.n,pak:o.pak,p:b.p,s:b.s};const up=unit(pi);
+    const badge=ps.length>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+ps.length+' butikker'}</span>`:'';
+    return `<article class="card">${badge}
+    <figure class="pic">${o.img?`<img src="https://${esc(o.img)}" alt="${esc(o.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(AISLES[o.a])}</span>`}</figure>
+    <div class="st"><span class="dot" style="background:${STORES[b.s][1]}"></span>${STORES[b.s][0]}${homes.includes(b.s)?'<span class="homeTag">Din butikk</span>':''}</div>
+    <h3>${esc(o.n)}</h3>
+    <dl class="info"><dt>Pakning</dt><dd>${o.pak?esc(o.pak):'Ikke oppgitt'}</dd>${up?`<dt>Pris per enhet</dt><dd>${up}</dd>`:''}</dl>
+    ${b.off?`<p class="until">Tilbud${until(b.off)?' '+until(b.off):''}</p>`:''}
+    ${nx?`<p class="cost save">${kr(nx.p-b.p)} kr billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)},-)</small></p>`:''}
+    ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==b.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
+    ${b.off?'':`<p class="lastp"><small>Pris sjekket ${ageTxt(b.a)}${b.a>30?' – kan ha endret seg':''} · kassal.app</small></p>`}
+    <div class="price"><span class="tag">${Math.abs(b.p-Math.round(b.p))<0.005?Math.round(b.p):kr(b.p)},-</span>${b.off&&b.off.b?`<span class="was">før ${kr(b.off.b)}</span>`:''}</div>
+    <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')
+    +(R.length>allShown?`<button class="more" data-more="1">Vis flere (${(R.length-allShown).toLocaleString('nb-NO')} til)</button>`:'')
+    +`<p class="ghint" style="font-size:13px;opacity:.7;margin:4px 0 0">Ordinære priser fra kassal.app${ALLT?', oppdatert '+fmtD(ALLT.slice(0,10)):''}. Tilbud fra kundeavisene går foran.</p>`;
+}
+function renderMode(){document.querySelectorAll('#mode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('q').placeholder=mode==='alle'?'Søk i alle varer, f.eks. lettmelk':'Søk, f.eks. Evergood';$('q').setAttribute('aria-label',mode==='alle'?'Søk i alle varer':'Søk i tilbud')}
+function addExtra(e,s){const o=ALL&&ALL.find(x=>x.e===e);const id='x-'+e+'-'+s;
+  if(list.includes(id)){list=list.filter(x=>x!==id)}else{if(!o)return;const pr=o.ps.find(x=>x[0]===s);if(!pr)return;
+    if(!items.some(i=>i.id===id)){const it={id,s,c:o.c,n:o.n,p:pr[1],b:0,note:'',ean:e,pak:o.pak,txt:'',ill:false,img:o.img,x:1,k:'e'+e};items.push(it);EXTRA=[...EXTRA.filter(x=>x.id!==id),it]}
+    list=[...list,id]}
+  EXTRA=EXTRA.filter(x=>list.includes(x.id));save('tb-extra',EXTRA);save('tb-list',list);renderGrid();renderList();renderSugg()}
 // avdelinger i den rekkefølgen man vanligvis går gjennom en matbutikk
 const AISLES=['','Frukt og grønt','Brød og bakevarer','Kjøtt og fjærkre','Fisk og sjømat','Middagsprodukter','Pålegg','Ost','Meieriprodukter og egg','Tørrvarer','Hermetikk','Sauser og krydder','Frokostprodukter','Kaffe og te','Bakeingredienser','Internasjonal mat','Frysevarer','Drikkevarer','Øl og alkoholfritt','Husholdning','Personlig pleie','Babyprodukter','Dyremat','Snacks og godteri','Kassevarer'];
 function aisle(i){const n=i.n.toLowerCase(),c=i.c,t=r=>r.test(n);
@@ -1217,7 +1284,7 @@ function renderList(){
   if(!L.length){$('dlist').innerHTML='<p style="opacity:.75;margin:14px 0">Lista er tom. Trykk «Legg i handlelista» på et tilbud.</p>';return}
   const by={};L.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));
   const nDone=L.filter(i=>checked.includes(i.id)).length,allDone=nDone===L.length;
-  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span></h4><ul>${a.sort((x,y)=>aisle(x)-aisle(y)||x.n.localeCompare(y.n,'nb')).map((i,k,arr)=>{const d=checked.includes(i.id);const ai=aisle(i);return `<li class="lrow ${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span>${i.ean?`<img class="th" src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="th"></span>'}<span class="nm"><b>${esc(i.n)}</b><small>${esc((CATS.find(c=>c[0]===i.c)||[,''])[1])} · ${esc(STORES[i.s][0])}${i.b?` · før ${kr(i.b)}`:''}</small></span></button><span class="pr">${kr(i.p)}${cur(i)}<button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}<li class="ssum"><span>Sum</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></li></ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
+  $('dlist').innerHTML=Object.entries(by).map(([s,a])=>`<h4><span>${STORES[s][0]}</span></h4><ul>${a.sort((x,y)=>aisle(x)-aisle(y)||x.n.localeCompare(y.n,'nb')).map((i,k,arr)=>{const d=checked.includes(i.id);const ai=aisle(i);return `<li class="lrow ${d?'done':''}"><button class="tick" data-tick="${esc(i.id)}" aria-pressed="${d}" aria-label="${d?'Angre':'Huk av'} ${esc(i.n)}"><span class="box">${d?'✓':''}</span>${i.ean?`<img class="th" src="${esc(picSrc(i))}" ${picFb(i)} alt="" loading="lazy">`:'<span class="th"></span>'}<span class="nm"><b>${esc(i.n)}</b><small>${esc((CATS.find(c=>c[0]===i.c)||[,''])[1])} · ${esc(STORES[i.s][0])}${i.b?` · før ${kr(i.b)}`:''}</small></span></button><span class="pr">${kr(i.p)}${cur(i)}<button data-rm="${esc(i.id)}" aria-label="Fjern ${esc(i.n)}">✕</button></span></li>`}).join('')}<li class="ssum"><span>Sum</span><span>${kr(a.reduce((x,i)=>x+i.p,0))}${SE_STORES.includes(s)?' SEK':' kr'}</span></li></ul>${a.every(i=>checked.includes(i.id))?`<button class="rcptGo" data-rcpt="${s}">📷 Ta bilde av kvitteringen fra ${esc(STORES[s][0])}</button>`:''}`).join('')
    +(Object.keys(by).length>1?`<div class="ltot"><span>Totalt${L.some(isSE)?' <small>SEK regnet om</small>':''}</span><span>${kr(tot)} kr</span></div>`:'')+`<p class="lprog">${nDone} av ${L.length} varer handlet</p>`
 
    +`<div class="acts"><button id="copy">Kopier lista</button><button id="clear">Tøm lista</button><span id="msg" style="align-self:center;font-size:14px"></span></div>`;
@@ -1240,7 +1307,7 @@ function renderSugg(){const S=suggestion(),H=S.filter(o=>!o.miss);const tot=H.re
   $('suggIntro').textContent='Det billigste tilbudet denne uka på hver vare over'+(fav.length?', pluss produkter du har merket «Handler ofte»':'')+'.'+' Bare det billigste tilbudet vises'+(homes.length?` – ved lik pris velges ${homes.map(s=>STORES[s][0]).join(' eller ')}.`:'.');
   $('sugg').innerHTML=S.map(o=>{if(o.miss)return `<li class="miss"><span class="ni"></span><span><b>${esc(o.why)}</b><small>Ikke på tilbud denne uka</small></span><span></span></li>`;
     const i=o.i,inL=list.includes(i.id),cheaper=o.g[0].p<i.p?` · ${kr(o.g[0].p)} hos ${STORES[o.g[0].s][0]}`:'';
-    return `<li>${i.ean?`<img src="img/${esc(i.ean)}.webp" ${imgFb(i.ean)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+    return `<li>${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
   $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=H.length+' varer lagt i handlelista.'};
 }
 let checked=load('tb-checked',[]);
@@ -1266,7 +1333,7 @@ async function ocrRows(files){const rows=[];for(const f of files){let im;try{im=
 const AMT=/(-?\d{1,5}(?:[ .]\d{3})*[.,]\d{2})\s*(?:kr|sek|nok|[A-Z])?\s*$/i;
 const amt=s=>{const m=s.match(AMT);return m?+m[1].replace(/[ .](?=\d{3}[.,])/g,'').replace(',','.'):NaN};
 function parseReceipt(rows){const txt=rows.join('\n'),low=txt.toLowerCase();
-  const SN=[['coop extra','extra'],['extra','extra'],['kiwi','kiwi'],['rema','rema'],['meny','meny'],['europris','europris'],['rusta','rusta'],['holdbart','holdbart'],['oda','oda'],['coop obs','obs'],['obs','obs'],['spar','spar'],['willys','willys'],['ica','ica'],['eurocash','eurocash'],['nordby','nordby']];
+  const SN=[['coop extra','extra'],['coop mega','mega'],['coop prix','prix'],['coop marked','marked'],['joker','joker'],['bunnpris','bunnpris'],['extra','extra'],['kiwi','kiwi'],['rema','rema'],['meny','meny'],['europris','europris'],['rusta','rusta'],['holdbart','holdbart'],['oda','oda'],['coop obs','obs'],['obs','obs'],['spar','spar'],['willys','willys'],['ica','ica'],['eurocash','eurocash'],['nordby','nordby']];
   const st=(SN.find(([w])=>new RegExp('\\b'+w+'\\b','i').test(low))||[0,'annet'])[1];
   let dato=null;const d1=txt.match(/(20\d\d)-(\d\d)-(\d\d)/),d2=txt.match(/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b/);
   if(d1)dato=`${d1[1]}-${d1[2]}-${d1[3]}`;else if(d2){let y=+d2[3];if(y<100)y+=2000;const m=+d2[2],d=+d2[1];if(m>=1&&m<=12&&d>=1&&d<=31)dato=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
@@ -1365,7 +1432,7 @@ function homeLabel(){const n=homes.filter(s=>land==='se'?SE_STORES.includes(s):!
 function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+ks.map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}</label>`).join('');
   $('homePanel').innerHTML=(land==='se'?box('Sverige',SE_STORES.filter(k=>STORES[k])):box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k))))+'<button type="button" class="done">Ferdig</button>';
   $('homeSum').textContent=homeLabel()}
-renderHomes();
+renderHomes();renderMode();if(mode==='alle')loadAll();
 $('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homeLabel();all()});
 $('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
 document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
@@ -1375,9 +1442,14 @@ $('openList').addEventListener('click',()=>{location.hash=location.hash==='#hand
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;all()}});
 $('land').addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;land=b.dataset.land;save('tb-land',land);renderHomes();if(land==='se')SE_STORES.forEach(s=>{if(!on.includes(s))on=[...on,s]});all();if(document.body.classList.contains('listmode'))renderSugg()});
 $('stores').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;on=on.includes(s)?on.filter(x=>x!==s):[...on,s];all()});
-$('q').addEventListener('input',e=>{q=e.target.value;renderGrid()});
+$('q').addEventListener('input',e=>{q=e.target.value;allShown=60;renderGrid()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===mode)return;mode=b.dataset.mode;save('tb-mode',mode);allShown=60;renderMode();renderBar();renderGrid()});
 $('sort').addEventListener('change',e=>{sort=e.target.value;save('tb-sort',sort);renderGrid()});
 $('grid').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){const k=f.dataset.fav;fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];save('tb-fav',fav);renderBar();renderSugg();renderGrid();return}
+  const ga=e.target.closest('[data-goall]');if(ga){mode='alle';save('tb-mode',mode);allShown=60;renderMode();renderBar();renderGrid();return}
+  const mo=e.target.closest('[data-more]');if(mo){allShown+=60;renderGrid();return}
+  const ac=e.target.closest('[data-a]');if(ac){aSel=+ac.dataset.a;allShown=60;renderGrid();return}
+  const xa=e.target.closest('[data-xadd]');if(xa){const [ee,ss]=xa.dataset.xadd.split('|');addExtra(ee,ss);return}
   const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
 $('dtog').addEventListener('click',()=>{location.hash='handleliste'});
 $('back').addEventListener('click',()=>{location.hash=''});
