@@ -176,7 +176,7 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 .addOften input{flex:1;min-width:200px}
 .addOften button,.btn{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;font-weight:700}
 .sugg ol{list-style:none;margin:0;padding:0}
-.sugg li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sugg li{display:grid;grid-template-columns:28px 52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sugg li img,.sugg li .ni{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:4px}
 .sugg li .ni{border:1px dashed var(--line)}
 .sugg li b{display:block;font:700 17px/1.2 "Archivo Narrow"}
@@ -184,6 +184,8 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 .sugg li .pr{font:700 20px "Archivo Narrow";white-space:nowrap;text-align:right}
 .sugg li .pr button{display:block;margin:4px 0 0 auto;min-height:36px;border:1px solid var(--line);background:var(--soft);border-radius:4px;font-size:14px;padding:0 10px}
 .sugg li.miss{opacity:.6}
+.sugg li .rm{width:28px;height:28px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);font-size:14px;line-height:1;padding:0;cursor:pointer}
+.sugg li .rm:hover{color:var(--ink);border-color:var(--ink)}
 .sumrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700}
 #dlist h4{margin:14px 0 4px;font:700 18px "Archivo Narrow";display:flex;justify-content:space-between}
 #dlist ul{list-style:none;margin:0;padding:0}
@@ -1350,22 +1352,32 @@ function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)
   G.filter(g=>fav.includes(g[0].k)&&!used.has(g[0].k)).forEach(g=>{used.add(g[0].k);out.push({why:'Merket «Handler ofte»',g,i:pick(g),n:1})});
   return out}
 function renderOften(){$('often').innerHTML=often.map((w,k)=>`<li>${esc(w)}<button data-ro="${k}" aria-label="Fjern ${esc(w)}">✕</button></li>`).join('')}
-function renderSugg(){const S=suggestion(),H=S.filter(o=>!o.miss);const tot=H.reduce((a,o)=>a+nok(o.i),0);
+function regFor(w){if(!ALL)return null;const m=matcher(w),t=w.toLowerCase().trim(),c=ctx();let best=null;
+  const ws=t.split(/\s+/).filter(x=>x.length>=2).map(x=>x.length>4?x.replace(/(ene|er|en|et|e)$/,''):x);
+  for(const o of ALL){if(ws.length>1?!ws.every(x=>o.low.includes(x)):(m.re?!m.re.test(o.n):!o.low.includes(t)))continue;const r=rowFor(o,c.S,c.offers,c.rc);if(!r)continue;const st=o.n.toLowerCase().startsWith(t.split(' ')[0])?0:1;
+    if(!best||st<best.st||(st===best.st&&r.show.p<best.r.show.p))best={r,st}}return best&&best.r}
+function renderSugg(){const S=suggestion();
+  if(!ALL&&(S.some(o=>o.miss)||fav.some(k=>k.startsWith('e:'))))loadAll();
+  S.forEach(o=>{if(o.miss){const r=regFor(o.why);if(r){o.reg=r;o.miss=false}}});
+  const H=S.filter(o=>!o.miss&&!o.reg),RG=S.filter(o=>o.reg).map(o=>o.reg);const tot=H.reduce((a,o)=>a+nok(o.i),0);
   $('suggSum').textContent=H.length?`${H.length} varer på tilbud · ca. ${kr(tot)} kr`:'Ingen av varene er på tilbud nå.';
-  $('suggIntro').textContent='Det billigste tilbudet denne uka på hver vare over'+(fav.length?', pluss produkter du har merket «Handler ofte»':'')+'.'+' Bare det billigste tilbudet vises'+(homes.length?` – ved lik pris velges ${homes.map(s=>STORES[s][0]).join(' eller ')}.`:'.');
-  $('sugg').innerHTML=S.map(o=>{if(o.miss)return `<li class="miss"><span class="ni"></span><span><b>${esc(o.why)}</b><small>Ikke på tilbud denne uka</small></span><span></span></li>`;
+  $('suggIntro').textContent='';
+  const rmB=k=>`<button class="rm" data-rm="${esc(k)}" aria-label="Fjern forslaget">✕</button>`,idOf=x=>x.off?x.off.id:'x-'+x.e+'-'+x.s;
+  const regLi=(r,why,rmk)=>{const o=r.o,b=r.show,c0=r.ps[0],dear=b.p>c0.p+0.004;b.e=c0.e=o.e;const btn=(x,lbl)=>{const id=idOf(x),on=list.includes(id);return `<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(o.e)}|${x.s}|${x.p}"`}${lbl?' class="alt"':''}>${on?'✓ På lista':lbl||'+ Legg til'}</button>`};
+    return `<li>${rmB(rmk)}${prodImg(o)}<span><b>${esc(o.n)}</b><small>${esc(why)} · ${STORES[b.s][0]}${b.off?' · tilbud':' · vanlig pris'}</small>${dear?`<em class="cheaptag">Billigere hos ${esc(STORES[c0.s][0])}: ${kr(c0.p)} kr${c0.off?' (tilbud)':''}</em>`:''}</span><span class="pr">${kr(b.p)}${btn(b)}${dear?btn(c0,'+ Billigste'):''}</span></li>`};
+  $('sugg').innerHTML=S.map(o=>{const rmk=o.why==='Merket «Handler ofte»'&&o.g?'k:'+o.g[0].k:'w:'+o.why;
+    if(o.reg)return regLi(o.reg,o.why,rmk);
+    if(o.miss)return `<li class="miss">${rmB(rmk)}<span class="ni"></span><span><b>${esc(o.why)}</b><small>${ALL?'Fant ingen pris i butikkene dine':'Henter vanlige priser …'}</small></span><span></span></li>`;
     const i=o.i,inL=list.includes(i.id),cheaper=o.g[0].p<i.p?` · ${kr(o.g[0].p)} hos ${STORES[o.g[0].s][0]}`:'';
-    return `<li>${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+    return `<li>${rmB(rmk)}${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
   const fx=fav.filter(k=>k.startsWith('e:')).map(k=>k.slice(2));let FX=[];
-  if(fx.length){if(!ALL)loadAll();else{const c=ctx(),pool=ALL.concat(c.rc.extra);FX=fx.map(e=>{const o=pool.find(x=>x.e===e||(x.alt||[]).includes(e));return o?rowFor(o,c.S,c.offers,c.rc)||{o,miss:1}:null}).filter(Boolean)}}
-  const idOf=x=>x.off?x.off.id:'x-'+x.e+'-'+x.s;
-  $('sugg').innerHTML+=FX.map(r=>{const o=r.o;if(r.miss)return `<li class="miss">${prodImg(o)}<span><b>${esc(o.n)}</b><small>Handler ofte · ingen pris i butikkene dine</small></span><span></span></li>`;
-    const b=r.show,c0=r.ps[0],dear=b.p>c0.p+0.004;b.e=c0.e=o.e;const btn=(x,lbl)=>{const id=idOf(x),on=list.includes(id);return `<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(o.e)}|${x.s}|${x.p}"`}${lbl?' class="alt"':''}>${on?'✓ På lista':lbl||'+ Legg til'}</button>`};
-    return `<li>${prodImg(o)}<span><b>${esc(o.n)}</b><small>Handler ofte · ${STORES[b.s][0]}${b.off?' · tilbud':''}</small>${dear?`<em class="cheaptag">Billigere hos ${esc(STORES[c0.s][0])}: ${kr(c0.p)} kr${c0.off?' (tilbud)':''}</em>`:''}</span><span class="pr">${kr(b.p)}${btn(b)}${dear?btn(c0,'+ Billigste'):''}</span></li>`}).join('');
-  const fxTot=FX.filter(r=>!r.miss).reduce((a,r)=>a+r.show.p,0),fxN=FX.filter(r=>!r.miss).length;
-  if(fxN)$('suggSum').textContent=`${H.length+fxN} varer · ca. ${kr(tot+fxTot)} kr`;
-  $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});FX.filter(r=>!r.miss).forEach(r=>{const b=r.show;if(b.off){if(!list.includes(b.off.id))list.push(b.off.id)}else if(!list.includes('x-'+r.o.e+'-'+b.s))addExtra(r.o.e,b.s,b.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=H.length+' varer lagt i handlelista.'};
+  if(fx.length&&ALL){const c=ctx(),pool=ALL.concat(c.rc.extra);FX=fx.map(e=>{const o=pool.find(x=>x.e===e||(x.alt||[]).includes(e));return o?rowFor(o,c.S,c.offers,c.rc)||{o,miss:1}:null}).filter(Boolean)}
+  $('sugg').innerHTML+=FX.map(r=>r.miss?`<li class="miss">${rmB('e:'+r.o.e)}${prodImg(r.o)}<span><b>${esc(r.o.n)}</b><small>Handler ofte · ingen pris i butikkene dine</small></span><span></span></li>`:regLi(r,'Handler ofte','e:'+r.o.e)).join('');
+  const X=RG.concat(FX.filter(r=>!r.miss)),xTot=X.reduce((a,r)=>a+r.show.p,0);
+  if(X.length)$('suggSum').textContent=`${H.length+X.length} varer · ca. ${kr(tot+xTot)} kr`;
+  $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});X.forEach(r=>{const b=r.show;if(b.off){if(!list.includes(b.off.id))list.push(b.off.id)}else if(!list.includes('x-'+r.o.e+'-'+b.s))addExtra(r.o.e,b.s,b.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=(H.length+X.length)+' varer lagt i handlelista.'};
 }
+
 let checked=load('tb-checked',[]);
 let trips=load('tb-trips',[]), fromListSave=0, fromList=false, tripCol=null, openTrip=null;
 // handleturer lagres i appens database (privat per bruker, følger kontoen på tvers av enheter); localStorage er reserve
@@ -1494,7 +1506,7 @@ $('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='check
 $('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
 document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
 $('sort').value=sort;
-$('sugg').addEventListener('click',e=>{const fxb=e.target.closest('[data-fx]');if(fxb){const [ee,ss,pp]=fxb.dataset.fx.split('|');addExtra(ee,ss,+pp);renderSugg();return}const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
+$('sugg').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm,v=k.slice(2);if(k.startsWith('w:')){often=often.filter(w=>w!==v);save('tb-often',often);renderOften()}else{fav=fav.filter(x=>x!==(k.startsWith('e:')?k:v));save('tb-fav',fav);renderGrid()}renderSugg();return}const fxb=e.target.closest('[data-fx]');if(fxb){const [ee,ss,pp]=fxb.dataset.fx.split('|');addExtra(ee,ss,+pp);renderSugg();return}const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
 $('openList').addEventListener('click',()=>{location.hash=location.hash==='#handleliste'?'':'handleliste'});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;all()}});
 $('land').addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;land=b.dataset.land;save('tb-land',land);renderHomes();if(land==='se')SE_STORES.forEach(s=>{if(!on.includes(s))on=[...on,s]});all();if(document.body.classList.contains('listmode'))renderSugg()});
