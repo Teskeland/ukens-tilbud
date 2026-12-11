@@ -1,0 +1,24 @@
+name: KIWI-prislister
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 8 * * 1'   # mandag, før Kassalapp-jobben
+  push:
+    branches: [main]
+    paths: ['scripts/kiwi.py', '.github/workflows/kiwi.yml']
+permissions:
+  contents: write
+jobs:
+  kiwi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/kiwi.py
+        env:
+          KIWI_DEBUG: ${{ github.event_name == 'push' && '1' || '' }}
+      - run: |
+          git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"
+          git add kiwi.json kiwi-debug-* 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "KIWI-prislister"
+          for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0; sleep 5; done

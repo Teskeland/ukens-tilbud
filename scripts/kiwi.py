@@ -1,6 +1,6 @@
 """Henter KIWIs offentlige prislister (Prislås og Prissjekk) fra kiwi.no og skriver kiwi.json.
 Prisene er hyllepriser KIWI selv publiserer. Ingen innlogging."""
-import json, re, sys, html, datetime, urllib.request
+import json, os, re, sys, html, datetime, urllib.request
 
 PAGES = [('prislås', 'https://kiwi.no/dagligvarer/prislaas'), ('prissjekk', 'https://kiwi.no/dagligvarer/prissjekk')]
 UA = 'Mozilla/5.0 (compatible; MinHandleliste/1.0; +https://github.com/Teskeland/ukens-tilbud)'
@@ -61,6 +61,12 @@ def main():
         except Exception as e:
             info[src] = f'feil: {type(e).__name__} {getattr(e, "code", "")}'
             continue
+        if os.environ.get('KIWI_DEBUG'):
+            body = text(re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', doc, flags=re.S | re.I))
+            i = body.lower().find('lettmelk')
+            open(f'kiwi-debug-{src}.txt', 'w', encoding='utf-8').write(body[max(0, i - 3000):i + 3000] if i >= 0 else body[:6000])
+            raw_i = doc.lower().find('lettmelk')
+            open(f'kiwi-debug-{src}.html', 'w', encoding='utf-8').write(doc[max(0, raw_i - 4000):raw_i + 4000] if raw_i >= 0 else doc[:8000])
         rows = parse_tables(doc)
         how = 'tabell'
         if len(rows) < 10:
