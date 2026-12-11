@@ -18,7 +18,7 @@ jobs:
           KIWI_DEBUG: ''
       - run: |
           git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"
-          git add kiwi.json kiwi-debug-* 2>/dev/null || true
+          git add kiwi.json
           git diff --cached --quiet && exit 0
           git commit -qm "KIWI-prislister"
           for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0; sleep 5; done
