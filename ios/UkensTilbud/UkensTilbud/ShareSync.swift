@@ -101,6 +101,7 @@ final class ShareSync: NSObject {
             }
             let s = CKShare(recordZoneID: zone.zoneID)
             s[CKShare.SystemFieldKey.title] = "Handleliste" as CKRecordValue
+            if let logo = ShareSync.logoPNG() { s[CKShare.SystemFieldKey.thumbnailImageData] = logo as CKRecordValue }
             s.publicPermission = .none
             let res = try await container.privateCloudDatabase.modifyRecords(saving: [s], deleting: [])
             if case .success(let rec)? = res.saveResults[s.recordID], let saved = rec as? CKShare { share = saved } else { share = s }
@@ -253,6 +254,16 @@ final class ShareSync: NSObject {
         let d = (try? JSONSerialization.data(withJSONObject: [s])) ?? Data("[\"\"]".utf8)
         let a = String(data: d, encoding: .utf8) ?? "[\"\"]"
         return String(a.dropFirst().dropLast())
+    }
+
+    /// Appens logo som miniatyr i invitasjonen (Meldinger viser den på lenkekortet).
+    static func logoPNG() -> Data? {
+        let web = Bundle.main.resourceURL?.appendingPathComponent("Web", isDirectory: true)
+        for name in ["icon-180.png", "logo.webp", "icon-192.png"] {
+            if let url = web?.appendingPathComponent(name), let d = try? Data(contentsOf: url),
+               let img = UIImage(data: d), let png = img.pngData() { return png }
+        }
+        return nil
     }
 
     /// Post-navn må være ASCII; vare-id-er kan inneholde hva som helst.
