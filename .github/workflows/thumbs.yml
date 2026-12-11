@@ -21,7 +21,7 @@ jobs:
       - run: python3 scripts/thumbs.py
       - run: |
           git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"
-          git add thumbs
+          git add -A thumbs
           git diff --cached --quiet && exit 0
           git commit -qm "Produktbilder"
           for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0; sleep 5; done
