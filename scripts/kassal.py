@@ -7,8 +7,8 @@ KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
 MAXCALLS = int(os.environ.get('MAXCALLS', '1200'))
 MAXDAYS = 21
-SAVE = ('git add alle.json alle-meta.json eans.json && git fetch -q origin main && git reset -q --soft origin/main && '
-        'git add alle.json alle-meta.json && (git diff --cached --quiet || git commit -qm "Alle varer fra Kassalapp") && git push -q origin HEAD:main')
+SAVE = ('git add alle.json alle-meta.json eans.json kiwi-ean.json && git fetch -q origin main && git reset -q --soft origin/main && '
+        'git add alle.json alle-meta.json eans.json kiwi-ean.json && (git diff --cached --quiet || git commit -qm "Alle varer fra Kassalapp") && git push -q origin HEAD:main')
 calls = 0
 errors = []
 seen = {}
@@ -132,12 +132,95 @@ def merge_openprices(prods, prices, maxdays=150):
         added += 1
     return f'{added} priser lagt til, {new} nye varer'
 
+PCT = re.compile(r'(\d+(?:[.,]\d+)?)\s*%')
+
+def pcts(t):
+    return {m.replace(',', '.').rstrip('0').rstrip('.') if '.' in m.replace(',', '.') else m for m in PCT.findall(t or '')}
+
+def kiwi_eans(pool, limit=int(os.environ.get('KIWI_LOOKUPS', '90'))):
+    """Finn strekkoden til varene i KIWIs prislister med Kassalapp-søk, så de får bilde og priser fra andre butikker.
+    Svarene huskes i kiwi-ean.json (tom streng = ikke funnet), så hver vare slås opp bare én gang."""
+    try:
+        cache = json.load(open('kiwi-ean.json', encoding='utf-8'))
+    except Exception:
+        cache = {}
+    try:
+        rows = json.load(open('kiwi.json', encoding='utf-8')).get('rows', [])
+    except Exception:
+        return cache
+    looked = found = 0
+    for r in rows:
+        n = r['n']
+        if n in cache or looked >= limit:
+            continue
+        ws, sk, pc = words_of(n), size_key(n), pcts(n)
+        head = n.split(',')[0]
+        brand = n.split(',')[-1].strip() if ',' in n else ''
+        hw = [w for w in re.findall(r'[a-zæøåé]{3,}', SIZE.sub(' ', head.lower()))][:3]
+        if not ws or not hw:
+            cache[n] = ''
+            continue
+        qs = [' '.join(hw)]
+        if brand:
+            qs.append(' '.join(hw[:2] + re.findall(r'[a-zæøåé]{2,}', brand.lower())[:1]))
+        best, bs = None, 0
+        try:
+            for q in qs:
+                looked += 1
+                res = call('/products?' + urllib.parse.urlencode({'search': q, 'size': 40, 'exclude_without_ean': 1}))
+                for p in (res or {}).get('data', []):
+                    e = (p.get('ean') or '').strip()
+                    nm = (p.get('name') or '').strip()
+                    if not e or not nm:
+                        continue
+                    w2, u = p.get('weight'), (p.get('weight_unit') or '').lower()
+                    csk = size_key(nm) or (size_key(f'{w2:g} {u}') if isinstance(w2, (int, float)) and w2 and u else '')
+                    if sk and csk and sk != csk:
+                        continue
+                    if pc != pcts(nm):
+                        continue
+                    cw = words_of(nm + ' ' + (p.get('brand') or '') + ' ' + (p.get('vendor') or ''))
+                    sc = len(ws & cw) / len(ws)
+                    if len(ws & cw) >= 1 and sc > bs:
+                        best, bs = p, sc
+                if best and bs >= 0.6:
+                    break
+        except RuntimeError:
+            errors.append('kvotegrense nådd under KIWI-oppslag')
+            break
+        if best and bs >= 0.6:
+            e = best['ean'].strip()
+            cache[n] = e
+            info = pool.setdefault(e, {})
+            info.setdefault('n', best.get('name', '').strip())
+            if best.get('brand'):
+                info.setdefault('b', best['brand'].strip())
+            w2, u = best.get('weight'), (best.get('weight_unit') or '').lower()
+            if isinstance(w2, (int, float)) and w2 and u:
+                info.setdefault('k', f'{w2:g} {u}')
+            if best.get('image'):
+                info.setdefault('i', best['image'].replace('https://', ''))
+            c = cat_name(best)
+            if c:
+                info.setdefault('c', c)
+            found += 1
+        else:
+            cache[n] = ''
+    json.dump(cache, open('kiwi-ean.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    print(f'KIWI-oppslag: {looked} søk, {found} nye strekkoder', flush=True)
+    return cache
+
 def merge_kiwi(prods, prices):
     """KIWIs egne prislister (kiwi.json) inn i lista: koble til samme vare når navn og størrelse stemmer, ellers egen rad."""
     try:
         k = json.load(open('kiwi.json', encoding='utf-8'))
     except Exception:
         return 'ingen kiwi.json'
+    try:
+        cache = json.load(open('kiwi-ean.json', encoding='utf-8'))
+        pool = json.load(open('eans.json', encoding='utf-8'))
+    except Exception:
+        cache, pool = {}, {}
     idx = {}
     for e, p in prods.items():
         sk = size_key(p['k'] + ' ' + p['n'])
@@ -146,6 +229,16 @@ def merge_kiwi(prods, prices):
     for r in k.get('rows', []):
         sk, ws = size_key(r['n']), words_of(r['n'])
         if not ws:
+            continue
+        ce = cache.get(r['n'])
+        if ce and (ce in prods or pool.get(ce, {}).get('n')):
+            if ce not in prods:
+                i = pool[ce]
+                prods[ce] = {'n': i.get('n', ''), 'b': i.get('b', ''), 'k': i.get('k', ''), 'i': i.get('i') or i.get('io') or '', 'c': i.get('c', '')}
+            cur = prices.setdefault(ce, {})
+            if 'kiwi' not in cur or r['p'] < cur['kiwi'][0]:
+                cur['kiwi'] = [round(r['p'], 2), 0]
+            matched += 1
             continue
         best, bs = None, 0
         for e, pw in idx.get(sk, []) if sk else []:
@@ -325,6 +418,7 @@ def main():
     except RuntimeError:
         errors.append('kvotegrense nådd under varelista')
     print(f'pool: {len(pool)} strekkoder (+{off_added} nye fra søk), {calls} kall', flush=True)
+    kiwi_eans(pool)
     # 2) butikkpriser, 100 strekkoder per kall; varer som hadde pris sist kommer først
     order = sorted(pool, key=lambda e: (0 if pool[e].get('hit') else 1, e))
     now = started
