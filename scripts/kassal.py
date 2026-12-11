@@ -161,8 +161,9 @@ def kiwi_eans(pool, limit=int(os.environ.get('KIWI_LOOKUPS', '90'))):
             cache[n] = ''
             continue
         qs = [' '.join(hw)]
-        if brand:
-            qs.append(' '.join(hw[:2] + re.findall(r'[a-zæøåé]{2,}', brand.lower())[:1]))
+        btok = re.findall(r'[a-zæøåé0-9]+', brand.lower()) if brand and not SIZE.search(brand) else []
+        if btok:
+            qs.insert(0, ' '.join(hw[:2] + btok[:1]))
         best, bs = None, 0
         try:
             for q in qs:
@@ -180,6 +181,9 @@ def kiwi_eans(pool, limit=int(os.environ.get('KIWI_LOOKUPS', '90'))):
                     if pc != pcts(nm):
                         continue
                     cw = words_of(nm + ' ' + (p.get('brand') or '') + ' ' + (p.get('vendor') or ''))
+                    ctok = set(re.findall(r'[a-zæøåé0-9]+', (nm + ' ' + (p.get('brand') or '') + ' ' + (p.get('vendor') or '')).lower()))
+                    if btok and not (btok[0] in ctok or any(t in ctok for t in btok if len(t) >= 3)):
+                        continue  # feil merke
                     sc = len(ws & cw) / len(ws)
                     if len(ws & cw) >= 1 and sc > bs:
                         best, bs = p, sc
