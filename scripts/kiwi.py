@@ -105,6 +105,25 @@ def main():
             seen.add(k)
             res.append({'n': r['n'], 'p': r['p'], 'src': src})
         info[src] = f'{len(seen)} varer ({how}, {len(doc)} tegn)'
+    # husk varer fra tidligere uker (KIWIs prissjekk bytter liste hver uke); maks 60 dager
+    today = datetime.date.today()
+    for r in res:
+        r['d'] = today.isoformat()
+    try:
+        old = json.load(open('kiwi.json', encoding='utf-8')).get('rows', [])
+    except Exception:
+        old = []
+    have = {r['n'].lower() for r in res}
+    kept = 0
+    for r in old:
+        d = r.get('d') or today.isoformat()
+        if r['n'].lower() in have or (today - datetime.date.fromisoformat(d)).days > 60:
+            continue
+        r['d'] = d
+        res.append(r)
+        have.add(r['n'].lower())
+        kept += 1
+    info['fra tidligere uker'] = kept
     json.dump({'t': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes'), 'info': info, 'rows': res},
               open('kiwi.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print('KIWI:', info)

@@ -93,6 +93,12 @@ def words_of(t):
     t = SIZE.sub(' ', (t or '').lower())
     return {w for w in re.split(r'[^a-z0-9æøåé]+', t) if len(w) >= 3 and not w.isdigit()}
 
+def kiwi_age(r):
+    try:
+        return max(0, (datetime.date.today() - datetime.date.fromisoformat(r.get('d', ''))).days)
+    except Exception:
+        return 0
+
 def merge_kiwi(prods, prices):
     """KIWIs egne prislister (kiwi.json) inn i lista: koble til samme vare når navn og størrelse stemmer, ellers egen rad."""
     try:
@@ -116,14 +122,15 @@ def merge_kiwi(prods, prices):
                 best, bs = e, sc
         if best and bs >= 0.67:
             cur = prices.setdefault(best, {})
-            if 'kiwi' not in cur or r['p'] < cur['kiwi'][0]:
-                cur['kiwi'] = [round(r['p'], 2), 0]
+            age = kiwi_age(r)
+            if 'kiwi' not in cur or age < cur['kiwi'][1] or (age == cur['kiwi'][1] and r['p'] < cur['kiwi'][0]):
+                cur['kiwi'] = [round(r['p'], 2), age]
             matched += 1
         else:
             e = 'kiwi-' + re.sub(r'[^a-z0-9]+', '-', r['n'].lower()).strip('-')[:60]
             m = SIZE.search(r['n'])
             prods[e] = {'n': r['n'].title() if r['n'].isupper() else r['n'], 'b': '', 'k': m.group(0) if m else '', 'i': '', 'c': ''}
-            prices.setdefault(e, {})['kiwi'] = [round(r['p'], 2), 0]
+            prices.setdefault(e, {})['kiwi'] = [round(r['p'], 2), kiwi_age(r)]
             added += 1
     return f'{matched} koblet til varer, {added} egne rader ({k.get("info")})'
 
