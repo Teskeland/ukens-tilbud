@@ -43,6 +43,26 @@ def parse_tables(doc):
         out.append({'n': name, 'p': p})
     return out
 
+ITEM_END = re.compile(r'Pr\.\s*[a-zæøå]+\.?\s+[\d,]+\s+(\d{1,4})\s+(\d{2})(?:\s*\+\s*pant)?', re.I)
+FIRST_UP = re.compile(r'[A-ZÆØÅ0-9][A-ZÆØÅ0-9&/%.\-]*(?:\s+[A-ZÆØÅ0-9&/%.\-]+)*\s')
+
+def parse_kiwi_list(doc):
+    """KIWI-format: «LETTMELK 1 % 1,75 liter, Tine Pr. liter 18,23 31 90» -> 31,90."""
+    body = text(re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', doc, flags=re.S | re.I))
+    out, last = [], 0
+    for m in ITEM_END.finditer(body):
+        seg = body[last:m.start()].strip()
+        last = m.end()
+        f = FIRST_UP.search(seg + ' ')
+        if f:
+            # hopp over brødtekst før varenavnet (siste store-bokstav-start i segmentet)
+            starts = [x.start() for x in FIRST_UP.finditer(seg + ' ') if len(x.group(0).strip()) >= 3 and x.group(0).strip().isupper()]
+            seg = seg[starts[0]:] if starts else seg[f.start():]
+        name = seg.strip(' ,')
+        if len(name) >= 3 and re.search(r'[A-ZÆØÅ]{3}', name):
+            out.append({'n': name, 'p': float(m.group(1) + '.' + m.group(2))})
+    return out
+
 def parse_text(doc):
     """Reserve når lista ikke er en tabell: «Navn … 31,90» på samme linje / nabolinjer."""
     body = text(re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', doc, flags=re.S | re.I).replace('</p>', '\n').replace('</li>', '\n').replace('</div>', '\n'))
@@ -67,8 +87,11 @@ def main():
             open(f'kiwi-debug-{src}.txt', 'w', encoding='utf-8').write(body[max(0, i - 3000):i + 3000] if i >= 0 else body[:6000])
             raw_i = doc.lower().find('lettmelk')
             open(f'kiwi-debug-{src}.html', 'w', encoding='utf-8').write(doc[max(0, raw_i - 4000):raw_i + 4000] if raw_i >= 0 else doc[:8000])
-        rows = parse_tables(doc)
-        how = 'tabell'
+        rows = parse_kiwi_list(doc)
+        how = 'kiwi-liste'
+        if len(rows) < 10:
+            rows = parse_tables(doc)
+            how = 'tabell'
         if len(rows) < 10:
             rows = parse_text(doc)
             how = 'tekst'
