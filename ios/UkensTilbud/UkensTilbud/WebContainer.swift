@@ -15,6 +15,7 @@ struct WebContainer: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         let ucc = config.userContentController
         ucc.addScriptMessageHandler(ReceiptReader(), contentWorld: .page, name: "ocr")
+        ucc.addScriptMessageHandler(ShareBridge(), contentWorld: .page, name: "share") // delt handleliste (iCloud)
         ucc.addUserScript(Coordinator.dataScript(store.json))
 
         let web = WKWebView(frame: .zero, configuration: config)
@@ -27,6 +28,7 @@ struct WebContainer: UIViewRepresentable {
         context.coordinator.loadedJSON = store.json
         context.coordinator.loadedPage = store.pageStamp
         web.load(URLRequest(url: URL(string: "tilbud://app/index.html")!))
+        ShareSync.shared.web = web
         return web
     }
 

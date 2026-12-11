@@ -216,12 +216,18 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 .rcptGo{width:100%;margin:10px 0 6px;min-height:56px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 19px "Archivo Narrow"}
 #dlist .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #dlist .acts button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:none;font-weight:600}
+#shareBox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px}
+#shareBox button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700}
+#shareBox button.ghost{background:none;color:var(--ink)}
+#shareBox small{flex:1 1 200px;font-size:14px;opacity:.8}
+#shareBox .on{font-weight:700}
 </style>
 <section id="listView" aria-label="Handleliste">
   <div class="lv">
     <button class="back" id="back">← Tilbake til tilbudene</button>
 
     <h2>Handlelista</h2>
+    <div id="shareBox" hidden></div>
     <div id="dlist"></div>
 
     <div class="sugg">
@@ -1133,7 +1139,7 @@ const unit=i=>{const t=(i.pak||i.n).toLowerCase().replace(/ca\. /,'');const m=t.
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const kr=v=>v.toFixed(2).replace('.',',');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if((k==='tb-list'||k==='tb-checked'||k==='tb-extra')&&window.__shPush)window.__shPush()};
 let land=load('tb-land','no');const inLand=i=>(land==='se')===isSE(i);
 let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]), q='', sort=load('tb-sort','price'), fav=load('tb-fav',[]), homes=load('tb-homes',(()=>{const o=load('tb-home','');return o?[o]:[]})());
 // nye butikker slås på automatisk for de som allerede har lagret et butikkvalg
@@ -1156,7 +1162,7 @@ if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTx
 if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
 homes=homes.filter(s=>STORES[s]);
 // varer lagt i handlelista fra «Alle varer» (ordinær pris fra kassal.app)
-let EXTRA=load('tb-extra',[]).filter(x=>list.includes(x.id));save('tb-extra',EXTRA);EXTRA.forEach(x=>items.push(x));
+let EXTRA=load('tb-extra',[]).filter(x=>list.includes(x.id));save('tb-extra',EXTRA);EXTRA.forEach(x=>{if(!items.some(i=>i.id===x.id))items.push(x)});
 // samme vare = samme produktbilde (EAN), ellers samme navn uten merke og størrelse
 const norm=n=>n.toLowerCase().replace(/\(.*?\)/g,'').replace(/\d+(?:,\d+)?\s?(?:g|kg|dl|l|stk|pk|%)\b/g,'').replace(/\b(coop|xtra|tine|maarud|gilde|prima|fersk|fryst|norsk|original|ca\.)\b/g,'').replace(/[^a-zæøåäö]+/g,' ').trim();
 const size=i=>((i.pak||i.n).toLowerCase().replace(/ca\. /,'').match(/\d+(?:,\d+)?\s?(?:kg|g|dl|l|stk|pk)\b/)||[''])[0].replace(/\s/g,'');
@@ -1394,6 +1400,34 @@ let trips=load('tb-trips',[]), fromListSave=0, fromList=false, tripCol=null, ope
   tripCol.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;const remote=snap.docs.map(d=>d.data());
     if(first&&!(snap.metadata&&snap.metadata.fromCache)){first=false;const ids=new Set(remote.map(t=>t.t));trips.filter(t=>!ids.has(t.t)).forEach(t=>tripCol.doc(String(t.t)).set(t).catch(()=>{}))}
     const byT=new Map(trips.map(t=>[t.t,t]));remote.forEach(t=>byT.set(t.t,t));trips=[...byT.values()].filter(t=>!t.del);save('tb-trips',trips);refreshPrices();if(document.body.classList.contains('budmode'))renderBudget()},()=>{})}catch(e){}})();
+// delt handleliste (iCloud) – bare i iPhone-appen. Hver vare synkes som egen post: id, avhuket og varedata.
+const SH=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.share;
+let shOn=false,shRole='',shLast=load('tb-shlast',null),shQuiet=0,shT=0,shApply=false,shBusy=false;
+const shCall=(op,x)=>SH.postMessage(Object.assign({op},x||{}));
+function shState(){const m={},by=new Map(items.map(i=>[i.id,i]));list.forEach(id=>{const it=by.get(id);m[id]={done:checked.includes(id)?1:0,item:it?JSON.stringify(it):''}});return m}
+window.__shPush=function(){if(!shOn||shApply)return;shQuiet=Date.now();clearTimeout(shT);shT=setTimeout(async()=>{const cur=shState(),prev=shLast||{},ch=[];
+  for(const id in cur){const a=cur[id],b=prev[id];if(!b||a.done!==b.done||(a.item&&!b.item))ch.push({id,done:a.done,item:a.item})}
+  for(const id in prev)if(!cur[id])ch.push({id,del:1});
+  if(!ch.length)return;shLast=cur;save('tb-shlast',shLast);shQuiet=Date.now();
+  try{await shCall('push',{ch})}catch(e){shMsg(String(e.message||e))}},300)};
+window.__shareIn=function(arr){if(!shOn||!Array.isArray(arr)||Date.now()-shQuiet<3000)return;shApply=true;try{
+  const ids=[],done=[],m={};arr.forEach(r=>{ids.push(r.id);if(r.done)done.push(r.id);m[r.id]={done:r.done?1:0,item:r.item||''};
+    if(r.item&&!items.some(i=>i.id===r.id)){try{const it=JSON.parse(r.item);if(it&&it.id===r.id&&STORES[it.s]){items.push(it);EXTRA=[...EXTRA.filter(x=>x.id!==it.id),it]}}catch(e){}}});
+  shLast=m;save('tb-shlast',shLast);
+  const same=ids.length===list.length&&ids.every(id=>list.includes(id))&&done.length===checked.length&&done.every(id=>checked.includes(id));if(same)return;
+  list=ids;checked=done;EXTRA=EXTRA.filter(x=>list.includes(x.id));save('tb-list',list);save('tb-checked',checked);save('tb-extra',EXTRA);renderGrid();renderList();renderSugg()}finally{shApply=false}};
+window.__shareJoined=function(){shOn=true;shRole='member';shLast={};window.__shPush();renderShare();shMsg('Du er med i den delte handlelista.')};
+window.__shareEnded=function(){shOn=false;shRole='';shLast=null;save('tb-shlast',null);renderShare();shMsg('Lista er ikke delt lenger. Varene ligger igjen hos deg.')};
+window.__shareMsg=shMsg;
+function shMsg(t){const e=$('shMsg');if(e)e.textContent=t}
+function renderShare(){const b=$('shareBox');if(!SH){b.hidden=true;return}b.hidden=false;
+  b.innerHTML=shOn?`<span class="on">👥 Delt handleliste</span><small>Endringer vises hos alle som er med, i løpet av noen sekunder.</small><button class="ghost" id="shManage">${shRole==='owner'?'Inviter / hvem er med':'Hvem er med'}</button><small id="shMsg"></small>`
+   :`<button id="shStart">👥 Del handlelista</button><small>Del lista med familien via iCloud. Alle kan legge til og huke av.</small><small id="shMsg"></small>`}
+$('shareBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||shBusy)return;shBusy=true;
+  try{if(t.id==='shStart'){shMsg('Gjør klar deling …');const r=await shCall('start');shOn=!!r.active;shRole=r.role||'owner';shLast={};renderShare();window.__shPush()}
+    else if(t.id==='shManage'){await shCall('manage')}}catch(err){shMsg(String(err.message||err))}finally{shBusy=false}});
+(async()=>{if(!SH){renderShare();return}try{const s=await shCall('status');shOn=!!s.active;shRole=s.role||'';
+  if(shOn){if(s.joined||!shLast)shLast={};window.__shPush();renderShare();if(s.joined)shMsg('Du er med i den delte handlelista.')}else{renderShare()}}catch(e){renderShare()}})();
 function putTrip(t){trips=[...trips.filter(x=>x.t!==t.t),t];save('tb-trips',trips);if(tripCol)tripCol.doc(String(t.t)).set(t).catch(()=>{})}
 function dropTrip(t){trips=trips.filter(x=>x.t!==t);save('tb-trips',trips);if(tripCol)tripCol.doc(String(t)).delete().catch(()=>{})}
 // sist betalte pris per produkt (fra kvitteringer)
