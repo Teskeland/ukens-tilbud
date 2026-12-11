@@ -59,6 +59,8 @@ def parse_kiwi_list(doc):
             starts = [x.start() for x in FIRST_UP.finditer(seg + ' ') if len(x.group(0).strip()) >= 3 and x.group(0).strip().isupper()]
             seg = seg[starts[0]:] if starts else seg[f.start():]
         name = seg.strip(' ,')
+        if len(name) > 80 and '. ' in name:
+            name = name.rsplit('. ', 1)[1].strip()
         if len(name) >= 3 and re.search(r'[A-ZÆØÅ]{3}', name):
             out.append({'n': name, 'p': float(m.group(1) + '.' + m.group(2))})
     return out
