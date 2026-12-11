@@ -5,7 +5,7 @@ on:
     - cron: '17 9 * * 1'   # mandag ca. 10:17 norsk tid, etter at Kassalapp har oppdatert
   push:
     branches: [main]
-    paths: ['scripts/kassal.py', '.github/workflows/kassal.yml']
+    paths: ['scripts/kassal.py', 'scripts/kiwi.py', '.github/workflows/kassal.yml']
 permissions:
   contents: write
   pages: write
@@ -27,6 +27,7 @@ jobs:
         run: |
           git config user.name "min-handleliste-bot"
           git config user.email "actions@users.noreply.github.com"
+          python3 scripts/kiwi.py || true
           python3 scripts/kassal.py
       - name: Lagre i repoet
         if: always()
@@ -36,8 +37,8 @@ jobs:
           git rebase --abort 2>/dev/null || true
           [ -f alle-meta.json ] || exit 0
           for i in 1 2 3; do
-            git add alle.json alle-meta.json eans.json 2>/dev/null; git fetch -q origin main && git reset -q --soft origin/main
-            git add alle.json alle-meta.json eans.json 2>/dev/null
+            git add alle.json alle-meta.json eans.json kiwi.json 2>/dev/null; git fetch -q origin main && git reset -q --soft origin/main
+            git add alle.json alle-meta.json eans.json kiwi.json 2>/dev/null
             git diff --cached --quiet && exit 0
             git commit -qm "Oppdater alle varer fra Kassalapp" && git push -q origin HEAD:main && exit 0
             sleep 5

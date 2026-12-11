@@ -1,7 +1,7 @@
 """Henter hele dagligvaresortimentet med butikkpriser fra Kassalapp (kassal.app)
 og skriver alle.json + alle-meta.json for Min Handleliste.
 Krever miljøvariabelen KASSALAPP_API_KEY (GitHub secret). Hobby-kvote: 60/min, 10 000/mnd."""
-import json, os, sys, time, datetime, subprocess, urllib.request, urllib.parse, urllib.error
+import json, os, re, sys, time, datetime, subprocess, urllib.request, urllib.parse, urllib.error
 
 KEY = os.environ.get('KASSALAPP_API_KEY', '').strip()
 BASE = 'https://kassal.app/api/v1'
@@ -66,6 +66,66 @@ def cat_name(p):
     if isinstance(c, dict):
         return c.get('name', '')[:80]
     return ''
+
+
+WORDS = ['agurk', 'aluminiumsfolie', 'appelsiner', 'appelsinjuice', 'avokado', 'bacon', 'baguette', 'bakepapir', 'bakepulver', 'balsam', 'bananer', 'barnemat', 'basmatiris', 'bearnaise', 'biff', 'bleier', 'blomkål', 'brokkoli', 'brun', 'brunost', 'brus', 'brød', 'buljong', 'bær', 'bønner', 'champignon', 'cherrytomater', 'chips', 'cola', 'cornflakes', 'crème', 'deodorant', 'druer', 'dusjsåpe', 'eddik', 'egg', 'energidrikk', 'entrecote', 'eplejuice', 'epler', 'erter', 'farris', 'feta', 'filterkaffe', 'fisk', 'fiskeboller', 'fiskekaker', 'fiskepinner', 'fløte', 'fraiche', 'frites', 'frokostblanding', 'frosne', 'frossen', 'frossenpizza', 'gjær', 'grandiosa', 'grillpølser', 'grovbrød', 'grønnsaker', 'grøt', 'gulrøtter', 'hamburgerbrød', 'havregryn', 'hel', 'helmelk', 'hermetiske', 'honning', 'hundemat', 'hvetemel', 'hvitløk', 'hvitost', 'i', 'is', 'isbergsalat', 'iskrem', 'iste', 'jarlsberg', 'jasminris', 'juice', 'kaffe', 'kaffebønner', 'kakao', 'kakaopulver', 'kalkunpålegg', 'karbonadedeig', 'kattemat', 'kattesand', 'kaviar', 'kebab', 'ketchup', 'kikerter', 'kjeks', 'kjøttdeig', 'kjøttkaker', 'klementiner', 'kneippbrød', 'knekkebrød', 'kokesjokolade', 'kokt', 'kremost', 'krydder', 'kvikk', 'kylling', 'kyllingfilet', 'kyllinglår', 'laks', 'laksefilet', 'laktosefri', 'lammekjøtt', 'lasagne', 'lettmelk', 'leverpostei', 'lime', 'loff', 'lomper', 'lunsj', 'løk', 'mais', 'majones', 'makaroni', 'makrell', 'margarin', 'medisterkaker', 'meierismør', 'mel', 'melis', 'melk', 'melkesjokolade', 'mineralvann', 'mozzarella', 'müsli', 'norvegia', 'nudler', 'nugatti', 'nutella', 'nøtter', 'olivenolje', 'olje', 'oppvaskmiddel', 'oppvasktabletter', 'ost', 'paprika', 'parmesan', 'pasta', 'peanøttsmør', 'pepper', 'pepsi', 'pesto', 'pinnekjøtt', 'pizza', 'plastfolie', 'pommes', 'popcorn', 'poteter', 'potetgull', 'potetmos', 'prim', 'purre', 'pærer', 'pølsebrød', 'pølser', 'rapsolje', 'reker', 'remulade', 'revet', 'ribbe', 'ris', 'rugbrød', 'rundstykker', 'rødløk', 'rømme', 'saft', 'salami', 'salat', 'salt', 'sardiner', 'saus', 'sei', 'sennep', 'servelat', 'sitron', 'sjampo', 'sjokolade', 'sjokoladeplate', 'skinke', 'skummet', 'skyr', 'smågodt', 'smør', 'smøreost', 'solo', 'sopp', 'soyasaus', 'spaghetti', 'spinat', 'squash', 'sukker', 'svinekoteletter', 'svinenakke', 'syltetøy', 'søppelposer', 'søtpotet', 'taco', 'tacokrydder', 'tacosaus', 'tannbørste', 'tannkrem', 'te', 'toalettpapir', 'tomat', 'tomater', 'tomatsaus', 'torsk', 'tortilla', 'tortillachips', 'tunfisk', 'tørkerull', 'tøymykner', 'vaniljesukker', 'vaskemiddel', 'våtservietter', 'wienerpølser', 'yoghurt', 'zalo']
+
+SIZE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(kg|g|gr|l|ltr|dl|cl|ml|stk|pk)\b', re.I)
+
+def size_key(t):
+    m = SIZE.search(t or '')
+    if not m:
+        return ''
+    v, u = float(m.group(1).replace(',', '.')), m.group(2).lower()
+    if u in ('kg',):
+        v, u = v * 1000, 'g'
+    if u == 'gr':
+        u = 'g'
+    if u in ('l', 'ltr'):
+        v, u = v * 1000, 'ml'
+    if u == 'dl':
+        v, u = v * 100, 'ml'
+    if u == 'cl':
+        v, u = v * 10, 'ml'
+    return f'{round(v)}{u}'
+
+def words_of(t):
+    t = SIZE.sub(' ', (t or '').lower())
+    return {w for w in re.split(r'[^a-z0-9æøåé]+', t) if len(w) >= 3 and not w.isdigit()}
+
+def merge_kiwi(prods, prices):
+    """KIWIs egne prislister (kiwi.json) inn i lista: koble til samme vare når navn og størrelse stemmer, ellers egen rad."""
+    try:
+        k = json.load(open('kiwi.json', encoding='utf-8'))
+    except Exception:
+        return 'ingen kiwi.json'
+    idx = {}
+    for e, p in prods.items():
+        sk = size_key(p['k'] + ' ' + p['n'])
+        idx.setdefault(sk, []).append((e, words_of(p['n'] + ' ' + p['b'])))
+    matched = added = 0
+    for r in k.get('rows', []):
+        sk, ws = size_key(r['n']), words_of(r['n'])
+        if not ws:
+            continue
+        best, bs = None, 0
+        for e, pw in idx.get(sk, []) if sk else []:
+            hit = len(ws & pw)
+            sc = hit / len(ws)
+            if hit >= 2 and sc > bs:
+                best, bs = e, sc
+        if best and bs >= 0.67:
+            cur = prices.setdefault(best, {})
+            if 'kiwi' not in cur or r['p'] < cur['kiwi'][0]:
+                cur['kiwi'] = [round(r['p'], 2), 0]
+            matched += 1
+        else:
+            e = 'kiwi-' + re.sub(r'[^a-z0-9]+', '-', r['n'].lower()).strip('-')[:60]
+            m = SIZE.search(r['n'])
+            prods[e] = {'n': r['n'].title() if r['n'].isupper() else r['n'], 'b': '', 'k': m.group(0) if m else '', 'i': '', 'c': ''}
+            prices.setdefault(e, {})['kiwi'] = [round(r['p'], 2), 0]
+            added += 1
+    return f'{matched} koblet til varer, {added} egne rader ({k.get("info")})'
 
 def age_days(ts, now):
     try:
@@ -176,10 +236,34 @@ def main():
                 pool.setdefault(f[6], {})
     except Exception as ex:
         errors.append(f'tilbud.json: {type(ex).__name__}')
-    off_added = off_norway(pool)
+    off_added = 0
+    try:
+        for w in WORDS:
+            r = call('/products?' + urllib.parse.urlencode({'search': w, 'size': 100, 'exclude_without_ean': 1}))
+            for p in (r or {}).get('data', []):
+                e = (p.get('ean') or '').strip()
+                if not e:
+                    continue
+                if e not in pool:
+                    off_added += 1
+                info = pool.setdefault(e, {})
+                if p.get('name') and not info.get('n'):
+                    info['n'] = p['name'].strip()
+                if p.get('brand') and not info.get('b'):
+                    info['b'] = p['brand'].strip()
+                w2, u = p.get('weight'), (p.get('weight_unit') or '').lower()
+                if isinstance(w2, (int, float)) and w2 and u and not info.get('k'):
+                    info['k'] = f'{w2:g} {u}'
+                if p.get('image') and not info.get('i'):
+                    info['i'] = p['image'].replace('https://', '')
+                c = cat_name(p)
+                if c and not info.get('c'):
+                    info['c'] = c
+    except RuntimeError:
+        errors.append('kvotegrense nådd under søk')
     page = 0
     try:
-        for page in range(1, int(os.environ.get('LIST_PAGES', '130')) + 1):
+        for page in range(1, int(os.environ.get('LIST_PAGES', '40')) + 1):
             r = call('/products?' + urllib.parse.urlencode({'unique': 1, 'exclude_without_ean': 1, 'size': 100, 'page': page, 'sort': 'date_desc'}))
             for p in (r or {}).get('data', []):
                 e = (p.get('ean') or '').strip()
@@ -201,7 +285,7 @@ def main():
                 break
     except RuntimeError:
         errors.append('kvotegrense nådd under varelista')
-    print(f'pool: {len(pool)} strekkoder (+{off_added} fra Open Food Facts), {calls} kall', flush=True)
+    print(f'pool: {len(pool)} strekkoder (+{off_added} nye fra søk), {calls} kall', flush=True)
     # 2) butikkpriser, 100 strekkoder per kall; varer som hadde pris sist kommer først
     order = sorted(pool, key=lambda e: (0 if pool[e].get('hit') else 1, e))
     now = started
@@ -249,6 +333,8 @@ def main():
     prods = {e: v for e, v in prods.items() if v['n']}
     prices = {e: v for e, v in prices.items() if e in prods}
     json.dump(pool, open('eans.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    kiwi_info = merge_kiwi(prods, prices)
+    print('KIWI:', kiwi_info, flush=True)
     n = write(started, prods, prices, unknown, page, done)
     print(f'{calls} kall, {len(pool)} strekkoder, {n} varer med pris, butikker {seen}, ukjente {unknown}, feil {errors[:5]}')
 
