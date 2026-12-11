@@ -113,6 +113,7 @@ input[type=search]{width:min(240px,100%)}
 .hhelp{display:block;font-size:13px;opacity:.75;margin:6px 0 2px;line-height:1.3}
 .cost.dear{font-weight:700;color:light-dark(#b3261e,#ff8a80)}.cost.dear b{color:var(--ink)}.cost.dear small{font-weight:400;color:var(--mute)}
 .add.cheap{margin-top:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.savetag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#e3f5ea,#163a24);color:light-dark(#0a7a3a,#5fd38b);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 .cheaptag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#ffe9e6,#4a1f1a);color:light-dark(#b3261e,#ffb4a8);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 #sugg .pr button.alt{margin-top:4px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .mode{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
@@ -1238,7 +1239,7 @@ function rcIndex(){const key=trips.length+':'+(trips.reduce((a,t)=>a+(t.items||[
     if(best&&bs>=.6){(RC.map[best.e]=RC.map[best.e]||{})[t.s]={p,a:age,d:t.d}}
     else{const k=x.n.toLowerCase().replace(/\s+/g,' ').trim();const nm=x.n.charAt(0).toUpperCase()+x.n.slice(1).toLowerCase();const o=seen[k]||(seen[k]={e:'r-'+k,n:nm,br:'',pak:'',img:'',cat:'',c:'torr',ps:[],rcOnly:1});o.low=k;o.a=aisle(o);o.ps=o.ps.filter(z=>z[0]!==t.s);o.ps.push([t.s,p,age]);o.rd=t.d}}));
   RC.extra=Object.values(seen);return RC}
-function ctx(){const S=myStores().length?myStores():on.filter(s=>!SE_STORES.includes(s));const offers={};items.forEach(i=>{if(i.ean&&!isSE(i)&&!i.x&&S.includes(i.s))(offers[i.ean]=offers[i.ean]||[]).push(i)});return {S,offers,rc:rcIndex()}}
+function ctx(all){const S=(!all&&myStores().length)?myStores():on.filter(s=>!SE_STORES.includes(s));const offers={};items.forEach(i=>{if(i.ean&&!isSE(i)&&!i.x&&S.includes(i.s))(offers[i.ean]=offers[i.ean]||[]).push(i)});return {S,offers,rc:rcIndex()}}
 function rowFor(o,S,offers,rc){const by={};o.ps.forEach(([s,p,a])=>{if(S.includes(s)&&(!by[s]||p<by[s].p))by[s]={s,p,a}});
   if(o.rcOnly)Object.keys(by).forEach(s=>{by[s].rc=1;by[s].d=o.rd});
   Object.entries(rc.map[o.e]||{}).forEach(([s,r])=>{if(S.includes(s)&&(!by[s]||by[s].a>r.a))by[s]={s,p:r.p,a:r.a,rc:1,d:r.d}});
@@ -1352,31 +1353,35 @@ function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)
   G.filter(g=>fav.includes(g[0].k)&&!used.has(g[0].k)).forEach(g=>{used.add(g[0].k);out.push({why:'Merket «Handler ofte»',g,i:pick(g),n:1})});
   return out}
 function renderOften(){$('often').innerHTML=often.map((w,k)=>`<li>${esc(w)}<button data-ro="${k}" aria-label="Fjern ${esc(w)}">✕</button></li>`).join('')}
-function regFor(w){if(!ALL)return null;const m=matcher(w),t=w.toLowerCase().trim(),c=ctx();let best=null;
+function regFor(w){if(!ALL)return null;const m=matcher(w),t=w.toLowerCase().trim(),c=ctx(true);let best=null;
   const ws=t.split(/\s+/).filter(x=>x.length>=2).map(x=>x.length>4?x.replace(/(ene|er|en|et|e)$/,''):x);
   for(const o of ALL){if(ws.length>1?!ws.every(x=>o.low.includes(x)):(m.re?!m.re.test(o.n):!o.low.includes(t)))continue;const r=rowFor(o,c.S,c.offers,c.rc);if(!r)continue;const st=o.n.toLowerCase().startsWith(t.split(' ')[0])?0:1;
     if(!best||st<best.st||(st===best.st&&r.show.p<best.r.show.p))best={r,st}}return best&&best.r}
 function renderSugg(){const S=suggestion();
-  if(!ALL&&(S.some(o=>o.miss)||fav.some(k=>k.startsWith('e:'))))loadAll();
-  S.forEach(o=>{if(o.miss){const r=regFor(o.why);if(r){o.reg=r;o.miss=false}}});
-  const H=S.filter(o=>!o.miss&&!o.reg),RG=S.filter(o=>o.reg).map(o=>o.reg);const tot=H.reduce((a,o)=>a+nok(o.i),0);
-  $('suggSum').textContent=H.length?`${H.length} varer på tilbud · ca. ${kr(tot)} kr`:'Ingen av varene er på tilbud nå.';
+  if(!ALL&&(S.length||fav.some(k=>k.startsWith('e:'))))loadAll();
+  const c=ALL?ctx(true):null,pool=ALL?ALL.concat(c.rc.extra):[];
+  const byE=e=>pool.find(x=>x.e===e||(x.alt||[]).includes(e));
+  const rows=[];
+  S.forEach(o=>{const rmk=o.why==='Merket «Handler ofte»'&&o.g?'k:'+o.g[0].k:'w:'+o.why;
+    if(o.miss){const r=regFor(o.why);rows.push(r?{rmk,why:o.why,prod:r.o,E:r.ps}:{rmk,why:o.why,miss:1});return}
+    const pr=ALL&&o.i.ean?byE(o.i.ean):null,r=pr?rowFor(pr,c.S,c.offers,c.rc):null;
+    rows.push(r?{rmk,why:o.why,prod:r.o,E:r.ps}:{rmk,why:o.why,item:o.i,E:o.g.map(i=>({s:i.s,p:i.p,off:i})).sort((a,b)=>a.p-b.p)})});
+  fav.filter(k=>k.startsWith('e:')).forEach(k=>{const e=k.slice(2),o=ALL?byE(e):null;if(!o)return;const r=rowFor(o,c.S,c.offers,c.rc);rows.push(r?{rmk:k,why:'Handler ofte',prod:o,E:r.ps}:{rmk:k,why:'Handler ofte',prod:o,miss:1})});
+  // vis favorittbutikken; er en annen butikk billigere, vis den med «xx kr billigere enn <favoritt>»
+  rows.forEach(r=>{if(r.miss)return;const fv=r.E.reduce((a,x)=>rank(x.s)<rank(a.s)?x:a,r.E[0]),E=rank(fv.s)<99?r.E.filter(x=>x.p>=fv.p*0.4):r.E,c0=E[0];
+    r.fav=rank(fv.s)<99?fv:null;r.sh=(r.fav&&c0.p<r.fav.p-0.004)||!r.fav?c0:r.fav;r.save=r.fav&&r.sh!==r.fav?r.fav.p-r.sh.p:0;r.e=r.prod?r.prod.e:r.item.ean});
+  const idOf=(r,x)=>x.off?x.off.id:'x-'+r.e+'-'+x.s,live=rows.filter(r=>!r.miss),tot=live.reduce((a,r)=>a+r.sh.p,0);
+  $('suggSum').textContent=live.length?`${live.length} varer · ca. ${kr(tot)} kr`:'Ingen forslag ennå.';
   $('suggIntro').textContent='';
-  const rmB=k=>`<button class="rm" data-rm="${esc(k)}" aria-label="Fjern forslaget">✕</button>`,idOf=x=>x.off?x.off.id:'x-'+x.e+'-'+x.s;
-  const regLi=(r,why,rmk)=>{const o=r.o,b=r.show,c0=r.ps[0],dear=b.p>c0.p+0.004;b.e=c0.e=o.e;const btn=(x,lbl)=>{const id=idOf(x),on=list.includes(id);return `<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(o.e)}|${x.s}|${x.p}"`}${lbl?' class="alt"':''}>${on?'✓ På lista':lbl||'+ Legg til'}</button>`};
-    return `<li>${rmB(rmk)}${prodImg(o)}<span><b>${esc(o.n)}</b><small>${esc(why)} · ${STORES[b.s][0]}${b.off?' · tilbud':' · vanlig pris'}</small>${dear?`<em class="cheaptag">Billigere hos ${esc(STORES[c0.s][0])}: ${kr(c0.p)} kr${c0.off?' (tilbud)':''}</em>`:''}</span><span class="pr">${kr(b.p)}${btn(b)}${dear?btn(c0,'+ Billigste'):''}</span></li>`};
-  $('sugg').innerHTML=S.map(o=>{const rmk=o.why==='Merket «Handler ofte»'&&o.g?'k:'+o.g[0].k:'w:'+o.why;
-    if(o.reg)return regLi(o.reg,o.why,rmk);
-    if(o.miss)return `<li class="miss">${rmB(rmk)}<span class="ni"></span><span><b>${esc(o.why)}</b><small>${ALL?'Fant ingen pris i butikkene dine':'Henter vanlige priser …'}</small></span><span></span></li>`;
-    const i=o.i,inL=list.includes(i.id),cheaper=o.g[0].p<i.p?` · ${kr(o.g[0].p)} hos ${STORES[o.g[0].s][0]}`:'';
-    return `<li>${rmB(rmk)}${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="" loading="lazy">`:'<span class="ni"></span>'}<span><b>${esc(i.n)}</b><small>${esc(o.why)} · ${STORES[i.s][0]}${cheaper}${o.n>1?` · ${o.n} tilbud passer`:''}</small></span><span class="pr">${kr(i.p)}${cur(i)}<button data-sid="${esc(i.id)}">${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
-  const fx=fav.filter(k=>k.startsWith('e:')).map(k=>k.slice(2));let FX=[];
-  if(fx.length&&ALL){const c=ctx(),pool=ALL.concat(c.rc.extra);FX=fx.map(e=>{const o=pool.find(x=>x.e===e||(x.alt||[]).includes(e));return o?rowFor(o,c.S,c.offers,c.rc)||{o,miss:1}:null}).filter(Boolean)}
-  $('sugg').innerHTML+=FX.map(r=>r.miss?`<li class="miss">${rmB('e:'+r.o.e)}${prodImg(r.o)}<span><b>${esc(r.o.n)}</b><small>Handler ofte · ingen pris i butikkene dine</small></span><span></span></li>`:regLi(r,'Handler ofte','e:'+r.o.e)).join('');
-  const X=RG.concat(FX.filter(r=>!r.miss)),xTot=X.reduce((a,r)=>a+r.show.p,0);
-  if(X.length)$('suggSum').textContent=`${H.length+X.length} varer · ca. ${kr(tot+xTot)} kr`;
-  $('suggAdd').onclick=()=>{H.forEach(o=>{if(!list.includes(o.i.id))list.push(o.i.id)});X.forEach(r=>{const b=r.show;if(b.off){if(!list.includes(b.off.id))list.push(b.off.id)}else if(!list.includes('x-'+r.o.e+'-'+b.s))addExtra(r.o.e,b.s,b.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=(H.length+X.length)+' varer lagt i handlelista.'};
+  const rmB=k=>`<button class="rm" data-rm="${esc(k)}" aria-label="Fjern forslaget">✕</button>`;
+  $('sugg').innerHTML=rows.map(r=>{const name=r.prod?r.prod.n:r.item?r.item.n:r.why;
+    const img=r.prod?prodImg(r.prod):r.item&&r.item.ean?`<img src="${esc(picSrc(r.item))}" ${picFb(r.item)} alt="" loading="lazy">`:'<span class="ni"></span>';
+    if(r.miss)return `<li class="miss">${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${ALL?'Fant ingen pris i butikkene dine':'Henter priser …'}</small></span><span></span></li>`;
+    const x=r.sh,id=idOf(r,x),inL=list.includes(id);
+    return `<li>${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${esc(r.why)} · ${STORES[x.s][0]}${x.off?' · tilbud':' · vanlig pris'}</small>${r.save?`<em class="savetag">${kr(r.save)} kr billigere enn ${esc(STORES[r.fav.s][0])}</em>`:''}</span><span class="pr">${kr(x.p)}<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(r.e)}|${x.s}|${x.p}"`}>${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+  $('suggAdd').onclick=()=>{live.forEach(r=>{const x=r.sh;if(x.off){if(!list.includes(x.off.id))list.push(x.off.id)}else if(!list.includes('x-'+r.e+'-'+x.s))addExtra(r.e,x.s,x.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=live.length+' varer lagt i handlelista.'};
 }
+
 
 let checked=load('tb-checked',[]);
 let trips=load('tb-trips',[]), fromListSave=0, fromList=false, tripCol=null, openTrip=null;
