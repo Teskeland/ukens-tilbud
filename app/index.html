@@ -1251,7 +1251,7 @@ function renderAll(){
     ${b.off?`<p class="until">Tilbud${until(b.off)?' '+until(b.off):''}</p>`:''}
     ${nx?`<p class="cost save">${kr(nx.p-b.p)} kr billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)},-)</small></p>`:''}
     ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==b.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
-    ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:`<p class="lastp"><small>Pris sjekket ${ageTxt(b.a)}${b.a>30?' – kan ha endret seg':''} · ${b.s==='kiwi'&&b.a===0?'kiwi.no':'kassal.app'}</small></p>`}
+    ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:''}
     <div class="price"><span class="tag">${Math.abs(b.p-Math.round(b.p))<0.005?Math.round(b.p):kr(b.p)},-</span>${b.off&&b.off.b?`<span class="was">før ${kr(b.off.b)}</span>`:''}</div>
     <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}|${b.p}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')
     +(R.length>allShown?`<button class="more" data-more="1">Vis flere (${(R.length-allShown).toLocaleString('nb-NO')} til)</button>`:'')
