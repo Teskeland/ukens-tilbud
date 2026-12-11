@@ -114,6 +114,7 @@ input[type=search]{width:min(240px,100%)}
 .cost.dear{font-weight:700;color:light-dark(#b3261e,#ff8a80)}.cost.dear b{color:var(--ink)}.cost.dear small{font-weight:400;color:var(--mute)}
 .add.cheap{margin-top:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .offtag{display:block;margin-top:3px;font:600 12.5px/1.3 Archivo,system-ui,sans-serif;font-style:normal;color:light-dark(#b3261e,#ff8a80)}
+.nofav{display:block;margin-top:3px;font:500 12.5px Archivo,system-ui,sans-serif;font-style:normal;color:var(--mute)}
 .savetag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#e3f5ea,#163a24);color:light-dark(#0a7a3a,#5fd38b);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 .cheaptag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#ffe9e6,#4a1f1a);color:light-dark(#b3261e,#ffb4a8);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 #sugg .pr button.alt{margin-top:4px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
@@ -1381,7 +1382,7 @@ function renderSugg(){const S=suggestion();
     const img=r.prod?prodImg(r.prod):r.item&&r.item.ean?`<img src="${esc(picSrc(r.item))}" ${picFb(r.item)} alt="" loading="lazy">`:'<span class="ni"></span>';
     if(r.miss)return `<li class="miss">${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${ALL?'Fant ingen pris i butikkene dine':'Henter priser …'}</small></span><span></span></li>`;
     const x=r.sh,id=idOf(r,x),inL=list.includes(id);
-    return `<li>${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${esc(r.why)} · ${STORES[x.s][0]}${x.off?'':' · vanlig pris'}</small>${x.off?`<em class="offtag">${esc(offTxt(x.off))}</em>`:''}${r.save?`<em class="savetag">${kr(r.save)} kr billigere enn ${esc(STORES[r.fav.s][0])}</em>`:''}</span><span class="pr">${kr(x.p)}<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(r.e)}|${x.s}|${x.p}"`}>${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+    return `<li>${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${esc(r.why)} · ${STORES[x.s][0]}${x.off?'':' · vanlig pris'}</small>${x.off?`<em class="offtag">${esc(offTxt(x.off))}</em>`:''}${r.save?`<em class="savetag">${kr(r.save)} kr billigere enn ${esc(STORES[r.fav.s][0])}</em>`:''}${!r.fav&&myStores().length?`<em class="nofav">Mangler pris fra ${esc(myStores().map(k=>STORES[k][0]).join(' og '))}</em>`:''}</span><span class="pr">${kr(x.p)}<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(r.e)}|${x.s}|${x.p}"`}>${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
   $('suggAdd').onclick=()=>{live.forEach(r=>{const x=r.sh;if(x.off){if(!list.includes(x.off.id))list.push(x.off.id)}else if(!list.includes('x-'+r.e+'-'+x.s))addExtra(r.e,x.s,x.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=live.length+' varer lagt i handlelista.'};
 }
 
