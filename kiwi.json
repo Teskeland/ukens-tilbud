@@ -1,474 +1,568 @@
 {
-"t": "2026-12-11T11:38+00:00",
+"t": "2026-12-11T13:20+00:00",
 "info": {
 "prislås": "73 varer (kiwi-liste, 347489 tegn)",
-"prissjekk": "20 varer (tabell, 175036 tegn)"
+"prissjekk": "20 varer (tabell, 175036 tegn)",
+"fra tidligere uker": 0
 },
 "rows": [
 {
 "n": "SMOOTHIE BANAN / JORDBÆR 90 g, Lillego",
 "p": 9.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SMOOTHIE FERSKEN / MANGO 90 g, Lillego",
 "p": 9.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SMOOTHIE EPLE / GULROT 90 g, Lillego",
 "p": 9.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SMOOTHIE GRESSKAR / GULROT 90 g, Lillego",
 "p": 9.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FRUKT & GRØT PÆRE / MANGO 90 g, Lillego",
 "p": 9.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FULLKORNSGRØT JORDBÆR & BANAN 450 g, Nestle",
 "p": 69.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FULLKORNSGRØT GOD NATT 410 g, Nestle",
 "p": 68.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BLEIEPOSER 3x15 stk., Lillego",
 "p": 9.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "NARRESMOKK 6-16 MND 2 stk., Mam",
 "p": 99.0,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUKTIG TOALETTPAPIR 42 stk., Libero",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TØRRE ENGANGSKLUTER 100 stk., Vilje",
 "p": 16.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "VÅTSERVIETTER 64 stk., Vilje",
 "p": 19.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "LETTMELK 1 % 1,75 liter, Tine",
 "p": 31.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HELMELK 1,75 liter, Tine",
 "p": 35.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "LETTMELK 1 % 1,75 liter, Q-Meieriene",
 "p": 31.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HELMELK 1,75 liter, Q-Meieriene",
 "p": 35.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "RADLER LEMON 0,33 liter, Hansa Borg",
 "p": 7.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "RADLER LEMON 4PK 4x0,33 liter, Hansa Borg",
 "p": 31.6,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "RADLER MANGO / PASJON 0,33 liter, Ringnes",
 "p": 9.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "RADLER MANGO / PASJON 6PK 6x0,33 liter, Ringnes",
 "p": 59.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT BRINGEBÆR 0,8 liter",
 "p": 20.0,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT ICE TEA 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT SKOGSBÆR 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT SOLBÆR 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT PÆRE 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT HUSHOLDNINGSSAFT 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT APPELSIN 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FUN LIGHT FRUKTFEST 0,8 liter",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "YOGHURT VANILJE 70 g, Danonino",
 "p": 8.8,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "JORDBÆR YOGHURT 70 g, Danonino",
 "p": 8.8,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "GORBYS PIROG 140 g, Gorbys",
 "p": 14.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "GORBYS PIROG KYLLING & KEBAB 140 g, Gorbys",
 "p": 14.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SELTIN 90 g, Seltin",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "CEYLON KANEL 18 g, økologisk, Helios 35 90 URTESALT 152 g, Herbamare",
 "p": 59.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "RAPSOLJE 1 liter, Eldorado Pr.liter 29 90 ISKLAR STILLVANN 0,66 liter, sportscap",
 "p": 19.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "ISKLAR STILLVANN 0,5 liter",
 "p": 15.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BRUN SAUS U / LØK Toro 6 90 FLØTESAUS Toro 6 90 PEPPERSAUS Toro 7 90 KJØTTKAKESAUS Toro 6 50 SPAGHETTISAUS Toro",
 "p": 12.7,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "KJØTTDEIGSAUS Toro",
 "p": 12.7,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BEARNAISESAUS Toro",
 "p": 6.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "KYLLINGSAUS KREMET Toro",
 "p": 7.7,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TANNKREM GENTLE WHITENING 75 ml, Sensodyne",
 "p": 23.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TØRRSHAMPOO 200 ml, Batiste",
 "p": 39.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "DEO STICK ORIGINAL 50 ml, Dove",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HÅNDSÅPE NO1 SEA SALT 500 ml, Chiron",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HÅNDSÅPE NO3 LOVE RITUAL 500 ml, Chiron",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SHOWERGEL 2 IN 1 300 ml, Mevolution",
 "p": 17.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "PLASTER AQUARESIST 22 stk., Salvequick",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TEKSTILPLASTER 75 cm, Salvequick",
 "p": 29.5,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "EYE MAKEUP REMOVER 125 ml, Nivea",
 "p": 17.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "APOBASE OILY CREAM 200 g, Apobase",
 "p": 49.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "STORE TELYS 6 stk., Unik",
 "p": 17.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HVITE TELYS 50 stk., Unik",
 "p": 59.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FYRSTIKKER 8-pk., Nitedals",
 "p": 19.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "29 90 BATTERI POWER AA / AAA 10-pk., Energizer",
 "p": 59.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BATTERI AA / AAA 16 stk., Energizer",
 "p": 69.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BAKEPAPIR 8 m, Vilje",
 "p": 12.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BAKEARK 18 ark, Vilje",
 "p": 12.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "PLASTFOLIE 100 m, First Price",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BRØDPOSER 6L 65 stk., Unik",
 "p": 18.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "SERVIETTER HVITE 50 stk., Unik",
 "p": 25.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "100m 121,75 59 90 OMO LUKTFJERNINGSSPRAY 150 ml, Omo",
 "p": 59.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "15 90 KJØKKENHÅNDKLE 1 stk., mikrofiber, Unik 24 90 KOVOLUTTER C6 25 stk., Unik",
 "p": 26.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BLYANTER M / SPISSER 3-pk., Unik",
 "p": 12.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TYGGKNUTE 95 g, Dogman",
 "p": 29.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "TYGGEPINNER KYLLING 6 stk., Dogman",
 "p": 39.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "HUNDEPOSER 60 stk., Dogman",
 "p": 24.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "VÅTFOR HUND STORFE & LAKS 365 g, Fauna",
 "p": 21.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "KATTESAND LAVENDEL 6 liter, Clever Cat",
 "p": 129.0,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "MEN CLAY MOULDING 80 ml, Define",
 "p": 44.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "MEN MUD SOFT 80 ml, Define",
 "p": 44.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "BARBERHØVEL MISS SOLEIL 4 stk., Bic",
 "p": 39.9,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FERSK GJÆR 50 g, Idun",
 "p": 5.2,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "FERSK GJÆR SØT 50 g, Idun",
 "p": 5.4,
-"src": "prislås"
+"src": "prislås",
+"d": "2026-12-11"
 },
 {
 "n": "POMMES FRITES 1,2KG FIRST PRICE",
 "p": 23.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "LAPSKAUSBLANDING 800G FIRST PRICE",
 "p": 14.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "GRØNNSAKSBLANDING AMERIKANSK 800G FIRST",
 "p": 14.3,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "BROKKOLIBLANDING 500G FIRST PRICE",
 "p": 15.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "ERTER 350G FIRST PRICE",
 "p": 8.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "ASPARGESBØNNER 300G ELDORADO",
 "p": 11.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "SELSKAPSERTER 250G ELDORADO",
 "p": 11.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "BROKKOLITOPPER 450G ELDORADO",
 "p": 12.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "POTETBÅTER M/SKALL EXPRESS 600G ELDORADO",
 "p": 20.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "FISKEKAKER HJERTE 660G FISKEMANNEN",
 "p": 56.4,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "STRANDASKINKE RENSKÅRET 120G",
 "p": 79.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "STRANDASKINKE 135G STRANDA",
 "p": 79.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "APPELSINER KG LØS",
 "p": 19.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "AVOCADO 2PK MODEN SEASON",
 "p": 29.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "SALAT CRISPISALAT 150G FLOW",
 "p": 24.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "PAPRIKA RØD SØT/SPISS 300G",
 "p": 24.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "DRUER BEGER RØDE 500G",
 "p": 34.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "BRINGEBÆR CEVITA 125G",
 "p": 29.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "BROKKOLINI 200G PK",
 "p": 29.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 },
 {
 "n": "ANANAS STK BENDIT",
 "p": 24.9,
-"src": "prissjekk"
+"src": "prissjekk",
+"d": "2026-12-11"
 }
 ]
 }
