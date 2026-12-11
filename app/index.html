@@ -113,6 +113,7 @@ input[type=search]{width:min(240px,100%)}
 .hhelp{display:block;font-size:13px;opacity:.75;margin:6px 0 2px;line-height:1.3}
 .cost.dear{font-weight:700;color:light-dark(#b3261e,#ff8a80)}.cost.dear b{color:var(--ink)}.cost.dear small{font-weight:400;color:var(--mute)}
 .add.cheap{margin-top:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.offtag{display:block;margin-top:3px;font:600 12.5px/1.3 Archivo,system-ui,sans-serif;font-style:normal;color:light-dark(#b3261e,#ff8a80)}
 .savetag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#e3f5ea,#163a24);color:light-dark(#0a7a3a,#5fd38b);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 .cheaptag{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:5px;background:light-dark(#ffe9e6,#4a1f1a);color:light-dark(#b3261e,#ffb4a8);font:700 12.5px Archivo,system-ui,sans-serif;font-style:normal}
 #sugg .pr button.alt{margin-top:4px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
@@ -1357,6 +1358,8 @@ function regFor(w){if(!ALL)return null;const m=matcher(w),t=w.toLowerCase().trim
   const ws=t.split(/\s+/).filter(x=>x.length>=2).map(x=>x.length>4?x.replace(/(ene|er|en|et|e)$/,''):x);
   for(const o of ALL){if(ws.length>1?!ws.every(x=>o.low.includes(x)):(m.re?!m.re.test(o.n):!o.low.includes(t)))continue;const r=rowFor(o,c.S,c.offers,c.rc);if(!r)continue;const st=o.n.toLowerCase().startsWith(t.split(' ')[0])?0:1;
     if(!best||st<best.st||(st===best.st&&r.show.p<best.r.show.p))best={r,st}}return best&&best.r}
+function offTxt(i){if(/dinside/i.test(i.note||'')&&!i.b)return 'Pris fra DinSide-handlekurven'+((i.note.match(/uke \d+/i)||[''])[0]?' '+i.note.match(/uke \d+/i)[0]:'');const n=(i.note||'').replace(/t\.o\.m\.[^·,;]*/i,'').replace(/\s*[·,;]\s*$/,'').trim(),u=until(i);
+  return ['Tilbud'+(i.b?`: før ${kr(i.b)}, nå ${kr(i.p)} (spar ${kr(i.b-i.p)})`:''),n,u].filter(Boolean).join(' · ')}
 function renderSugg(){const S=suggestion();
   if(!ALL&&(S.length||fav.some(k=>k.startsWith('e:'))))loadAll();
   const c=ALL?ctx(true):null,pool=ALL?ALL.concat(c.rc.extra):[];
@@ -1378,7 +1381,7 @@ function renderSugg(){const S=suggestion();
     const img=r.prod?prodImg(r.prod):r.item&&r.item.ean?`<img src="${esc(picSrc(r.item))}" ${picFb(r.item)} alt="" loading="lazy">`:'<span class="ni"></span>';
     if(r.miss)return `<li class="miss">${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${ALL?'Fant ingen pris i butikkene dine':'Henter priser …'}</small></span><span></span></li>`;
     const x=r.sh,id=idOf(r,x),inL=list.includes(id);
-    return `<li>${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${esc(r.why)} · ${STORES[x.s][0]}${x.off?' · tilbud':' · vanlig pris'}</small>${r.save?`<em class="savetag">${kr(r.save)} kr billigere enn ${esc(STORES[r.fav.s][0])}</em>`:''}</span><span class="pr">${kr(x.p)}<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(r.e)}|${x.s}|${x.p}"`}>${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
+    return `<li>${rmB(r.rmk)}${img}<span><b>${esc(name)}</b><small>${esc(r.why)} · ${STORES[x.s][0]}${x.off?'':' · vanlig pris'}</small>${x.off?`<em class="offtag">${esc(offTxt(x.off))}</em>`:''}${r.save?`<em class="savetag">${kr(r.save)} kr billigere enn ${esc(STORES[r.fav.s][0])}</em>`:''}</span><span class="pr">${kr(x.p)}<button ${x.off?`data-sid="${esc(id)}"`:`data-fx="${esc(r.e)}|${x.s}|${x.p}"`}>${inL?'✓ På lista':'+ Legg til'}</button></span></li>`}).join('');
   $('suggAdd').onclick=()=>{live.forEach(r=>{const x=r.sh;if(x.off){if(!list.includes(x.off.id))list.push(x.off.id)}else if(!list.includes('x-'+r.e+'-'+x.s))addExtra(r.e,x.s,x.p)});save('tb-list',list);renderGrid();renderList();renderSugg();$('suggMsg').textContent=live.length+' varer lagt i handlelista.'};
 }
 
