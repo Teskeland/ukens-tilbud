@@ -1,0 +1,704 @@
+{
+ "groveste": [
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "JOKER_NO",
+   49.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "JOKER_NO",
+   49.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "SPAR_NO",
+   39.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647065169/Product/7041614007866.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "SPAR_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "SPAR_NO",
+   45.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/kmh/large.jpg"
+  ],
+  [
+   "Matpakkebrød 680g Våre Groveste",
+   "7041614007859",
+   "SPAR_NO",
+   39.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647043892/Product/7041614007859.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "SPAR_NO",
+   44.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007835/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "MENY_NO",
+   37.1,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007866/meny/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007835/meny/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/meny/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "MENY_NO",
+   48.9,
+   "2025-04-30",
+   "https://bilder.ngdata.no/7041614007965/meny/large.jpg"
+  ],
+  [
+   "Matpakkebrød 680g Våre Groveste",
+   "7041614007859",
+   "MENY_NO",
+   37.3,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007859/meny/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/meny/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "MENY_NO",
+   48.9,
+   "2025-04-28",
+   "https://bilder.ngdata.no/7041614008184/meny/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "SPAR_NO",
+   49.9,
+   "2025-04-12",
+   "https://bilder.ngdata.no/7041614008184/kmh/large.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "SPAR_NO",
+   28.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "JOKER_NO",
+   41.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647065169/Product/7041614007866.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "MENY_NO",
+   27.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/meny/large.jpg"
+  ],
+  [
+   "KORNBRØD GROVT 750g våre groveste",
+   "7041614007835",
+   "BUNNPRIS",
+   49.9,
+   "2026-12-11",
+   "https://nettbutikk.bunnpris.no/itemImages/7041614007835_0_f.png"
+  ],
+  [
+   "GROVBRØD 750g våre groveste",
+   "7041614007941",
+   "BUNNPRIS",
+   49.9,
+   "2026-10-15",
+   "https://nettbutikk.bunnpris.no/itemImages/7041614007941_0_f.png"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007842/kiwi/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007941/kiwi/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kiwi/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007835/kiwi/large.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "KIWI",
+   24.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/kiwi/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "JOKER_NO",
+   49.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614008184/kmh/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "JOKER_NO",
+   44.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kmh/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "JOKER_NO",
+   43.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614007835/kmh/large.jpg"
+  ],
+  [
+   "Våre Groveste Fullkornsbrød 500g",
+   "7041614010101",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614010101"
+  ],
+  [
+   "Våre Groveste Havrebrød Skåret 750g",
+   "7041614008184",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614008184"
+  ],
+  [
+   "Våre Groveste Grovbrød 750g",
+   "7041614007941",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007941"
+  ],
+  [
+   "Våre Groveste Matpakkebrød Skåret 680g",
+   "7041614007965",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007965"
+  ],
+  [
+   "Våre Groveste Matpakkebrød 680g",
+   "7041614007859",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007859"
+  ],
+  [
+   "Våre Groveste Havrebrød 750g",
+   "7041614007866",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007866"
+  ],
+  [
+   "Våre Groveste Kornbrød 750g",
+   "7041614007835",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007835"
+  ],
+  [
+   "Våre Groveste Speltbrød 620g",
+   "7041614007842",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007842"
+  ],
+  [
+   "Vårt Groveste Brød",
+   "2000280500007",
+   "SPAR_NO",
+   44.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/2805/kmh/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "SPAR_NO",
+   41.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "JOKER_NO",
+   46.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "SPAR_NO",
+   44.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "MENY_NO",
+   44.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/meny/large.jpg"
+  ]
+ ],
+ "våre groveste": [
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "JOKER_NO",
+   49.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "JOKER_NO",
+   49.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "SPAR_NO",
+   39.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647065169/Product/7041614007866.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "SPAR_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "SPAR_NO",
+   45.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/kmh/large.jpg"
+  ],
+  [
+   "Matpakkebrød 680g Våre Groveste",
+   "7041614007859",
+   "SPAR_NO",
+   39.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647043892/Product/7041614007859.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "SPAR_NO",
+   44.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007835/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "MENY_NO",
+   37.1,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007866/meny/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007835/meny/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/meny/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "MENY_NO",
+   48.9,
+   "2025-04-30",
+   "https://bilder.ngdata.no/7041614007965/meny/large.jpg"
+  ],
+  [
+   "Matpakkebrød 680g Våre Groveste",
+   "7041614007859",
+   "MENY_NO",
+   37.3,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007859/meny/large.jpg"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007842/meny/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "MENY_NO",
+   48.9,
+   "2025-04-28",
+   "https://bilder.ngdata.no/7041614008184/meny/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "SPAR_NO",
+   49.9,
+   "2025-04-12",
+   "https://bilder.ngdata.no/7041614008184/kmh/large.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "SPAR_NO",
+   28.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/kmh/large.jpg"
+  ],
+  [
+   "Havrebrød 750g Våre Groveste",
+   "7041614007866",
+   "JOKER_NO",
+   41.9,
+   "2024-05-05",
+   "https://res.cloudinary.com/norgesgruppen/image/upload/v1647065169/Product/7041614007866.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "MENY_NO",
+   27.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/meny/large.jpg"
+  ],
+  [
+   "KORNBRØD GROVT 750g våre groveste",
+   "7041614007835",
+   "BUNNPRIS",
+   49.9,
+   "2026-12-11",
+   "https://nettbutikk.bunnpris.no/itemImages/7041614007835_0_f.png"
+  ],
+  [
+   "GROVBRØD 750g våre groveste",
+   "7041614007941",
+   "BUNNPRIS",
+   49.9,
+   "2026-10-15",
+   "https://nettbutikk.bunnpris.no/itemImages/7041614007941_0_f.png"
+  ],
+  [
+   "Speltbrød Grovt 620g Våre Groveste",
+   "7041614007842",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007842/kiwi/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007941/kiwi/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kiwi/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007835/kiwi/large.jpg"
+  ],
+  [
+   "Fullkornsbrød 500g Våre Groveste",
+   "7041614010101",
+   "KIWI",
+   24.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614010101/kiwi/large.jpg"
+  ],
+  [
+   "Havrebrød Skåret 750g Våre Groveste",
+   "7041614008184",
+   "JOKER_NO",
+   49.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614008184/kmh/large.jpg"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "JOKER_NO",
+   44.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kmh/large.jpg"
+  ],
+  [
+   "Kornbrød Grovt 750g Våre Groveste",
+   "7041614007835",
+   "JOKER_NO",
+   43.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614007835/kmh/large.jpg"
+  ],
+  [
+   "Våre Groveste Fullkornsbrød 500g",
+   "7041614010101",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614010101"
+  ],
+  [
+   "Våre Groveste Havrebrød Skåret 750g",
+   "7041614008184",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614008184"
+  ],
+  [
+   "Våre Groveste Grovbrød 750g",
+   "7041614007941",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007941"
+  ],
+  [
+   "Våre Groveste Matpakkebrød Skåret 680g",
+   "7041614007965",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007965"
+  ],
+  [
+   "Våre Groveste Matpakkebrød 680g",
+   "7041614007859",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007859"
+  ],
+  [
+   "Våre Groveste Havrebrød 750g",
+   "7041614007866",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007866"
+  ],
+  [
+   "Våre Groveste Kornbrød 750g",
+   "7041614007835",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007835"
+  ],
+  [
+   "Våre Groveste Speltbrød 620g",
+   "7041614007842",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007842"
+  ],
+  [
+   "Matpakkebrød Skåret 680g Våre Groveste",
+   "7041614007965",
+   "SPAR_NO",
+   41.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007965/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "JOKER_NO",
+   46.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "SPAR_NO",
+   44.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/kmh/large.jpg"
+  ],
+  [
+   "Linfrøbrød Våre Groveste 750g Bakehuset",
+   "7041614021626",
+   "MENY_NO",
+   44.9,
+   "2026-11-17",
+   "https://bilder.ngdata.no/7041614021626/meny/large.jpg"
+  ]
+ ],
+ "groveste grovbrød": [
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "JOKER_NO",
+   49.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "SPAR_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/kmh/large.jpg"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "MENY_NO",
+   46.9,
+   "2026-12-11",
+   "https://bilder.ngdata.no/7041614007941/meny/large.jpg"
+  ],
+  [
+   "GROVBRØD 750g våre groveste",
+   "7041614007941",
+   "BUNNPRIS",
+   49.9,
+   "2026-10-15",
+   "https://nettbutikk.bunnpris.no/itemImages/7041614007941_0_f.png"
+  ],
+  [
+   "Grovbrød 750g Våre Groveste",
+   "7041614007941",
+   "KIWI",
+   34.9,
+   "2024-05-05",
+   "https://bilder.ngdata.no/7041614007941/kiwi/large.jpg"
+  ],
+  [
+   "Våre Groveste Grovbrød 750g",
+   "7041614007941",
+   null,
+   null,
+   "2024-05-05",
+   "https://api.vetduat.no/api/images/large/7041614007941"
+  ]
+ ]
+}
