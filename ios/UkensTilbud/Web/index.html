@@ -1261,11 +1261,11 @@ function renderAll(){
     ${nx?`<p class="cost save">${kr(nx.p-b.p)} kr billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)},-)</small></p>`:''}
     ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==b.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
     ${dear?`<p class="cost dear">${kr(b.p-c0.p)} kr dyrere enn <b>${esc(STORES[c0.s][0])}</b> <small>(${kr(c0.p)},-)</small></p>`:''}
-    ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:''}
+    ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:b.a>30?`<p class="lastp"><small>Pris registrert ${ageTxt(b.a)} – kan ha endret seg</small></p>`:''}
     <div class="price"><span class="tag">${Math.abs(b.p-Math.round(b.p))<0.005?Math.round(b.p):kr(b.p)},-</span>${b.off&&b.off.b?`<span class="was">før ${kr(b.off.b)}</span>`:''}</div>
     <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}|${b.p}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button>${dear?(()=>{const cid=c0.off?c0.off.id:'x-'+o.e+'-'+c0.s,cin=list.includes(cid);return `<button class="add cheap" ${c0.off?`data-id="${esc(cid)}"`:`data-xadd="${esc(o.e)}|${c0.s}|${c0.p}"`} aria-pressed="${cin}">${cin?'✓ Den billigste er på lista':'+ Legg den billigste i handlelista ('+esc(STORES[c0.s][0])+')'}</button>`})():''}</article>`}).join('')
     +(R.length>allShown?`<button class="more" data-more="1">Vis flere (${(R.length-allShown).toLocaleString('nb-NO')} til)</button>`:'')
-    +`<p class="ghint" style="font-size:13px;opacity:.7;margin:4px 0 0">Ordinære priser fra kassal.app${ALLT?', oppdatert '+fmtD(ALLT.slice(0,10)):''}. Tilbud fra kundeavisene går foran.</p>`;
+    +`<p class="ghint" style="font-size:13px;opacity:.7;margin:4px 0 0">Ordinære priser fra kassal.app, Open Prices og kiwi.no${ALLT?', oppdatert '+fmtD(ALLT.slice(0,10)):''}. Tilbud fra kundeavisene går foran.</p>`;
 }
 function renderMode(){document.querySelectorAll('#mode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('q').placeholder=mode==='alle'?'Søk i alle varer, f.eks. lettmelk':'Søk, f.eks. Evergood';$('q').setAttribute('aria-label',mode==='alle'?'Søk i alle varer':'Søk i tilbud')}
 function addExtra(e,s,pp){const o=ALL&&ALL.concat(rcIndex().extra).find(x=>x.e===e);const id='x-'+e+'-'+s;
