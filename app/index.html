@@ -108,6 +108,11 @@ input[type=search]{width:min(240px,100%)}
 .best div{background:var(--soft);border-left:6px solid var(--red);padding:10px 14px;border-radius:4px}
 .best b{display:block;font:700 13px "Archivo Narrow";text-transform:none;color:var(--mute)}
 .best span{font:700 18px "Archivo Narrow"}
+.hnum{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:auto;border-radius:999px;background:var(--yel);color:#111;font:700 12px Archivo,system-ui,sans-serif}
+#homePanel label{display:flex;align-items:center;gap:6px}
+.hhelp{display:block;font-size:13px;opacity:.75;margin:6px 0 2px;line-height:1.3}
+.cost.dear{font-weight:700;color:light-dark(#b3261e,#ff8a80)}.cost.dear b{color:var(--ink)}.cost.dear small{font-weight:400;color:var(--mute)}
+.add.cheap{margin-top:6px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
 .mode{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
 .mode button{font:700 15px "Archivo Narrow",sans-serif;min-height:38px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--yel);color:#111}
@@ -1128,7 +1133,8 @@ let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]
 {const known=load('tb-known',Object.keys(STORES).filter(k=>!['oda','obs','spar'].includes(k)));Object.keys(STORES).forEach(k=>{if(!known.includes(k)&&!on.includes(k))on.push(k)});save('tb-known',Object.keys(STORES));save('tb-stores',on)}
 const $=id=>document.getElementById(id);
 const IMG_REMOTE=(TB&&TB.imgBase)||'';
-const picSrc=i=>i.img?(/^https?:/.test(i.img)?i.img:'https://'+i.img):'img/'+encodeURIComponent(i.ean)+'.webp';const picFb=i=>i.img?'':imgFb(i.ean);
+const picSrc=i=>i.img?(/^https?:/.test(i.img)?i.img:'https://'+i.img):'img/'+encodeURIComponent(i.ean)+'.webp';const picFb=i=>i.img?`onerror="this.style.visibility='hidden'"`:imgFb(i.ean);
+function imgNext(el){const a=(el.dataset.alt||'').split(' ').filter(Boolean);if(a.length){el.dataset.alt=a.slice(1).join(' ');el.src=a[0];return}const sp=document.createElement('span');sp.className='ph';sp.textContent=el.dataset.ph||'';el.replaceWith(sp)}
 const imgFb=e=>IMG_REMOTE?`onerror="this.onerror=null;this.src='${IMG_REMOTE}${encodeURIComponent(e)}.webp'"`:'';
 if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTxt').innerHTML=TB.validHtml}
 if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
@@ -1167,7 +1173,8 @@ function renderGrid(){
   const mine=myStores();let G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)&&(!mine.length||mine.includes(i.s)))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
   const sv=i=>i.b?(i.b-i.p)/i.b:(/3 for 2/.test(i.note)?1/3:0);
   const hm=g=>g.some(x=>homes.includes(x.s))?0:1;
-  G.sort(sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p);
+  const srt=sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p;
+  G.sort(myStores().length?(a,b)=>rank(pick(a).s)-rank(pick(b).s)||srt(a,b):srt);
   $('count').textContent=G.length+' tilbud';
   const hint=qq.length>1?`<button class="more ghint" data-goall="1">Søk etter «${esc(q.trim())}» i alle varer</button>`:'';
   if(!G.length&&hint){$('grid').innerHTML=`<div class="empty ghint">Ingen tilbud på «${esc(q.trim())}» denne uka.</div>`+hint;return}
@@ -1228,9 +1235,11 @@ function allRows(){
     Object.entries(rc.map[o.e]||{}).forEach(([s,r])=>{if(S.includes(s)&&(!by[s]||by[s].a>r.a))by[s]={s,p:r.p,a:r.a,rc:1,d:r.d}});
     [o.e,...(o.alt||[])].flatMap(e=>offers[e]||[]).forEach(i=>{if(!by[i.s]||i.p<=by[i.s].p)by[i.s]={s:i.s,p:i.p,a:0,off:i}});
     const ps=Object.values(by).sort((x,y)=>x.p-y.p||(homes.includes(y.s)-homes.includes(x.s)));if(ps.length)out.push({o,ps})}
+  out.forEach(r=>{const rk=r.ps.reduce((a,x)=>rank(x.s)<rank(a.s)?x:a,r.ps[0]);r.show=rank(rk.s)<99?rk:r.ps[0]});
   const sv=r=>r.ps[1]?r.ps[1].p-r.ps[0].p:0,hm=r=>homes.includes(r.ps[0].s)?0:1;
   const rel=r=>words.length&&r.o.n.toLowerCase().startsWith(words[0])?0:1;
-  out.sort(sort==='save'?(a,b)=>sv(b)-sv(a):sort==='store'?(a,b)=>a.ps[0].s.localeCompare(b.ps[0].s)||a.ps[0].p-b.ps[0].p:sort==='home'?(a,b)=>hm(a)-hm(b)||a.ps[0].p-b.ps[0].p:words.length?(a,b)=>rel(a)-rel(b)||a.ps[0].p-b.ps[0].p:(a,b)=>a.o.n.localeCompare(b.o.n,'nb'));
+  const s0=sort==='save'?(a,b)=>sv(b)-sv(a):sort==='store'?(a,b)=>a.ps[0].s.localeCompare(b.ps[0].s)||a.ps[0].p-b.ps[0].p:sort==='home'?(a,b)=>hm(a)-hm(b)||a.ps[0].p-b.ps[0].p:words.length?(a,b)=>rel(a)-rel(b)||a.ps[0].p-b.ps[0].p:(a,b)=>a.o.n.localeCompare(b.o.n,'nb');
+  out.sort(myStores().length?(a,b)=>rank(a.show.s)-rank(b.show.s)||s0(a,b):s0);
   return out}
 function renderAll(){
   const g=$('grid');
@@ -1240,20 +1249,21 @@ function renderAll(){
   const chips=q.trim()?'':`<div class="achips" id="achips"><button data-a="0" aria-pressed="${!aSel}">Alle</button>${AISLES.slice(1).map((l,k)=>`<button data-a="${k+1}" aria-pressed="${aSel===k+1}">${l}</button>`).join('')}</div>`;
   if(!R.length){g.innerHTML=chips+`<div class="empty ghint">Fant ingen varer${q.trim()?` som matcher «${esc(q.trim())}»`:''} i butikkene du har valgt.</div>`;return}
   const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
-  g.innerHTML=chips+R.slice(0,allShown).map(({o,ps})=>{const b=ps[0];const tie=ps.filter(x=>x.p===b.p).map(x=>x.s),nx=ps.find(x=>x.p>b.p);
+  g.innerHTML=chips+R.slice(0,allShown).map(({o,ps,show})=>{const c0=ps[0],b=show||c0,dear=b.p>c0.p+0.004;const tie=dear?[]:ps.filter(x=>x.p===b.p).map(x=>x.s),nx=dear?null:ps.find(x=>x.p>b.p);
     const id=b.off?b.off.id:'x-'+o.e+'-'+b.s,inL=list.includes(id);const pi={n:o.n,pak:o.pak,p:b.p,s:b.s};const up=unit(pi);
-    const badge=ps.length>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+ps.length+' butikker'}</span>`:'';
+    const badge=ps.length>1&&!dear?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+ps.length+' butikker'}</span>`:'';
     return `<article class="card">${badge}
-    <figure class="pic">${o.img?`<img src="https://${esc(o.img)}" alt="${esc(o.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(AISLES[o.a])}</span>`}</figure>
+    <figure class="pic">${(()=>{const ng=/^\d{8,}$/.test(o.e)?`https://bilder.ngdata.no/${o.e}/meny/large.jpg`:'';const src=o.img?'https://'+o.img:ng;return src?`<img src="${esc(src)}" data-alt="${o.img&&ng?esc(ng):''}" data-ph="${esc(AISLES[o.a])}" onerror="imgNext(this)" alt="${esc(o.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(AISLES[o.a])}</span>`})()}</figure>
     <div class="st"><span class="dot" style="background:${STORES[b.s][1]}"></span>${STORES[b.s][0]}${homes.includes(b.s)?'<span class="homeTag">Din butikk</span>':''}</div>
     <h3>${esc(o.n)}</h3>
     <dl class="info"><dt>Pakning</dt><dd>${o.pak?esc(o.pak):'Ikke oppgitt'}</dd>${up?`<dt>Pris per enhet</dt><dd>${up}</dd>`:''}</dl>
     ${b.off?`<p class="until">Tilbud${until(b.off)?' '+until(b.off):''}</p>`:''}
     ${nx?`<p class="cost save">${kr(nx.p-b.p)} kr billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)},-)</small></p>`:''}
     ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==b.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
+    ${dear?`<p class="cost dear">${kr(b.p-c0.p)} kr dyrere enn <b>${esc(STORES[c0.s][0])}</b> <small>(${kr(c0.p)},-)</small></p>`:''}
     ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:''}
     <div class="price"><span class="tag">${Math.abs(b.p-Math.round(b.p))<0.005?Math.round(b.p):kr(b.p)},-</span>${b.off&&b.off.b?`<span class="was">før ${kr(b.off.b)}</span>`:''}</div>
-    <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}|${b.p}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')
+    <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}|${b.p}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button>${dear?(()=>{const cid=c0.off?c0.off.id:'x-'+o.e+'-'+c0.s,cin=list.includes(cid);return `<button class="add cheap" ${c0.off?`data-id="${esc(cid)}"`:`data-xadd="${esc(o.e)}|${c0.s}|${c0.p}"`} aria-pressed="${cin}">${cin?'✓ Den billigste er på lista':'+ Legg den billigste i handlelista ('+esc(STORES[c0.s][0])+')'}</button>`})():''}</article>`}).join('')
     +(R.length>allShown?`<button class="more" data-more="1">Vis flere (${(R.length-allShown).toLocaleString('nb-NO')} til)</button>`:'')
     +`<p class="ghint" style="font-size:13px;opacity:.7;margin:4px 0 0">Ordinære priser fra kassal.app${ALLT?', oppdatert '+fmtD(ALLT.slice(0,10)):''}. Tilbud fra kundeavisene går foran.</p>`;
 }
@@ -1447,12 +1457,13 @@ function route(){const lm=location.hash==='#handleliste',bm=location.hash==='#bu
 function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-homes',homes);renderBar();renderSugg();renderBest();renderGrid();renderList()}
 // butikkene valgt under «Mine butikker» i landet som vises nå
 function myStores(){return homes.filter(s=>land==='se'?SE_STORES.includes(s):!SE_STORES.includes(s))}
+function rank(s){const m=myStores(),i=m.indexOf(s);return i<0?99:i}
 function homeLabel(){const n=homes.filter(s=>land==='se'?SE_STORES.includes(s):!SE_STORES.includes(s)).length;return 'Mine butikker'+(n?` (${n})`:'')}
-function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+ks.map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}</label>`).join('');
+function renderHomes(){const box=(t,ks)=>`<b>${t}</b>`+[...ks].sort((a,b)=>rank(a)-rank(b)).map(k=>`<label><input type="checkbox" value="${k}" ${homes.includes(k)?'checked':''}> ${esc(STORES[k][0])}${rank(k)<99?`<span class="hnum">${rank(k)+1}</span>`:''}</label>`).join('')+'<small class="hhelp">Nummeret er rekkefølgen du handler i. Varene fra butikk 1 vises først.</small>';
   $('homePanel').innerHTML=(land==='se'?box('Sverige',SE_STORES.filter(k=>STORES[k])):box('Norge',Object.keys(STORES).filter(k=>!SE_STORES.includes(k))))+'<button type="button" class="done">Ferdig</button>';
   $('homeSum').textContent=homeLabel()}
 renderHomes();renderMode();if(mode==='alle')loadAll();
-$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homeLabel();all()});
+$('homePanel').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;homes=c.checked?[...new Set([...homes,c.value])]:homes.filter(s=>s!==c.value);$('homeSum').textContent=homeLabel();renderHomes();$('homes').open=true;all()});
 $('homePanel').addEventListener('click',e=>{if(e.target.closest('.done'))$('homes').open=false});
 document.addEventListener('click',e=>{if($('homes').open&&!e.target.closest('#homes'))$('homes').open=false});
 $('sort').value=sort;
