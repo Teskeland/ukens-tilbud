@@ -227,6 +227,9 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
 #suggRes .pr button{min-height:40px;padding:0 12px;border-radius:6px;border:2px solid var(--ink);background:none;font-weight:600}
 #suggRes .pr button[aria-pressed="true"]{background:var(--ink);color:#fff}
 #suggRes .note{padding:10px 0;opacity:.75;font-size:14px;display:block;border:0}
+[data-upimg]{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;line-height:1}
+.ph[data-upimg] small{font:600 13px system-ui,sans-serif;color:#6b665e}
+.ni[data-upimg]{font-size:20px}
 #shareBox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px}
 #shareBox button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700}
 #shareBox button.ghost{background:none;color:var(--ink)}
@@ -1151,6 +1154,7 @@ const unit=i=>{const t=(i.pak||i.n).toLowerCase().replace(/ca\. /,'');const m=t.
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const kr=v=>v.toFixed(2).replace('.',',');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let MYIMG={};try{MYIMG=JSON.parse(localStorage.getItem('tb-img'))||{}}catch(e){}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if((k==='tb-list'||k==='tb-checked'||k==='tb-extra')&&window.__shPush)window.__shPush()};
 let land=load('tb-land','no');const inLand=i=>(land==='se')===isSE(i);
 let cat='alle', on=load('tb-stores',Object.keys(STORES)), list=load('tb-list',[]), q='', sort=load('tb-sort','price'), fav=load('tb-fav',[]), homes=load('tb-homes',(()=>{const o=load('tb-home','');return o?[o]:[]})());
@@ -1167,8 +1171,8 @@ const hasTh=e=>!!(THUMBS&&e&&THUMBS.s.has(e));
 function fillPacks(){document.querySelectorAll('img[data-pack]').forEach(im=>{const e=im.dataset.pack;im.removeAttribute('data-pack');const n=String(Number(e)%THUMBS.n).padStart(2,'0');
   (PACKS[n]=PACKS[n]||fetch(TH_BASE+'pack/'+n+'.json').then(r=>r.json()).catch(()=>({}))).then(p=>{if(p[e])im.src='data:image/webp;base64,'+p[e];else imgNext(im)})})}
 let fpT=0;new MutationObserver(()=>{if(!THUMBS||fpT)return;fpT=setTimeout(()=>{fpT=0;fillPacks()},30)}).observe(document.documentElement,{childList:true,subtree:true});
-const picSrc=i=>(IN_ART&&i.img)?BLANK:i.img?(/^https?:/.test(i.img)?i.img:'https://'+i.img):'img/'+encodeURIComponent(i.ean)+'.webp';const picFb=i=>i.img?((IN_ART&&hasTh(i.ean))?`data-pack="${esc(i.ean)}" `:'')+`onerror="this.style.visibility='hidden'"`:imgFb(i.ean);
-function imgNext(el){const a=(el.dataset.alt||'').split(' ').filter(Boolean);if(a.length){el.dataset.alt=a.slice(1).join(' ');el.src=a[0];return}const sp=document.createElement('span');if(el.closest('#sugg,.lrow,li')){sp.className='ni'}else{sp.className='ph';sp.textContent=el.dataset.ph||''}el.replaceWith(sp)}
+const picSrc=i=>MYIMG[i.ean]?MYIMG[i.ean]:(IN_ART&&i.img)?BLANK:i.img?(/^https?:/.test(i.img)?i.img:'https://'+i.img):'img/'+encodeURIComponent(i.ean)+'.webp';const picFb=i=>MYIMG[i.ean]?'':i.img?((IN_ART&&hasTh(i.ean))?`data-pack="${esc(i.ean)}" `:'')+`onerror="this.style.visibility='hidden'"`:imgFb(i.ean);
+function imgNext(el){const a=(el.dataset.alt||'').split(' ').filter(Boolean);if(a.length){el.dataset.alt=a.slice(1).join(' ');el.src=a[0];return}const sp=document.createElement('span');const up=el.dataset.up||'';if(el.closest('#sugg,.lrow,li')){sp.className='ni';if(up){sp.dataset.upimg=up;sp.textContent='📷';sp.title='Legg til bilde'}}else{sp.className='ph';if(up){sp.dataset.upimg=up;sp.innerHTML='📷<small>Legg til bilde</small>'}else sp.textContent=el.dataset.ph||''}el.replaceWith(sp)}
 const imgFb=e=>IMG_REMOTE?`onerror="this.onerror=null;this.src='${IMG_REMOTE}${encodeURIComponent(e)}.webp'"`:'';
 if(TB){if(TB.subHtml)$('subTxt').innerHTML=TB.subHtml;if(TB.validHtml)$('validTxt').innerHTML=TB.validHtml}
 if(cat!=='fav'&&!CATS.some(c=>c[0]===cat))cat='alle';
@@ -1219,7 +1223,7 @@ function renderGrid(){
     const stores=new Set(g.map(x=>x.s)).size;
     const badge=stores>1?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+stores+' butikker'}</span>`:'';
     return `<article class="card">${badge}
-    <figure class="pic">${i.ean?`<img src="${esc(picSrc(i))}" ${picFb(i)} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${esc(CATS.find(c=>c[0]===i.c)[1])}</span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
+    <figure class="pic">${i.ean||MYIMG['i:'+i.n]?`<img src="${esc(i.ean?picSrc(i):MYIMG['i:'+i.n])}" ${i.ean?picFb(i):''} alt="${esc(i.n)}" loading="lazy" width="220" height="220">`:`<span class="ph" data-upimg="${esc('i:'+i.n)}">📷<small>Legg til bilde</small></span>`}${i.ill?'<figcaption>Illustrasjonsbilde</figcaption>':''}</figure>
     <div class="st"><span class="dot" style="background:${STORES[i.s][1]}"></span>${STORES[i.s][0]}${homes.includes(i.s)?'<span class="homeTag">Din butikk</span>':''}</div>
     <h3>${esc(i.n)}</h3>
     <button class="fav" data-fav="${esc(i.k)}" aria-pressed="${fav.includes(i.k)}">${fav.includes(i.k)?'✓ Handler ofte':'+ Handler ofte'}</button>
@@ -1267,9 +1271,11 @@ function rowFor(o,S,offers,rc){const by={};o.ps.forEach(([s,p,a])=>{if(S.include
   const ps=Object.values(by).sort((x,y)=>x.p-y.p||(homes.includes(y.s)-homes.includes(x.s)));if(!ps.length)return null;
   const rk=ps.reduce((a,x)=>rank(x.s)<rank(a.s)?x:a,ps[0]);return {o,ps,show:rank(rk.s)<99?rk:ps[0]}}
 function prodImg(o,cls){const ph=esc(AISLES[o.a]||''),th=hasTh(o.e),c=cls?` class="${cls}"`:'';
-  if(IN_ART)return th?`<img${c} src="${BLANK}" data-pack="${esc(o.e)}" data-ph="${ph}" onerror="imgNext(this)" alt="">`:'<span class="ni"></span>';
+  if(MYIMG[o.e])return `<img${c} src="${MYIMG[o.e]}" alt="">`;
+  const noImg=cls?`<span class="ph" data-upimg="${esc(o.e)}">📷<small>Legg til bilde</small></span>`:`<span class="ni" data-upimg="${esc(o.e)}" title="Legg til bilde">📷</span>`;
+  if(IN_ART)return th?`<img${c} src="${BLANK}" data-pack="${esc(o.e)}" data-ph="${ph}" data-up="${esc(o.e)}" onerror="imgNext(this)" alt="">`:noImg;
   const ng=/^\d{8,}$/.test(o.e)?`https://bilder.ngdata.no/${o.e}/meny/large.jpg`:'';const src=o.img?'https://'+o.img:ng||(th?TH_BASE+o.e+'.webp':'');
-  return src?`<img${c} src="${esc(src)}" data-alt="${esc([o.img&&ng?ng:'',th?TH_BASE+o.e+'.webp':''].filter(Boolean).join(' '))}" data-ph="${ph}" onerror="imgNext(this)" alt="" loading="lazy">`:'<span class="ni"></span>'}
+  return src?`<img${c} src="${esc(src)}" data-alt="${esc([o.img&&ng?ng:'',th?TH_BASE+o.e+'.webp':''].filter(Boolean).join(' '))}" data-ph="${ph}" data-up="${esc(o.e)}" onerror="imgNext(this)" alt="" loading="lazy">`:noImg}
 function allRows(){
   const {S,offers,rc}=ctx();
   const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1292,9 +1298,9 @@ function renderAll(){
     const id=b.off?b.off.id:'x-'+o.e+'-'+b.s,inL=list.includes(id);const pi={n:o.n,pak:o.pak,p:b.p,s:b.s};const up=unit(pi);
     const badge=ps.length>1&&!dear?`<span class="win">${tie.length>1?'Delt billigst':'Billigst av '+ps.length+' butikker'}</span>`:'';
     return `<article class="card">${badge}
-    <figure class="pic">${(()=>{const ph=esc(AISLES[o.a]),th=hasTh(o.e);if(IN_ART)return th?`<img src="${BLANK}" data-pack="${esc(o.e)}" data-ph="${ph}" onerror="imgNext(this)" alt="${esc(o.n)}" width="220" height="220">`:`<span class="ph">${ph}</span>`;
+    <figure class="pic">${(()=>{const ph=esc(AISLES[o.a]),th=hasTh(o.e),up=`<span class="ph" data-upimg="${esc(o.e)}">📷<small>Legg til bilde</small></span>`;if(MYIMG[o.e])return `<img src="${MYIMG[o.e]}" alt="${esc(o.n)}" width="220" height="220">`;if(IN_ART)return th?`<img src="${BLANK}" data-pack="${esc(o.e)}" data-ph="${ph}" data-up="${esc(o.e)}" onerror="imgNext(this)" alt="${esc(o.n)}" width="220" height="220">`:up;
       const ng=/^\d{8,}$/.test(o.e)?`https://bilder.ngdata.no/${o.e}/meny/large.jpg`:'';const src=o.img?'https://'+o.img:ng;const alts=[o.img&&ng?ng:'',th?TH_BASE+o.e+'.webp':''].filter(Boolean).join(' ');
-      return src||th?`<img src="${esc(src||TH_BASE+o.e+'.webp')}" data-alt="${esc(src?alts:'')}" data-ph="${ph}" onerror="imgNext(this)" alt="${esc(o.n)}" loading="lazy" width="220" height="220">`:`<span class="ph">${ph}</span>`})()}</figure>
+      return src||th?`<img src="${esc(src||TH_BASE+o.e+'.webp')}" data-alt="${esc(src?alts:'')}" data-ph="${ph}" data-up="${esc(o.e)}" onerror="imgNext(this)" alt="${esc(o.n)}" loading="lazy" width="220" height="220">`:up})()}</figure>
     <div class="st"><span class="dot" style="background:${STORES[b.s][1]}"></span>${STORES[b.s][0]}${homes.includes(b.s)?'<span class="homeTag">Din butikk</span>':''}</div>
     <h3>${esc(o.n)}</h3>
     <dl class="info"><dt>Pakning</dt><dd>${o.pak?esc(o.pak):'Ikke oppgitt'}</dd>${up?`<dt>Pris per enhet</dt><dd>${up}</dd>`:''}</dl>
@@ -1463,6 +1469,15 @@ function suggSearch(){const el=$('suggRes'),inp=$('suggQ');if(!el||!inp)return;c
 let suggT=0;$('suggQ').addEventListener('input',()=>{clearTimeout(suggT);suggT=setTimeout(suggSearch,200)});
 $('suggRes').addEventListener('click',e=>{const fxb=e.target.closest('[data-fx]');if(fxb){const [ee,ss,pp]=fxb.dataset.fx.split('|');addExtra(ee,ss,+pp);return}
   const b=e.target.closest('[data-sid]');if(!b)return;const id=b.dataset.sid;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
+// eget bilde når varen mangler bilde: trykk på 📷, velg eller ta bilde; lagres nedskalert på enheten
+const upInput=document.createElement('input');upInput.type='file';upInput.accept='image/*';upInput.hidden=true;document.body.appendChild(upInput);let upKey='';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-upimg]');if(!t)return;e.preventDefault();e.stopPropagation();upKey=t.dataset.upimg;upInput.value='';upInput.click()},true);
+upInput.addEventListener('change',async()=>{const f=upInput.files&&upInput.files[0];if(!f||!upKey)return;
+  try{const url=URL.createObjectURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+    const m=320,sc=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*sc);cv.height=Math.round(im.naturalHeight*sc);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    MYIMG[upKey]=cv.toDataURL('image/jpeg',0.8);try{localStorage.setItem('tb-img',JSON.stringify(MYIMG))}catch(err){delete MYIMG[upKey];alert('Fikk ikke lagret bildet – lagringsplassen er full.');return}
+    renderGrid();renderList();renderSugg()}catch(err){alert('Kunne ikke lese bildet. Prøv et annet.')}});
 function putTrip(t){trips=[...trips.filter(x=>x.t!==t.t),t];save('tb-trips',trips);if(tripCol)tripCol.doc(String(t.t)).set(t).catch(()=>{})}
 function dropTrip(t){trips=trips.filter(x=>x.t!==t);save('tb-trips',trips);if(tripCol)tripCol.doc(String(t)).delete().catch(()=>{})}
 // sist betalte pris per produkt (fra kvitteringer)
