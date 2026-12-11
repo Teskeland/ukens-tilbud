@@ -1,263 +1,373 @@
 {
-"t": "2026-12-11T11:27+00:00",
+"t": "2026-12-11T11:38+00:00",
 "info": {
-"prislås": "51 varer (tekst, 347489 tegn)",
+"prislås": "73 varer (kiwi-liste, 347489 tegn)",
 "prissjekk": "20 varer (tabell, 175036 tegn)"
 },
 "rows": [
 {
-"n": "l de minste – til priser som ikke overrasker. SMOOTHIE BANAN / JORDBÆR 90 g, Lillego Pr. kg",
-"p": 104.44,
+"n": "KIWI | KIWI Gå til hjemmesiden Hjem Prispress på en rekke dagligvarer Prislås hos KIWI Prislås hos KIWI Hos KIWI skal du kunne handle uten å bekymre deg for at prisen plutselig har steget siden sist. Vi har nemlig låst prisen på mange varer du trenger i hverdagen. Her får du oversikten over varer med KIWI Prislås. Endret : 23. nov. 2026 Del innholdet KIWI Prislås fungerer enkelt: når vi låser prisen på en vare, kan den ikke gå opp. Går prisen ned, låses den på det nye, lave nivået, og blir der helt fram til nyttår. Du betaler aldri mer enn hva vi har lovet. Hva betyr KIWI Prislås for deg? KIWI Prislås betyr at du kan planlegge hverdagen uten overraskelser når du kommer til kassen. De varene som vi har låst prisen på vil koste det samme, eller mindre, som forrige gang du handlet dem – helt ut året. Baby og barnemat Trygg mat og utstyr til de minste – til priser som ikke overrasker. SMOOTHIE BANAN / JORDBÆR 90 g, Lillego",
+"p": 9.4,
 "src": "prislås"
 },
 {
-"n": "SMOOTHIE FERSKEN / MANGO 90 g, Lillego Pr. kg",
-"p": 104.44,
+"n": "SMOOTHIE FERSKEN / MANGO 90 g, Lillego",
+"p": 9.4,
 "src": "prislås"
 },
 {
-"n": "SMOOTHIE EPLE / GULROT 90 g, Lillego Pr. kg",
-"p": 104.44,
+"n": "SMOOTHIE EPLE / GULROT 90 g, Lillego",
+"p": 9.4,
 "src": "prislås"
 },
 {
-"n": "SMOOTHIE GRESSKAR / GULROT 90 g, Lillego Pr. kg",
-"p": 104.44,
+"n": "SMOOTHIE GRESSKAR / GULROT 90 g, Lillego",
+"p": 9.4,
 "src": "prislås"
 },
 {
-"n": "FRUKT & GRØT PÆRE / MANGO 90 g, Lillego Pr. kg",
-"p": 103.13,
+"n": "FRUKT & GRØT PÆRE / MANGO 90 g, Lillego",
+"p": 9.9,
 "src": "prislås"
 },
 {
-"n": "FULLKORNSGRØT JORDBÆR & BANAN 450 g, Nestle Pr. kg",
-"p": 34.1,
+"n": "FULLKORNSGRØT JORDBÆR & BANAN 450 g, Nestle",
+"p": 69.9,
 "src": "prislås"
 },
 {
-"n": "FULLKORNSGRØT GOD NATT 410 g, Nestle Pr. kg",
+"n": "FULLKORNSGRØT GOD NATT 410 g, Nestle",
+"p": 68.9,
+"src": "prislås"
+},
+{
+"n": "BLEIEPOSER 3x15 stk., Lillego",
+"p": 9.4,
+"src": "prislås"
+},
+{
+"n": "NARRESMOKK 6-16 MND 2 stk., Mam",
+"p": 99.0,
+"src": "prislås"
+},
+{
+"n": "FUKTIG TOALETTPAPIR 42 stk., Libero",
+"p": 24.9,
+"src": "prislås"
+},
+{
+"n": "TØRRE ENGANGSKLUTER 100 stk., Vilje",
+"p": 16.4,
+"src": "prislås"
+},
+{
+"n": "VÅTSERVIETTER 64 stk., Vilje",
+"p": 19.9,
+"src": "prislås"
+},
+{
+"n": "LETTMELK 1 % 1,75 liter, Tine",
 "p": 31.9,
 "src": "prislås"
 },
 {
-"n": "NARRESMOKK 6-16 MND 2 stk., Mam Pr. stk.",
-"p": 49.5,
+"n": "HELMELK 1,75 liter, Tine",
+"p": 35.9,
 "src": "prislås"
 },
 {
-"n": "og drikke Hverdagsmat du handler igjen og igjen – med priser du kan stole på. LETTMELK 1 %",
-"p": 1.75,
+"n": "LETTMELK 1 % 1,75 liter, Q-Meieriene",
+"p": 31.4,
 "src": "prislås"
 },
 {
-"n": "liter, Tine Pr. liter",
-"p": 18.23,
+"n": "HELMELK 1,75 liter, Q-Meieriene",
+"p": 35.9,
 "src": "prislås"
 },
 {
-"n": "HELMELK",
-"p": 1.75,
+"n": "RADLER LEMON 0,33 liter, Hansa Borg",
+"p": 7.9,
 "src": "prislås"
 },
 {
-"n": "LETTMELK 1 %",
-"p": 1.75,
+"n": "RADLER LEMON 4PK 4x0,33 liter, Hansa Borg",
+"p": 31.6,
 "src": "prislås"
 },
 {
-"n": "liter, Q-Meieriene Pr. liter",
-"p": 17.94,
+"n": "RADLER MANGO / PASJON 0,33 liter, Ringnes",
+"p": 9.9,
 "src": "prislås"
 },
 {
-"n": "liter, Hansa Borg Pr. liter",
-"p": 23.94,
+"n": "RADLER MANGO / PASJON 6PK 6x0,33 liter, Ringnes",
+"p": 59.4,
 "src": "prislås"
 },
 {
-"n": "liter, Ringnes Pr. liter",
-"p": 30.0,
+"n": "FUN LIGHT BRINGEBÆR 0,8 liter",
+"p": 20.0,
 "src": "prislås"
 },
 {
-"n": "JORDBÆR YOGHURT 70 g, Danonino Pr. kg",
-"p": 125.71,
+"n": "FUN LIGHT ICE TEA 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "GORBYS PIROG 140 g, Gorbys Pr. kg",
-"p": 106.43,
+"n": "FUN LIGHT SKOGSBÆR 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "GORBYS PIROG KYLLING & KEBAB 140 g, Gorbys Pr. kg",
-"p": 106.43,
+"n": "FUN LIGHT SOLBÆR 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "SELTIN 90 g, Seltin Pr. kg",
-"p": 332.22,
+"n": "FUN LIGHT PÆRE 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "CEYLON KANEL 18 g, økologisk, Helios 35 90 URTESALT 152 g, Herbamare Pr. kg",
-"p": 479.2,
+"n": "FUN LIGHT HUSHOLDNINGSSAFT 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "liter, sportscap Pr. liter",
-"p": 30.15,
+"n": "FUN LIGHT APPELSIN 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "ØTESAUS Toro 6 90 PEPPERSAUS Toro 7 90 KJØTTKAKESAUS Toro 6 50 SPAGHETTISAUS Toro Pr. liter",
-"p": 31.75,
+"n": "FUN LIGHT FRUKTFEST 0,8 liter",
+"p": 24.9,
 "src": "prislås"
 },
 {
-"n": "KJØTTDEIGSAUS Toro Pr. liter",
-"p": 31.75,
+"n": "YOGHURT VANILJE 70 g, Danonino",
+"p": 8.8,
 "src": "prislås"
 },
 {
-"n": "BEARNAISESAUS Toro Pr. liter",
-"p": 23.0,
+"n": "JORDBÆR YOGHURT 70 g, Danonino",
+"p": 8.8,
 "src": "prislås"
 },
 {
-"n": "KYLLINGSAUS KREMET Toro Pr. liter",
-"p": 25.67,
+"n": "GORBYS PIROG 140 g, Gorbys",
+"p": 14.9,
 "src": "prislås"
 },
 {
-"n": "TØRRSHAMPOO 200 ml, Batiste Pr. liter",
-"p": 199.5,
+"n": "GORBYS PIROG KYLLING & KEBAB 140 g, Gorbys",
+"p": 14.9,
 "src": "prislås"
 },
 {
-"n": "DEO STICK ORIGINAL 50 ml, Dove Pr. liter",
-"p": 598.0,
+"n": "SELTIN 90 g, Seltin",
+"p": 29.9,
 "src": "prislås"
 },
 {
-"n": "HÅNDSÅPE NO1 SEA SALT 500 ml, Chiron Pr. liter",
-"p": 59.8,
+"n": "CEYLON KANEL 18 g, økologisk, Helios 35 90 URTESALT 152 g, Herbamare",
+"p": 59.9,
 "src": "prislås"
 },
 {
-"n": "HÅNDSÅPE NO3 LOVE RITUAL 500 ml, Chiron Pr. liter",
-"p": 59.8,
+"n": "RAPSOLJE 1 liter, Eldorado Pr.liter 29 90 ISKLAR STILLVANN 0,66 liter, sportscap",
+"p": 19.9,
 "src": "prislås"
 },
 {
-"n": "SHOWERGEL 2 IN 1 300 ml, Mevolution Pr. liter",
-"p": 59.67,
+"n": "ISKLAR STILLVANN 0,5 liter",
+"p": 15.9,
 "src": "prislås"
 },
 {
-"n": "PLASTER AQUARESIST 22 stk., Salvequick Pr. stk.",
-"p": 1.36,
+"n": "BRUN SAUS U / LØK Toro 6 90 FLØTESAUS Toro 6 90 PEPPERSAUS Toro 7 90 KJØTTKAKESAUS Toro 6 50 SPAGHETTISAUS Toro",
+"p": 12.7,
 "src": "prislås"
 },
 {
-"n": "TEKSTILPLASTER 75 cm, Salvequick Pr. m",
-"p": 39.33,
+"n": "KJØTTDEIGSAUS Toro",
+"p": 12.7,
 "src": "prislås"
 },
 {
-"n": "EYE MAKEUP REMOVER 125 ml, Nivea Pr. liter",
-"p": 143.2,
+"n": "BEARNAISESAUS Toro",
+"p": 6.9,
 "src": "prislås"
 },
 {
-"n": "APOBASE OILY CREAM 200 g, Apobase Pr. kg",
-"p": 249.5,
+"n": "KYLLINGSAUS KREMET Toro",
+"p": 7.7,
 "src": "prislås"
 },
 {
-"n": "er for å holde hjemmet i orden, til låste priser ut året. STORE TELYS 6 stk., Unik Pr. stk.",
-"p": 2.98,
+"n": "TANNKREM GENTLE WHITENING 75 ml, Sensodyne",
+"p": 23.9,
 "src": "prislås"
 },
 {
-"n": "HVITE TELYS 50 stk., Unik Pr. stk.",
-"p": 1.2,
+"n": "TØRRSHAMPOO 200 ml, Batiste",
+"p": 39.9,
 "src": "prislås"
 },
 {
-"n": "FYRSTIKKER 8-pk., Nitedals Pr. stk.",
-"p": 2.49,
+"n": "DEO STICK ORIGINAL 50 ml, Dove",
+"p": 29.9,
 "src": "prislås"
 },
 {
-"n": "PÆRE CLASSIC 11W E14 Osram Pr. stk. 29 90 BATTERI POWER AA / AAA 10-pk., Energizer Pr. stk.",
-"p": 5.99,
+"n": "HÅNDSÅPE NO1 SEA SALT 500 ml, Chiron",
+"p": 29.9,
 "src": "prislås"
 },
 {
-"n": "BATTERI AA / AAA 16 stk., Energizer Pr. stk.",
-"p": 4.37,
+"n": "HÅNDSÅPE NO3 LOVE RITUAL 500 ml, Chiron",
+"p": 29.9,
 "src": "prislås"
 },
 {
-"n": "BAKEPAPIR 8 m, Vilje Pr. m",
-"p": 1.61,
+"n": "SHOWERGEL 2 IN 1 300 ml, Mevolution",
+"p": 17.9,
 "src": "prislås"
 },
 {
-"n": "TØRKERULL PEPPA GRIS 1 rull Pr. 100m",
-"p": 121.75,
+"n": "PLASTER AQUARESIST 22 stk., Salvequick",
+"p": 29.9,
 "src": "prislås"
 },
 {
-"n": "OMO LUKTFJERNINGSSPRAY 150 ml, Omo Pr. liter",
-"p": 399.33,
+"n": "TEKSTILPLASTER 75 cm, Salvequick",
+"p": 29.5,
 "src": "prislås"
 },
 {
-"n": "k. 15 90 KJØKKENHÅNDKLE 1 stk., mikrofiber, Unik 24 90 KOVOLUTTER C6 25 stk., Unik Pr. stk.",
-"p": 1.08,
+"n": "EYE MAKEUP REMOVER 125 ml, Nivea",
+"p": 17.9,
 "src": "prislås"
 },
 {
-"n": "BLYANTER M / SPISSER 3-pk., Unik Pr. stk.",
-"p": 4.3,
+"n": "APOBASE OILY CREAM 200 g, Apobase",
+"p": 49.9,
 "src": "prislås"
 },
 {
-"n": "Dyr Det du trenger til familiens firbente. TYGGKNUTE 95 g, Dogman Pr. kg",
-"p": 314.74,
+"n": "KLØVER VASELIN 40 g 34 90 Husholdning og kjøkken Alt du trenger for å holde hjemmet i orden, til låste priser ut året. STORE TELYS 6 stk., Unik",
+"p": 17.9,
 "src": "prislås"
 },
 {
-"n": "TORFE & LAKS 365 g, Fauna Pr. kg 365 21 90 KATTESAND LAVENDEL 6 liter, Clever Cat Pr. liter",
-"p": 21.5,
+"n": "HVITE TELYS 50 stk., Unik",
+"p": 59.9,
 "src": "prislås"
 },
 {
-"n": "å bekymre deg for prissjokk på kjente produkter. MEN CLAY MOULDING 80 ml, Define Pr. liter",
-"p": 561.25,
+"n": "FYRSTIKKER 8-pk., Nitedals",
+"p": 19.9,
 "src": "prislås"
 },
 {
-"n": "MEN MUD SOFT 80 ml, Define Pr. liter",
-"p": 561.25,
+"n": "LYSPÆRE CLASSIC 11W E14 Osram Pr. stk. 29 90 BATTERI POWER AA / AAA 10-pk., Energizer",
+"p": 59.9,
 "src": "prislås"
 },
 {
-"n": "BARBERHØVEL MISS SOLEIL 4 stk., Bic Pr. stk.",
-"p": 9.97,
+"n": "BATTERI AA / AAA 16 stk., Energizer",
+"p": 69.9,
 "src": "prislås"
 },
 {
-"n": "king Gjær og alt du trenger for å bake – til prislåste priser. FERSK GJÆR 50 g, Idun Pr. kg",
-"p": 104.0,
+"n": "BAKEPAPIR 8 m, Vilje",
+"p": 12.9,
 "src": "prislås"
 },
 {
-"n": "FERSK GJÆR SØT 50 g, Idun Pr. kg",
-"p": 108.0,
+"n": "BAKEARK 18 ark, Vilje",
+"p": 12.9,
+"src": "prislås"
+},
+{
+"n": "PLASTFOLIE 100 m, First Price",
+"p": 24.9,
+"src": "prislås"
+},
+{
+"n": "BRØDPOSER 6L 65 stk., Unik",
+"p": 18.9,
+"src": "prislås"
+},
+{
+"n": "SERVIETTER HVITE 50 stk., Unik",
+"p": 25.4,
+"src": "prislås"
+},
+{
+"n": "TØRKERULL PEPPA GRIS 1 rull Pr. 100m 121,75 59 90 OMO LUKTFJERNINGSSPRAY 150 ml, Omo",
+"p": 59.9,
+"src": "prislås"
+},
+{
+"n": "GUMMIHANSKER M/L, Unik Pr. stk. 15 90 KJØKKENHÅNDKLE 1 stk., mikrofiber, Unik 24 90 KOVOLUTTER C6 25 stk., Unik",
+"p": 26.9,
+"src": "prislås"
+},
+{
+"n": "BLYANTER M / SPISSER 3-pk., Unik",
+"p": 12.9,
+"src": "prislås"
+},
+{
+"n": "TYGGKNUTE 95 g, Dogman",
+"p": 29.9,
+"src": "prislås"
+},
+{
+"n": "TYGGEPINNER KYLLING 6 stk., Dogman",
+"p": 39.9,
+"src": "prislås"
+},
+{
+"n": "HUNDEPOSER 60 stk., Dogman",
+"p": 24.9,
+"src": "prislås"
+},
+{
+"n": "VÅTFOR HUND STORFE & LAKS 365 g, Fauna",
+"p": 21.9,
+"src": "prislås"
+},
+{
+"n": "KATTESAND LAVENDEL 6 liter, Clever Cat",
+"p": 129.0,
+"src": "prislås"
+},
+{
+"n": "MEN CLAY MOULDING 80 ml, Define",
+"p": 44.9,
+"src": "prislås"
+},
+{
+"n": "MEN MUD SOFT 80 ml, Define",
+"p": 44.9,
+"src": "prislås"
+},
+{
+"n": "BARBERHØVEL MISS SOLEIL 4 stk., Bic",
+"p": 39.9,
+"src": "prislås"
+},
+{
+"n": "FERSK GJÆR 50 g, Idun",
+"p": 5.2,
+"src": "prislås"
+},
+{
+"n": "FERSK GJÆR SØT 50 g, Idun",
+"p": 5.4,
 "src": "prislås"
 },
 {
