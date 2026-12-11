@@ -77,7 +77,8 @@ def main():
             if not h.startswith(('tom:', 'feil:')):
                 BAD.add(h)
             for e in v:
-                os.remove(f'thumbs/{e}.webp')
+                if os.path.exists(f'thumbs/{e}.webp'):
+                    os.remove(f'thumbs/{e}.webp')
                 redo.add(e)
         stats[f'fjernet runde {rnd + 1}'] = len(redo)
         with cf.ThreadPoolExecutor(16) as ex:
