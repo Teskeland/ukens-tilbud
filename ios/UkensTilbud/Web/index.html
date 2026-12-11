@@ -1202,12 +1202,29 @@ function loadAll(){if(ALL||allState==='loading')return;allState='loading';
     {const m=new Map();for(const o of ALL){const k=o.n.toLowerCase().replace(/\s+/g,' ').trim()+'|'+o.pak;const h=m.get(k);if(!h){m.set(k,o);continue}o.ps.forEach(x=>{const y=h.ps.find(z=>z[0]===x[0]);if(!y)h.ps.push(x);else if(x[1]<y[1]){y[1]=x[1];y[2]=x[2]}});if(!h.img&&o.img)h.img=o.img;h.alt=(h.alt||[]).concat(o.e)}ALL=[...m.values()]}
     allState='ok';if(mode==='alle')renderGrid()}).catch(()=>{allState='err';if(mode==='alle')renderGrid()})}
 const ageTxt=a=>a<=0?'i dag':a===1?'i går':a<14?`for ${a} dager siden`:a<60?`for ${Math.round(a/7)} uker siden`:`for ${Math.round(a/30)} mnd siden`;
+// priser fra egne kvitteringer (REMA, KIWI, Extra m.fl.): kobles til varer i «Alle varer», ellers egne rader
+let RC=null,RCkey='';
+function rcIndex(){const key=trips.length+':'+(trips.reduce((a,t)=>a+(t.items||[]).length,0))+':'+ALL.length;if(RC&&RCkey===key)return RC;RCkey=key;RC={map:{},extra:[]};
+  const W=t=>String(t).toLowerCase().replace(/[^a-z0-9æøåäöé]+/g,' ').split(' ').filter(w=>w.length>=3&&!/^\d/.test(w));
+  const PC=t=>new Set((String(t).match(/\d+(?:[.,]\d+)?\s*%/g)||[]).map(v=>parseFloat(v.replace(',','.'))));
+  const N=t=>new Set((String(t).match(/\d+(?:[.,]\d+)?/g)||[]).map(v=>+v.replace(',','.')));
+  if(!ALL._w){ALL.forEach(o=>{o._w=new Set(W(o.n+' '+o.br));o._n=N(o.n+' '+o.pak);o._p=PC(o.n)});ALL._w=1}
+  const now=Date.now(),seen={};
+  [...trips].filter(t=>STORES[t.s]&&!SE_STORES.includes(t.s)).sort((a,b)=>a.d.localeCompare(b.d)||a.t-b.t).forEach(t=>(t.items||[]).forEach(x=>{
+    const p=x.p/(x.q||1);if(!(p>0)||/pant|rabatt|bonus|sum|total/i.test(x.n))return;const w=W(x.n);if(!w.length)return;const rn=N(x.n),rp=PC(x.n);
+    let best=null,bs=0;for(const o of ALL){if(rn.size&&o._n.size&&![...rn].some(v=>o._n.has(v)))continue;if(rp.size&&o._p.size&&![...rp].some(v=>o._p.has(v)))continue;let h=0;for(const v of w)if(o._w.has(v)||[...o._w].some(z=>z.length>=5&&v.length>=5&&(z.startsWith(v)||v.startsWith(z))))h++;const sc=h/w.length;if(h>=Math.min(2,w.length)&&sc>bs){bs=sc;best=o}}
+    const age=Math.max(0,Math.round((now-new Date(t.d).getTime())/864e5));
+    if(best&&bs>=.6){(RC.map[best.e]=RC.map[best.e]||{})[t.s]={p,a:age,d:t.d}}
+    else{const k=x.n.toLowerCase().replace(/\s+/g,' ').trim();const nm=x.n.charAt(0).toUpperCase()+x.n.slice(1).toLowerCase();const o=seen[k]||(seen[k]={e:'r-'+k,n:nm,br:'',pak:'',img:'',cat:'',c:'torr',ps:[],rcOnly:1});o.low=k;o.a=aisle(o);o.ps=o.ps.filter(z=>z[0]!==t.s);o.ps.push([t.s,p,age]);o.rd=t.d}}));
+  RC.extra=Object.values(seen);return RC}
 function allRows(){
-  const S=myStores().length?myStores():on.filter(s=>!SE_STORES.includes(s));
+  const S=myStores().length?myStores():on.filter(s=>!SE_STORES.includes(s));const rc=rcIndex();
   const offers={};items.forEach(i=>{if(i.ean&&!isSE(i)&&!i.x&&S.includes(i.s))(offers[i.ean]=offers[i.ean]||[]).push(i)});
   const words=q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const out=[];for(const o of ALL){if(words.length?!words.every(w=>o.low.includes(w)):(aSel&&o.a!==aSel))continue;
+  const out=[];for(const o of ALL.concat(rc.extra)){if(words.length?!words.every(w=>o.low.includes(w)):(aSel&&o.a!==aSel))continue;
     const by={};o.ps.forEach(([s,p,a])=>{if(S.includes(s)&&(!by[s]||p<by[s].p))by[s]={s,p,a}});
+    if(o.rcOnly)Object.keys(by).forEach(s=>{by[s].rc=1;by[s].d=o.rd});
+    Object.entries(rc.map[o.e]||{}).forEach(([s,r])=>{if(S.includes(s)&&(!by[s]||by[s].a>r.a))by[s]={s,p:r.p,a:r.a,rc:1,d:r.d}});
     [o.e,...(o.alt||[])].flatMap(e=>offers[e]||[]).forEach(i=>{if(!by[i.s]||i.p<=by[i.s].p)by[i.s]={s:i.s,p:i.p,a:0,off:i}});
     const ps=Object.values(by).sort((x,y)=>x.p-y.p||(homes.includes(y.s)-homes.includes(x.s)));if(ps.length)out.push({o,ps})}
   const sv=r=>r.ps[1]?r.ps[1].p-r.ps[0].p:0,hm=r=>homes.includes(r.ps[0].s)?0:1;
@@ -1233,16 +1250,16 @@ function renderAll(){
     ${b.off?`<p class="until">Tilbud${until(b.off)?' '+until(b.off):''}</p>`:''}
     ${nx?`<p class="cost save">${kr(nx.p-b.p)} kr billigere enn <b>${esc(STORES[nx.s][0])}</b> <small>(${kr(nx.p)},-)</small></p>`:''}
     ${tie.length>1?`<p class="cost">Samme pris hos ${andList(tie.filter(s=>s!==b.s).map(s=>'<b>'+STORES[s][0]+'</b>'))}</p>`:''}
-    ${b.off?'':`<p class="lastp"><small>Pris sjekket ${ageTxt(b.a)}${b.a>30?' – kan ha endret seg':''} · kassal.app</small></p>`}
+    ${b.off?'':b.rc?`<p class="lastp"><small>Fra kvitteringen din ${fmtD(b.d)}${b.a>60?' – kan ha endret seg':''}</small></p>`:`<p class="lastp"><small>Pris sjekket ${ageTxt(b.a)}${b.a>30?' – kan ha endret seg':''} · ${b.s==='kiwi'&&b.a===0?'kiwi.no':'kassal.app'}</small></p>`}
     <div class="price"><span class="tag">${Math.abs(b.p-Math.round(b.p))<0.005?Math.round(b.p):kr(b.p)},-</span>${b.off&&b.off.b?`<span class="was">før ${kr(b.off.b)}</span>`:''}</div>
-    <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')
+    <button class="add" ${b.off?`data-id="${esc(id)}"`:`data-xadd="${esc(o.e)}|${b.s}|${b.p}"`} aria-pressed="${inL}">${inL?'✓ På handlelista':'+ Legg i handlelista'}</button></article>`}).join('')
     +(R.length>allShown?`<button class="more" data-more="1">Vis flere (${(R.length-allShown).toLocaleString('nb-NO')} til)</button>`:'')
     +`<p class="ghint" style="font-size:13px;opacity:.7;margin:4px 0 0">Ordinære priser fra kassal.app${ALLT?', oppdatert '+fmtD(ALLT.slice(0,10)):''}. Tilbud fra kundeavisene går foran.</p>`;
 }
 function renderMode(){document.querySelectorAll('#mode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));$('q').placeholder=mode==='alle'?'Søk i alle varer, f.eks. lettmelk':'Søk, f.eks. Evergood';$('q').setAttribute('aria-label',mode==='alle'?'Søk i alle varer':'Søk i tilbud')}
-function addExtra(e,s){const o=ALL&&ALL.find(x=>x.e===e);const id='x-'+e+'-'+s;
-  if(list.includes(id)){list=list.filter(x=>x!==id)}else{if(!o)return;const pr=o.ps.find(x=>x[0]===s);if(!pr)return;
-    if(!items.some(i=>i.id===id)){const it={id,s,c:o.c,n:o.n,p:pr[1],b:0,note:'',ean:e,pak:o.pak,txt:'',ill:false,img:o.img,x:1,k:'e'+e};items.push(it);EXTRA=[...EXTRA.filter(x=>x.id!==id),it]}
+function addExtra(e,s,pp){const o=ALL&&ALL.concat(rcIndex().extra).find(x=>x.e===e);const id='x-'+e+'-'+s;
+  if(list.includes(id)){list=list.filter(x=>x!==id)}else{if(!o)return;const pr=o.ps.find(x=>x[0]===s);const price=pp>0?pp:pr&&pr[1];if(!(price>0))return;
+    if(!items.some(i=>i.id===id)){const it={id,s,c:o.c,n:o.n,p:price,b:0,note:'',ean:/^\d{8,}$/.test(e)?e:'',pak:o.pak,txt:'',ill:false,img:o.img,x:1,k:'e'+e};items.push(it);EXTRA=[...EXTRA.filter(x=>x.id!==id),it]}
     list=[...list,id]}
   EXTRA=EXTRA.filter(x=>list.includes(x.id));save('tb-extra',EXTRA);save('tb-list',list);renderGrid();renderList();renderSugg()}
 // avdelinger i den rekkefølgen man vanligvis går gjennom en matbutikk
@@ -1450,7 +1467,7 @@ $('grid').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if
   const ga=e.target.closest('[data-goall]');if(ga){mode='alle';save('tb-mode',mode);allShown=60;renderMode();renderBar();renderGrid();return}
   const mo=e.target.closest('[data-more]');if(mo){allShown+=60;renderGrid();return}
   const ac=e.target.closest('[data-a]');if(ac){aSel=+ac.dataset.a;allShown=60;renderGrid();return}
-  const xa=e.target.closest('[data-xadd]');if(xa){const [ee,ss]=xa.dataset.xadd.split('|');addExtra(ee,ss);return}
+  const xa=e.target.closest('[data-xadd]');if(xa){const [ee,ss,pp]=xa.dataset.xadd.split('|');addExtra(ee,ss,+pp);return}
   const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;list=list.includes(id)?list.filter(x=>x!==id):[...list,id];save('tb-list',list);renderGrid();renderList();renderSugg()});
 $('dtog').addEventListener('click',()=>{location.hash='handleliste'});
 $('back').addEventListener('click',()=>{location.hash=''});
