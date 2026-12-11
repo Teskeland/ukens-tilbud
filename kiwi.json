@@ -1,0 +1,364 @@
+{
+"t": "2026-12-11T11:07+00:00",
+"info": {
+"prislås": "51 varer (tekst, 347489 tegn)",
+"prissjekk": "20 varer (tabell, 175036 tegn)"
+},
+"rows": [
+{
+"n": "l de minste – til priser som ikke overrasker. SMOOTHIE BANAN / JORDBÆR 90 g, Lillego Pr. kg",
+"p": 104.44,
+"src": "prislås"
+},
+{
+"n": "SMOOTHIE FERSKEN / MANGO 90 g, Lillego Pr. kg",
+"p": 104.44,
+"src": "prislås"
+},
+{
+"n": "SMOOTHIE EPLE / GULROT 90 g, Lillego Pr. kg",
+"p": 104.44,
+"src": "prislås"
+},
+{
+"n": "SMOOTHIE GRESSKAR / GULROT 90 g, Lillego Pr. kg",
+"p": 104.44,
+"src": "prislås"
+},
+{
+"n": "FRUKT & GRØT PÆRE / MANGO 90 g, Lillego Pr. kg",
+"p": 103.13,
+"src": "prislås"
+},
+{
+"n": "FULLKORNSGRØT JORDBÆR & BANAN 450 g, Nestle Pr. kg",
+"p": 34.1,
+"src": "prislås"
+},
+{
+"n": "FULLKORNSGRØT GOD NATT 410 g, Nestle Pr. kg",
+"p": 31.9,
+"src": "prislås"
+},
+{
+"n": "NARRESMOKK 6-16 MND 2 stk., Mam Pr. stk.",
+"p": 49.5,
+"src": "prislås"
+},
+{
+"n": "og drikke Hverdagsmat du handler igjen og igjen – med priser du kan stole på. LETTMELK 1 %",
+"p": 1.75,
+"src": "prislås"
+},
+{
+"n": "liter, Tine Pr. liter",
+"p": 18.23,
+"src": "prislås"
+},
+{
+"n": "HELMELK",
+"p": 1.75,
+"src": "prislås"
+},
+{
+"n": "LETTMELK 1 %",
+"p": 1.75,
+"src": "prislås"
+},
+{
+"n": "liter, Q-Meieriene Pr. liter",
+"p": 17.94,
+"src": "prislås"
+},
+{
+"n": "liter, Hansa Borg Pr. liter",
+"p": 23.94,
+"src": "prislås"
+},
+{
+"n": "liter, Ringnes Pr. liter",
+"p": 30.0,
+"src": "prislås"
+},
+{
+"n": "JORDBÆR YOGHURT 70 g, Danonino Pr. kg",
+"p": 125.71,
+"src": "prislås"
+},
+{
+"n": "GORBYS PIROG 140 g, Gorbys Pr. kg",
+"p": 106.43,
+"src": "prislås"
+},
+{
+"n": "GORBYS PIROG KYLLING & KEBAB 140 g, Gorbys Pr. kg",
+"p": 106.43,
+"src": "prislås"
+},
+{
+"n": "SELTIN 90 g, Seltin Pr. kg",
+"p": 332.22,
+"src": "prislås"
+},
+{
+"n": "CEYLON KANEL 18 g, økologisk, Helios 35 90 URTESALT 152 g, Herbamare Pr. kg",
+"p": 479.2,
+"src": "prislås"
+},
+{
+"n": "liter, sportscap Pr. liter",
+"p": 30.15,
+"src": "prislås"
+},
+{
+"n": "ØTESAUS Toro 6 90 PEPPERSAUS Toro 7 90 KJØTTKAKESAUS Toro 6 50 SPAGHETTISAUS Toro Pr. liter",
+"p": 31.75,
+"src": "prislås"
+},
+{
+"n": "KJØTTDEIGSAUS Toro Pr. liter",
+"p": 31.75,
+"src": "prislås"
+},
+{
+"n": "BEARNAISESAUS Toro Pr. liter",
+"p": 23.0,
+"src": "prislås"
+},
+{
+"n": "KYLLINGSAUS KREMET Toro Pr. liter",
+"p": 25.67,
+"src": "prislås"
+},
+{
+"n": "TØRRSHAMPOO 200 ml, Batiste Pr. liter",
+"p": 199.5,
+"src": "prislås"
+},
+{
+"n": "DEO STICK ORIGINAL 50 ml, Dove Pr. liter",
+"p": 598.0,
+"src": "prislås"
+},
+{
+"n": "HÅNDSÅPE NO1 SEA SALT 500 ml, Chiron Pr. liter",
+"p": 59.8,
+"src": "prislås"
+},
+{
+"n": "HÅNDSÅPE NO3 LOVE RITUAL 500 ml, Chiron Pr. liter",
+"p": 59.8,
+"src": "prislås"
+},
+{
+"n": "SHOWERGEL 2 IN 1 300 ml, Mevolution Pr. liter",
+"p": 59.67,
+"src": "prislås"
+},
+{
+"n": "PLASTER AQUARESIST 22 stk., Salvequick Pr. stk.",
+"p": 1.36,
+"src": "prislås"
+},
+{
+"n": "TEKSTILPLASTER 75 cm, Salvequick Pr. m",
+"p": 39.33,
+"src": "prislås"
+},
+{
+"n": "EYE MAKEUP REMOVER 125 ml, Nivea Pr. liter",
+"p": 143.2,
+"src": "prislås"
+},
+{
+"n": "APOBASE OILY CREAM 200 g, Apobase Pr. kg",
+"p": 249.5,
+"src": "prislås"
+},
+{
+"n": "er for å holde hjemmet i orden, til låste priser ut året. STORE TELYS 6 stk., Unik Pr. stk.",
+"p": 2.98,
+"src": "prislås"
+},
+{
+"n": "HVITE TELYS 50 stk., Unik Pr. stk.",
+"p": 1.2,
+"src": "prislås"
+},
+{
+"n": "FYRSTIKKER 8-pk., Nitedals Pr. stk.",
+"p": 2.49,
+"src": "prislås"
+},
+{
+"n": "PÆRE CLASSIC 11W E14 Osram Pr. stk. 29 90 BATTERI POWER AA / AAA 10-pk., Energizer Pr. stk.",
+"p": 5.99,
+"src": "prislås"
+},
+{
+"n": "BATTERI AA / AAA 16 stk., Energizer Pr. stk.",
+"p": 4.37,
+"src": "prislås"
+},
+{
+"n": "BAKEPAPIR 8 m, Vilje Pr. m",
+"p": 1.61,
+"src": "prislås"
+},
+{
+"n": "TØRKERULL PEPPA GRIS 1 rull Pr. 100m",
+"p": 121.75,
+"src": "prislås"
+},
+{
+"n": "OMO LUKTFJERNINGSSPRAY 150 ml, Omo Pr. liter",
+"p": 399.33,
+"src": "prislås"
+},
+{
+"n": "k. 15 90 KJØKKENHÅNDKLE 1 stk., mikrofiber, Unik 24 90 KOVOLUTTER C6 25 stk., Unik Pr. stk.",
+"p": 1.08,
+"src": "prislås"
+},
+{
+"n": "BLYANTER M / SPISSER 3-pk., Unik Pr. stk.",
+"p": 4.3,
+"src": "prislås"
+},
+{
+"n": "Dyr Det du trenger til familiens firbente. TYGGKNUTE 95 g, Dogman Pr. kg",
+"p": 314.74,
+"src": "prislås"
+},
+{
+"n": "TORFE & LAKS 365 g, Fauna Pr. kg 365 21 90 KATTESAND LAVENDEL 6 liter, Clever Cat Pr. liter",
+"p": 21.5,
+"src": "prislås"
+},
+{
+"n": "å bekymre deg for prissjokk på kjente produkter. MEN CLAY MOULDING 80 ml, Define Pr. liter",
+"p": 561.25,
+"src": "prislås"
+},
+{
+"n": "MEN MUD SOFT 80 ml, Define Pr. liter",
+"p": 561.25,
+"src": "prislås"
+},
+{
+"n": "BARBERHØVEL MISS SOLEIL 4 stk., Bic Pr. stk.",
+"p": 9.97,
+"src": "prislås"
+},
+{
+"n": "king Gjær og alt du trenger for å bake – til prislåste priser. FERSK GJÆR 50 g, Idun Pr. kg",
+"p": 104.0,
+"src": "prislås"
+},
+{
+"n": "FERSK GJÆR SØT 50 g, Idun Pr. kg",
+"p": 108.0,
+"src": "prislås"
+},
+{
+"n": "POMMES FRITES 1,2KG FIRST PRICE",
+"p": 23.9,
+"src": "prissjekk"
+},
+{
+"n": "LAPSKAUSBLANDING 800G FIRST PRICE",
+"p": 14.9,
+"src": "prissjekk"
+},
+{
+"n": "GRØNNSAKSBLANDING AMERIKANSK 800G FIRST",
+"p": 14.3,
+"src": "prissjekk"
+},
+{
+"n": "BROKKOLIBLANDING 500G FIRST PRICE",
+"p": 15.9,
+"src": "prissjekk"
+},
+{
+"n": "ERTER 350G FIRST PRICE",
+"p": 8.9,
+"src": "prissjekk"
+},
+{
+"n": "ASPARGESBØNNER 300G ELDORADO",
+"p": 11.9,
+"src": "prissjekk"
+},
+{
+"n": "SELSKAPSERTER 250G ELDORADO",
+"p": 11.9,
+"src": "prissjekk"
+},
+{
+"n": "BROKKOLITOPPER 450G ELDORADO",
+"p": 12.9,
+"src": "prissjekk"
+},
+{
+"n": "POTETBÅTER M/SKALL EXPRESS 600G ELDORADO",
+"p": 20.9,
+"src": "prissjekk"
+},
+{
+"n": "FISKEKAKER HJERTE 660G FISKEMANNEN",
+"p": 56.4,
+"src": "prissjekk"
+},
+{
+"n": "STRANDASKINKE RENSKÅRET 120G",
+"p": 79.9,
+"src": "prissjekk"
+},
+{
+"n": "STRANDASKINKE 135G STRANDA",
+"p": 79.9,
+"src": "prissjekk"
+},
+{
+"n": "APPELSINER KG LØS",
+"p": 19.9,
+"src": "prissjekk"
+},
+{
+"n": "AVOCADO 2PK MODEN SEASON",
+"p": 29.9,
+"src": "prissjekk"
+},
+{
+"n": "SALAT CRISPISALAT 150G FLOW",
+"p": 24.9,
+"src": "prissjekk"
+},
+{
+"n": "PAPRIKA RØD SØT/SPISS 300G",
+"p": 24.9,
+"src": "prissjekk"
+},
+{
+"n": "DRUER BEGER RØDE 500G",
+"p": 34.9,
+"src": "prissjekk"
+},
+{
+"n": "BRINGEBÆR CEVITA 125G",
+"p": 29.9,
+"src": "prissjekk"
+},
+{
+"n": "BROKKOLINI 200G PK",
+"p": 29.9,
+"src": "prissjekk"
+},
+{
+"n": "ANANAS STK BENDIT",
+"p": 24.9,
+"src": "prissjekk"
+}
+]
+}

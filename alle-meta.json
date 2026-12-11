@@ -1,9 +1,9 @@
 {
- "t": "2026-12-10T22:38+00:00",
+ "t": "2026-12-11T11:07+00:00",
  "done": true,
- "calls": 266,
- "pages": 130,
- "products_with_prices": 3198,
+ "calls": 493,
+ "pages": 40,
+ "products_with_prices": 4647,
  "stores": [
   "bunnpris",
   "europris",
@@ -15,30 +15,24 @@
   "spar"
  ],
  "store_prices_seen": {
-  "spar": 1170,
-  "joker": 667,
-  "meny": 1896,
-  "oda": 479,
-  "europris": 221,
-  "bunnpris": 279,
-  "kiwi": 41,
-  "holdbart": 461
+  "spar": 1834,
+  "meny": 2807,
+  "oda": 1094,
+  "joker": 1072,
+  "bunnpris": 610,
+  "europris": 360,
+  "kiwi": 69,
+  "holdbart": 472
  },
  "unknown_stores": {
-  "FUDI": 3327,
-  "Havaristen": 203,
-  "Engrosnett": 59,
+  "Engrosnett": 358,
+  "FUDI": 3417,
+  "Havaristen": 226,
   "FastCandy.no": 32
  },
  "errors": [
-  "OFF https://world.openfoodfacts.org/api/v2/search?countries_tags side 1: HTTP 503",
-  "OFF https://world.openfoodfacts.org/api/v2/search?countries_tags side 1: HTTP 503",
-  "OFF https://world.openfoodfacts.org/api/v2/search?countries_tags side 1: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 1: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 3: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 3: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 4: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 4: HTTP 503",
-  "OFF https://world.openfoodfacts.org/cgi/search.pl?action=process side 4: HTTP 503"
+  "422 /products?search=i&size=100&exclude_without_ean=1",
+  "422 /products?search=is&size=100&exclude_without_ean=1",
+  "422 /products?search=te&size=100&exclude_without_ean=1"
  ]
 }
