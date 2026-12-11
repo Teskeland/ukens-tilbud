@@ -1,0 +1,26 @@
+name: Open Prices + KIWI inn i alle varer
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 11 * * 1'   # mandag, etter Kassalapp-jobben
+  push:
+    branches: [main]
+    paths: ['scripts/openprices.py', 'scripts/merge_extra.py', '.github/workflows/openprices.yml']
+permissions:
+  contents: write
+concurrency:
+  group: openprices
+  cancel-in-progress: true
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/openprices.py
+      - run: python3 scripts/merge_extra.py
+      - run: |
+          git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"
+          git add openprices.json alle.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Open Prices inn i alle varer"
+          for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0; sleep 5; done

@@ -3,9 +3,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 9 * * 1'   # mandag ca. 10:17 norsk tid, etter at Kassalapp har oppdatert
-  push:
-    branches: [main]
-    paths: ['scripts/kassal.py', '.github/workflows/kassal.yml']
 permissions:
   contents: write
   pages: write

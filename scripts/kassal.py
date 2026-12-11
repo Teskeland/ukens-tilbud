@@ -93,6 +93,45 @@ def words_of(t):
     t = SIZE.sub(' ', (t or '').lower())
     return {w for w in re.split(r'[^a-z0-9æøåé]+', t) if len(w) >= 3 and not w.isdigit()}
 
+def merge_openprices(prods, prices, maxdays=150):
+    """Open Prices (åpne data): ordinære priser fra folks kvitteringer og prislapper, brukt der vi mangler pris for butikken."""
+    try:
+        rows = json.load(open('openprices.json', encoding='utf-8')).get('rows', [])
+    except Exception:
+        return 'ingen openprices.json'
+    today = datetime.date.today()
+    best = {}
+    for r in rows:
+        if r.get('disc'):
+            continue  # tilbudspris, ikke ordinær
+        key = store_key(r.get('shop', ''), '')
+        if not key:
+            continue
+        try:
+            age = (today - datetime.date.fromisoformat(r['d'])).days
+        except Exception:
+            continue
+        if age > maxdays:
+            continue
+        cur = best.get((r['e'], key))
+        if not cur or age < cur[1]:
+            best[(r['e'], key)] = (r, age)
+    added = new = 0
+    for (e, key), (r, age) in best.items():
+        if e not in prods:
+            if not r.get('n'):
+                continue
+            prods[e] = {'n': r['n'], 'b': r.get('b', ''), 'k': r.get('k', ''), 'i': r.get('i', ''), 'c': ''}
+            new += 1
+        cur = prices.setdefault(e, {})
+        if key in cur and cur[key][1] <= age:
+            continue
+        if key in cur and key not in ('rema', 'kiwi', 'extra', 'mega', 'prix', 'obs'):
+            continue  # Kassalapp har ferskere nettpris for denne butikken
+        cur[key] = [round(r['p'], 2), age]
+        added += 1
+    return f'{added} priser lagt til, {new} nye varer'
+
 def merge_kiwi(prods, prices):
     """KIWIs egne prislister (kiwi.json) inn i lista: koble til samme vare når navn og størrelse stemmer, ellers egen rad."""
     try:
@@ -335,6 +374,7 @@ def main():
     json.dump(pool, open('eans.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     kiwi_info = merge_kiwi(prods, prices)
     print('KIWI:', kiwi_info, flush=True)
+    print('Open Prices:', merge_openprices(prods, prices), flush=True)
     n = write(started, prods, prices, unknown, page, done)
     print(f'{calls} kall, {len(pool)} strekkoder, {n} varer med pris, butikker {seen}, ukjente {unknown}, feil {errors[:5]}')
 
