@@ -1293,6 +1293,18 @@ function rcIndex(){const key=trips.length+':'+(trips.reduce((a,t)=>a+(t.items||[
     if(best&&bs>=.6){(RC.map[best.e]=RC.map[best.e]||{})[t.s]={p,a:age,d:t.d}}
     else{const k=x.n.toLowerCase().replace(/\s+/g,' ').trim();const nm=x.n.charAt(0).toUpperCase()+x.n.slice(1).toLowerCase();const o=seen[k]||(seen[k]={e:'r-'+k,n:nm,br:'',pak:'',img:'',cat:'',c:'torr',ps:[],rcOnly:1});o.low=k;o.a=aisle(o);o.ps=o.ps.filter(z=>z[0]!==t.s);o.ps.push([t.s,p,age]);o.rd=t.d}}));
   RC.extra=Object.values(seen);return RC}
+// finn varen fra kvitteringen blant «Alle varer» (samme regler som prisene fra kvitteringer)
+function rcMatch(n){if(!ALL)return null;const W=t=>String(t).toLowerCase().replace(/[^a-z0-9æøåäöé]+/g,' ').split(' ').filter(w=>w.length>=3&&!/^\d/.test(w));
+  const N=t=>new Set((String(t).match(/\d+(?:[.,]\d+)?/g)||[]).map(v=>+v.replace(',','.')));rcIndex();const w=W(n),rn=N(n);if(!w.length)return null;let best=null,bs=0;
+  for(const o of ALL){if(rn.size&&o._n&&o._n.size&&![...rn].some(v=>o._n.has(v)))continue;let h=0;for(const v of w)if(o._w&&(o._w.has(v)||[...o._w].some(z=>z.length>=5&&v.length>=5&&(z.startsWith(v)||v.startsWith(z)))))h++;const sc=h/w.length;if(h>=Math.min(2,w.length)&&sc>bs){bs=sc;best=o}}
+  return bs>=.6?best:null}
+const rcWord=n=>{const t=String(n).replace(/\s+/g,' ').trim().toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)};
+const rcSkip=x=>/%/.test(x.n)||!(x.p>0)||/pant|rabatt|bonus|sum|total/i.test(x.n);
+function rcIn(x){const o=rcMatch(x.n);if(o&&fav.includes('e:'+o.e))return true;const w=rcWord(x.n).toLowerCase();return often.some(v=>v.toLowerCase()===w)}
+function rcToggle(x){if(!ALL)loadAll();const o=rcMatch(x.n),w=rcWord(x.n);
+  if(rcIn(x)){if(o)fav=fav.filter(k=>k!=='e:'+o.e);often=often.filter(v=>v.toLowerCase()!==w.toLowerCase())}
+  else if(o)fav=[...fav,'e:'+o.e];else often=[...often,w];
+  save('tb-fav',fav);save('tb-often',often);renderOften();renderSugg();renderGrid()}
 function ctx(all){const S=(!all&&myStores().length)?myStores():on.filter(s=>!SE_STORES.includes(s));const offers={};items.forEach(i=>{if(i.ean&&!isSE(i)&&!i.x&&S.includes(i.s))(offers[i.ean]=offers[i.ean]||[]).push(i)});return {S,offers,rc:rcIndex()}}
 function rowFor(o,S,offers,rc){const by={};o.ps.forEach(([s,p,a,f])=>{if(S.includes(s)&&(!by[s]||p<by[s].p))by[s]={s,p,a,lop:f==='op'}});
   if(o.rcOnly)Object.keys(by).forEach(s=>{by[s].rc=1;by[s].d=o.rd});
@@ -1537,8 +1549,7 @@ $('caCat').innerHTML='<option value="0">Velg kategori</option>'+AISLES.map((x,k)
 $('caToggle').addEventListener('click',()=>{const b=$('caBody'),open=b.hidden;b.hidden=!open;$('caToggle').setAttribute('aria-expanded',open);$('caToggle').querySelector('.caplus').textContent=open?'−':'+';if(open)$('caName').focus()});
 $('customAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('caName').value,st=$('caStore').value,pr=parseFloat(String($('caPrice').value).replace(/\s/g,'').replace(',','.')),ca=+$('caCat').value||0;
   if(addCustom(n,st,pr,null,ca)){$('caName').value='';$('caPrice').value='';$('caCat').value='0';$('caName').focus()}});
-$('trips').addEventListener('click',e=>{const b=e.target.closest('[data-rcadd]');if(!b)return;e.stopImmediatePropagation();const [tt,k]=b.dataset.rcadd.split('|');const t=trips.find(x=>x.t===+tt);const x=t&&t.items&&t.items[+k];if(!x)return;
-  const id='c-r'+t.t+'-'+k;if(list.includes(id)){list=list.filter(z=>z!==id);save('tb-list',list);renderGrid();renderList();renderSugg()}else addCustom(x.n.charAt(0).toUpperCase()+x.n.slice(1).toLowerCase(),STORES[t.s]?t.s:(myStores()[0]||'kiwi'),x.p/(x.q||1),id);renderBudget()},true);
+$('trips').addEventListener('click',e=>{const b=e.target.closest('[data-rcadd]');if(!b)return;e.stopImmediatePropagation();const [tt,k]=b.dataset.rcadd.split('|');const t=trips.find(x=>x.t===+tt);const x=t&&t.items&&t.items[+k];if(!x||rcSkip(x))return;rcToggle(x);renderBudget()},true);
 function putTrip(t){trips=[...trips.filter(x=>x.t!==t.t),t];save('tb-trips',trips);if(tripCol)tripCol.doc(String(t.t)).set(t).catch(()=>{})}
 function dropTrip(t){trips=trips.filter(x=>x.t!==t);save('tb-trips',trips);if(tripCol)tripCol.doc(String(t)).delete().catch(()=>{})}
 // sist betalte pris per produkt (fra kvitteringer)
@@ -1632,7 +1643,7 @@ function renderBudget(){const T=sorted();
     (prev?`<div class="${d>0?'up':'down'}"><small>Mot forrige gang (${fmtD(prev.d)})</small><b>${d>0?'+':d<0?'−':''}${kr(Math.abs(d))} kr</b><p>${d>0?'Brukte mer enn forrige gang':d<0?'Sparte i forhold til forrige gang':'Samme som forrige gang'}${prev.a?` (${d>0?'+':d<0?'−':''}${Math.round(Math.abs(d)/prev.a*100)} %)`:''}</p></div>`:'<div><small>Mot forrige gang</small><b>–</b><p>Kommer etter neste handletur</p></div>')+
     `<div><small>Brukt i ${['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'][+ym.slice(5)-1]}</small><b>${kr(month)} kr</b><p>Snitt per tur: ${kr(avg)} kr</p></div>`+
     (saved?`<div class="down"><small>Spart på tilbud (fra handlelista)</small><b>${kr(saved)} kr</b><p>Sammenlignet med førpris</p></div>`:'')}
-  $('trips').innerHTML=T.slice().reverse().map(t=>`<li data-ot="${t.t}"><span>${fmtD(t.d)} · ${esc(STORES[t.s]?.[0]||'Annen butikk')}${t.items&&t.items.length?` · ${t.items.length} varer (kvittering)`:''}</span><span>${kr(t.a)} kr</span><button data-dt="${t.t}" aria-label="Slett handletur ${fmtD(t.d)}">✕</button>${openTrip===t.t&&t.items?`<ul class="lines tdet">${t.items.map((x,k)=>{const id='c-r'+t.t+'-'+k;const on=list.includes(id);return `<li><span>${x.q>1?x.q+' × ':''}${esc(x.n)}</span><span>${kr(x.p)} <button class="rcadd" data-rcadd="${t.t}|${k}" aria-pressed="${on}" aria-label="${on?'Fjern fra':'Legg i'} handlelista: ${esc(x.n)}">${on?'✓':'+'}</button></span></li>`}).join('')}<li class="rchint"><span>Trykk + for å legge en vare i handlelista. Varene finnes også i søket under «Alle varer».</span></li></ul>`:''}</li>`).join('')||'<li><span>Ingen ennå.</span></li>';
+  $('trips').innerHTML=T.slice().reverse().map(t=>`<li data-ot="${t.t}"><span>${fmtD(t.d)} · ${esc(STORES[t.s]?.[0]||'Annen butikk')}${t.items&&t.items.length?` · ${t.items.length} varer (kvittering)`:''}</span><span>${kr(t.a)} kr</span><button data-dt="${t.t}" aria-label="Slett handletur ${fmtD(t.d)}">✕</button>${openTrip===t.t&&t.items?`<ul class="lines tdet">${t.items.map((x,k)=>{const sk=rcSkip(x),on=!sk&&rcIn(x);return `<li><span>${x.q>1?x.q+' × ':''}${esc(x.n)}</span><span>${kr(x.p)} ${sk?'<span class="rcadd" style="visibility:hidden"></span>':`<button class="rcadd" data-rcadd="${t.t}|${k}" aria-pressed="${on}" aria-label="${on?'Fjern fra':'Legg i'} forslag til handleliste: ${esc(x.n)}">${on?'✓':'+'}</button>`}</span></li>`}).join('')}<li class="rchint"><span>Trykk + for å legge varen i «Forslag til handleliste». Varene finnes også i søket under «Alle varer».</span></li></ul>`:''}</li>`).join('')||'<li><span>Ingen ennå.</span></li>';
   drawChart();}
 function drawChart(){const s=$('chart');const W=s.clientWidth,H=s.clientHeight;if(!W)return;const T=sorted().slice(-12);
   if(!T.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="15">Diagrammet fylles når dere registrerer handleturer</text>`;return}
@@ -1640,11 +1651,12 @@ function drawChart(){const s=$('chart');const W=s.clientWidth,H=s.clientHeight;i
   const raw=max/3,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);const ticks=[0,1,2,3,4].map(k=>k*step).filter(v=>v<=max);
   let o=ticks.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${yy(v)}" y2="${yy(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${yy(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`).join('');
   T.forEach((t,k)=>{const x=pl+k*bw+bw*.18,w=bw*.64,y=yy(t.a),last=k===T.length-1,prev=T[k-1];const col=last?'var(--red)':'#8a857d';
-    o+=`<rect x="${x}" y="${y}" width="${w}" height="${H-pb-y}" rx="3" fill="${col}"/>`;
+    o+=`<rect data-bt="${t.t}" x="${x}" y="${y}" width="${w}" height="${H-pb-y}" rx="3" fill="${col}" style="cursor:pointer"${openTrip===t.t?' stroke="var(--ink)" stroke-width="2"':''}/>`;
     if(W>=520||last)o+=`<text x="${x+w/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${Math.round(t.a)}</text>`;
     if(W>=520||k%2===T.length%2||last)o+=`<text x="${x+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">${fmtD(t.d)}</text>`;
     if(prev&&W>=520){const d=t.a-prev.a;o+=`<text x="${x+w/2}" y="${H-pb+32}" text-anchor="middle" font-size="11" fill="${d>0?'var(--red)':'#0a7a3a'}">${d>0?'+':'−'}${Math.round(Math.abs(d))}</text>`}});
   s.innerHTML=o}
+$('chart').addEventListener('click',e=>{const r=e.target.closest('[data-bt]');if(!r)return;const t=+r.dataset.bt;openTrip=t;renderBudget();const li=document.querySelector(`#trips [data-ot="${t}"]`);if(li)li.scrollIntoView({behavior:'smooth',block:'start'})});
 const chartRO=new ResizeObserver(()=>{if(document.body.classList.contains('budmode'))drawChart()});chartRO.observe($('fig'));
 function route(){const lm=location.hash==='#handleliste',bm=location.hash==='#budsjett';document.body.classList.toggle('listmode',lm);document.body.classList.toggle('budmode',bm);$('openList').setAttribute('aria-expanded',lm);$('openBudget').setAttribute('aria-expanded',bm);document.querySelectorAll('#tabbar [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===(lm?'handleliste':bm?'budsjett':'')));document.querySelectorAll('#tabbar [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));if(lm){renderOften();renderSugg()}if(bm)renderBudget();if(lm||bm)window.scrollTo(0,0)}
 function all(){save('tb-cat',cat);save('tb-stores',on);save('tb-list',list);save('tb-sort',sort);save('tb-fav',fav);save('tb-homes',homes);renderBar();renderSugg();renderBest();renderGrid();renderList()}
