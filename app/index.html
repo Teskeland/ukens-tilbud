@@ -1216,19 +1216,19 @@ const size=i=>((i.pak||i.n).toLowerCase().replace(/ca\. /,'').match(/\d+(?:,\d+)
 // én rad per unike produkt: billigste tilbud først, resten som «også hos»
 function groups(pool){const m=new Map();pool.forEach(i=>{if(!m.has(i.k))m.set(i.k,[]);m.get(i.k).push(i)});return [...m.values()].map(a=>a.sort((x,y)=>x.p-y.p||/^(xtra|coop|änglamark)/i.test(x.n)-/^(xtra|coop|änglamark)/i.test(y.n)||x.s.localeCompare(y.s)))}
 function renderBar(){
-  $('cats').innerHTML=CATS.map(([k,l])=>{const pool=items.filter(i=>on.includes(i.s)&&inLand(i));const n=groups(k==='alle'?pool:pool.filter(i=>i.c===k)).length;return `<button data-c="${k}" aria-pressed="${cat===k}">${l}<small>${n}</small></button>`}).join('')+`<button data-c="fav" aria-pressed="${cat==='fav'}">Handler ofte<small>${groups(items.filter(i=>on.includes(i.s)&&inLand(i))).filter(g=>fav.includes(g[0].k)).length}</small></button>`;
+  $('cats').innerHTML=CATS.map(([k,l])=>{const pool=items.filter(i=>!i.x&&on.includes(i.s)&&inLand(i));const n=groups(k==='alle'?pool:pool.filter(i=>i.c===k)).length;return `<button data-c="${k}" aria-pressed="${cat===k}">${l}<small>${n}</small></button>`}).join('')+`<button data-c="fav" aria-pressed="${cat==='fav'}">Handler ofte<small>${groups(items.filter(i=>!i.x&&on.includes(i.s)&&inLand(i))).filter(g=>fav.includes(g[0].k)).length}</small></button>`;
   $('land').innerHTML=[['no','Norge'],['se','Sverige']].map(([k,l])=>`<button data-land="${k}" aria-pressed="${land===k}">${l}</button>`).join('');
   $('stores').innerHTML=Object.entries(STORES).filter(([k])=>(land==='se')===SE_STORES.includes(k)&&(!myStores().length||myStores().includes(k))&&(mode==='alle'||items.some(i=>i.s===k&&!i.x))).map(([k,[l,col]])=>`<button data-s="${k}" aria-pressed="${on.includes(k)}"><span class="dot" style="background:${col}"></span>${l}</button>`).join('');
 }
 function renderBest(){
   const groups=cat==='alle'?CATS.slice(1).map(c=>c[0]):[cat];
-  $('best').innerHTML=groups.map(g=>{const pool=items.filter(i=>i.c===g&&on.includes(i.s)&&inLand(i));if(!pool.length)return '';const m=pool.reduce((a,b)=>b.p<a.p?b:a);const lbl=CATS.find(c=>c[0]===g)[1];return `<div><b>Billigst · ${lbl}</b><span>${esc(m.n)} – ${kr(m.p)} kr</span> <small>${STORES[m.s][0]}</small></div>`}).join('');
+  $('best').innerHTML=groups.map(g=>{const pool=items.filter(i=>!i.x&&i.c===g&&on.includes(i.s)&&inLand(i));if(!pool.length)return '';const m=pool.reduce((a,b)=>b.p<a.p?b:a);const lbl=CATS.find(c=>c[0]===g)[1];return `<div><b>Billigst · ${lbl}</b><span>${esc(m.n)} – ${kr(m.p)} kr</span> <small>${STORES[m.s][0]}</small></div>`}).join('');
 }
 function renderGrid(){
   if(mode==='alle')return renderAll();
   const qq=q.trim().toLowerCase();
   const andList=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' og '+a[a.length-1];
-  const mine=myStores();let G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)&&(!mine.length||mine.includes(i.s)))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
+  const mine=myStores();let G=groups(items.filter(i=>!i.x&&on.includes(i.s)&&inLand(i)&&(!mine.length||mine.includes(i.s)))).filter(g=>(cat==='alle'||(cat==='fav'?fav.includes(g[0].k):g[0].c===cat))&&(!qq||g.some(i=>i.n.toLowerCase().includes(qq))));
   const sv=i=>i.b?(i.b-i.p)/i.b:(/3 for 2/.test(i.note)?1/3:0);
   const hm=g=>g.some(x=>homes.includes(x.s))?0:1;
   const srt=sort==='home'?(a,b)=>hm(a)-hm(b)||a[0].p-b[0].p:sort==='price'?(a,b)=>a[0].p-b[0].p:sort==='save'?(a,b)=>sv(b[0])-sv(a[0]):(a,b)=>a[0].s.localeCompare(b[0].s)||a[0].p-b[0].p;
@@ -1423,7 +1423,7 @@ const SYN={'melk':{re:/lettmelk|helmelk|skummet melk|kulturmj|\bmelk\b|mjölk/i}
 const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function matcher(w){const t=w.toLowerCase().trim();if(SYN[t])return SYN[t];const st=t.length>4?t.replace(/(ene|er|en|et|e)$/,''):t;return {re:new RegExp(escRe(st),'i')}}
 const pick=g=>g.find(x=>x.p===g[0].p&&homes.includes(x.s))||g[0];
-function suggestion(){const G=groups(items.filter(i=>on.includes(i.s)&&inLand(i)));const used=new Set(),out=[];
+function suggestion(){const G=groups(items.filter(i=>!i.x&&on.includes(i.s)&&inLand(i)));const used=new Set(),out=[];
   often.forEach(w=>{const m=matcher(w);const c=G.filter(g=>!used.has(g[0].k)&&(!m.c||g[0].c===m.c)&&(!m.re||g.some(x=>m.re.test(x.n)))&&!/per stk/i.test(g[0].n)).map(g=>({g,i:pick(g)})).sort((a,b)=>nok(a.i)-nok(b.i));
     if(c.length){used.add(c[0].g[0].k);out.push({why:w,g:c[0].g,i:c[0].i,n:c.length})}else out.push({why:w,miss:true})});
   G.filter(g=>fav.includes(g[0].k)&&!used.has(g[0].k)).forEach(g=>{used.add(g[0].k);out.push({why:'Merket «Handler ofte»',g,i:pick(g),n:1})});
@@ -1615,8 +1615,8 @@ Regler: total = beløpet som faktisk ble betalt (Å BETALE / TOTALT / SUMMA). pr
     const s=STORES[out.butikk]?out.butikk:'annet';const sek=out.valuta==='SEK'||SE_STORES.includes(s);const d=/^\d{4}-\d\d-\d\d$/.test(out.dato||'')?out.dato:today();
     // koble varelinjer til produktene i appen (egen, rask tekstforespørsel)
     msg.textContent='Kobler varer til produktene i appen …';
-    if(NATIVE_OCR){try{localMatch(lines,groups(items.filter(i=>sek?isSE(i):!isSE(i))))}catch(e){}}
-    else try{const G=groups(items.filter(i=>sek?isSE(i):!isSE(i)));const cat=G.map(g=>g[0].k+' = '+g[0].n+(g[0].pak?' ('+g[0].pak+')':'')).join('\n');
+    if(NATIVE_OCR){try{localMatch(lines,groups(items.filter(i=>!i.x&&(sek?isSE(i):!isSE(i)))))}catch(e){}}
+    else try{const G=groups(items.filter(i=>!i.x&&(sek?isSE(i):!isSE(i))));const cat=G.map(g=>g[0].k+' = '+g[0].n+(g[0].pak?' ('+g[0].pak+')':'')).join('\n');
       const r2=await sampler(`Koble varelinjer fra en kvittering til en produktkatalog. Svar KUN med JSON {"0":"nøkkel eller null","1":...} – én oppføring per linjenummer. Bruk en nøkkel bare når linjen helt klart er samme produkt (samme type og merke, omtrent samme størrelse). Kvitteringer forkorter navn (f.eks. «EVERG FILTERM 250G» = Evergood filtermalt 250 g).
 Linjer:
 ${lines.map((x,k)=>k+': '+x.n).join('\n')}
