@@ -1262,7 +1262,7 @@ function loadAll(){if(ALL||allState==='loading')return;allState='loading';
     {const m=new Map();for(const o of ALL){const k=o.n.toLowerCase().replace(/\s+/g,' ').trim()+'|'+o.pak;const h=m.get(k);if(!h){m.set(k,o);continue}o.ps.forEach(x=>{const y=h.ps.find(z=>z[0]===x[0]);if(!y)h.ps.push(x);else if(x[1]<y[1]){y[1]=x[1];y[2]=x[2]}});if(!h.img&&o.img)h.img=o.img;h.alt=(h.alt||[]).concat(o.e)}ALL=[...m.values()]}
     allState='ok';if(mode==='alle')renderGrid();renderSugg();
     // varebiblioteket: tidligere tilbud med bilde og vanlig pris (førprisen fra kundeavisen)
-    get(ALL_URL.replace('alle.json','bibliotek.json')).catch(()=>get('bibliotek.json')).then(L=>{const now=Date.now(),byE=new Map();ALL.forEach(o=>{byE.set(String(o.e),o);(o.alt||[]).forEach(e=>byE.set(String(e),o))});const made=new Map();let n=0;
+    get(ALL_URL.replace('alle.json','bibliotek.json')).catch(()=>get('bibliotek.json')).catch(()=>get('alle.json').then(d=>d&&d.lib||Promise.reject())).then(L=>{const now=Date.now(),byE=new Map();ALL.forEach(o=>{byE.set(String(o.e),o);(o.alt||[]).forEach(e=>byE.set(String(e),o))});const made=new Map();let n=0;
       const nk=t=>String(t).toLowerCase().replace(/[^a-z0-9æøåäöé%]+/g,''),cur=new Set();ALL.forEach(o=>(o.ps||[]).forEach(x=>{cur.add(x[0]+'|'+o.e);cur.add(x[0]+'|'+nk(o.n))}));
       Object.values(L.items||{}).forEach(it=>{if(it.se||!STORES[it.s])return;if((it.e&&cur.has(it.s+'|'+it.e))||cur.has(it.s+'|'+nk(it.n)))return;const price=it.b||it.op;if(!(price>0))return;const age=Math.max(0,Math.round((now-new Date(it.b?it.bd:it.last).getTime())/864e5));const pe=[it.s,price,age,it.b?'b':'op'];
         const real=/^\d{8,}$/.test(it.e||'');let o=real&&byE.get(it.e);
