@@ -30,6 +30,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .lsec{list-style:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.6;padding:10px 0 2px;border:0!important}
+.cadd button.catog{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;font:inherit;font-weight:700;color:var(--ink);width:100%}
+.caplus{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#111;color:#fff;font-size:20px;line-height:1;flex:none}
+#caBody{display:grid;gap:8px;margin-top:10px}#caBody[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -253,9 +256,11 @@ body.listmode #listView{display:block}body.listmode #shopView,body.listmode .bar
     <h2>Handlelista</h2>
     <div id="shareBox" hidden></div>
     <form id="customAdd" class="cadd" autocomplete="off">
-      <b>Legg til egendefinert vare</b>
+      <button type="button" id="caToggle" class="catog" aria-expanded="false" aria-controls="caBody"><span class="caplus">+</span> Legg til egendefinert vare</button>
+      <div id="caBody" hidden>
       <input id="caName" type="text" placeholder="F.eks. tannkrem, bursdagskake …" aria-label="Varenavn" required>
       <div class="carow"><select id="caStore" aria-label="Butikk"></select><select id="caCat" aria-label="Kategori"></select><input id="caPrice" type="text" inputmode="decimal" placeholder="Pris (valgfritt)" aria-label="Pris i kroner, valgfritt"><button type="submit">+ Legg til</button></div>
+      </div>
     </form>
     <div id="dlist"></div>
 
@@ -1527,6 +1532,7 @@ function fillCaStores(){const sel=$('caStore');if(!sel)return;const mine=myStore
   if(cur&&STORES[cur])sel.value=cur}
 fillCaStores();
 $('caCat').innerHTML='<option value="0">Velg kategori</option>'+AISLES.map((x,k)=>k?`<option value="${k}">${esc(x)}</option>`:'').join('');
+$('caToggle').addEventListener('click',()=>{const b=$('caBody'),open=b.hidden;b.hidden=!open;$('caToggle').setAttribute('aria-expanded',open);$('caToggle').querySelector('.caplus').textContent=open?'−':'+';if(open)$('caName').focus()});
 $('customAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('caName').value,st=$('caStore').value,pr=parseFloat(String($('caPrice').value).replace(/\s/g,'').replace(',','.')),ca=+$('caCat').value||0;
   if(addCustom(n,st,pr,null,ca)){$('caName').value='';$('caPrice').value='';$('caCat').value='0';$('caName').focus()}});
 $('trips').addEventListener('click',e=>{const b=e.target.closest('[data-rcadd]');if(!b)return;e.stopImmediatePropagation();const [tt,k]=b.dataset.rcadd.split('|');const t=trips.find(x=>x.t===+tt);const x=t&&t.items&&t.items[+k];if(!x)return;
