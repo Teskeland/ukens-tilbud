@@ -1,9 +1,9 @@
 {
- "t": "2026-12-11T20:23+00:00",
+ "t": "2026-12-14T20:58+00:00",
  "done": true,
  "calls": 591,
  "pages": 40,
- "products_with_prices": 6859,
+ "products_with_prices": 6841,
  "stores": [
   "bunnpris",
   "europris",
@@ -19,20 +19,20 @@
   "spar"
  ],
  "store_prices_seen": {
-  "oda": 1118,
-  "spar": 1880,
-  "meny": 2855,
-  "joker": 1104,
-  "bunnpris": 638,
-  "europris": 361,
-  "kiwi": 104,
-  "holdbart": 472
+  "oda": 1120,
+  "spar": 1889,
+  "meny": 2859,
+  "joker": 1100,
+  "bunnpris": 643,
+  "europris": 365,
+  "kiwi": 107,
+  "holdbart": 461
  },
  "unknown_stores": {
   "Engrosnett": 360,
-  "FUDI": 3417,
-  "Havaristen": 226,
-  "FastCandy.no": 32
+  "FUDI": 3365,
+  "Havaristen": 236,
+  "FastCandy.no": 29
  },
  "errors": []
 }
