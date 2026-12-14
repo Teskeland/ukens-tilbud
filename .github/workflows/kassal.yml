@@ -32,8 +32,10 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git rebase --abort 2>/dev/null || true
           [ -f alle-meta.json ] || exit 0
+          mkdir -p /tmp/ut && cp alle.json alle-meta.json eans.json kiwi-ean.json /tmp/ut/ 2>/dev/null || true
           for i in 1 2 3; do
-            git add alle.json alle-meta.json eans.json kiwi-ean.json 2>/dev/null; git fetch -q origin main && git reset -q --soft origin/main
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/ut/* . 2>/dev/null || true
             git add alle.json alle-meta.json eans.json kiwi-ean.json 2>/dev/null
             git diff --cached --quiet && exit 0
             git commit -qm "Oppdater alle varer fra Kassalapp" && git push -q origin HEAD:main && exit 0
