@@ -1443,6 +1443,8 @@ function renderSugg(){const S=suggestion();
    const dedupe=kf=>{const best=new Map();rows.forEach(r=>{if(r.miss)return;const k=kf(r);if(!k)return;const o=best.get(k);if(!o||r.sh.p<o.sh.p)best.set(k,r)});
      for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(r.miss)continue;const k=kf(r);if(k&&best.get(k)!==r)rows.splice(i,1)}};
    dedupe(r=>r.e&&!/^lib-/.test(r.e)?'e:'+r.e:'n:'+nk(nm(r)));dedupe(catOf)}
+  // rekkefølge: butikk (dine butikker først), så avdeling slik du går i butikken; varer uten pris til slutt
+  {const ai=r=>r.prod?(r.prod.a||aisle(r.prod)):r.item?aisle(r.item):99;rows.sort((x,y)=>(x.miss?1:0)-(y.miss?1:0)||(x.miss?0:rank(x.sh.s)-rank(y.sh.s)||(x.sh.s<y.sh.s?-1:x.sh.s>y.sh.s?1:0)||ai(x)-ai(y)))}
   const idOf=(r,x)=>x.off?x.off.id:'x-'+r.e+'-'+x.s,live=rows.filter(r=>!r.miss),tot=live.reduce((a,r)=>a+r.sh.p,0);
   $('suggSum').textContent=live.length?`${live.length} varer · ca. ${kr(tot)} kr`:'Ingen forslag ennå.';
   $('suggIntro').textContent='';
