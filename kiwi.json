@@ -1,8 +1,8 @@
 {
-"t": "2026-12-11T11:38+00:00",
+"t": "2026-12-15T01:37+00:00",
 "info": {
-"prislås": "73 varer (kiwi-liste, 347489 tegn)",
-"prissjekk": "20 varer (tabell, 175036 tegn)"
+"prislås": "73 varer (kiwi-liste, 347631 tegn)",
+"prissjekk": "10 varer (tabell, 172364 tegn)"
 },
 "rows": [
 {
@@ -418,56 +418,6 @@
 {
 "n": "FISKEKAKER HJERTE 660G FISKEMANNEN",
 "p": 56.4,
-"src": "prissjekk"
-},
-{
-"n": "STRANDASKINKE RENSKÅRET 120G",
-"p": 79.9,
-"src": "prissjekk"
-},
-{
-"n": "STRANDASKINKE 135G STRANDA",
-"p": 79.9,
-"src": "prissjekk"
-},
-{
-"n": "APPELSINER KG LØS",
-"p": 19.9,
-"src": "prissjekk"
-},
-{
-"n": "AVOCADO 2PK MODEN SEASON",
-"p": 29.9,
-"src": "prissjekk"
-},
-{
-"n": "SALAT CRISPISALAT 150G FLOW",
-"p": 24.9,
-"src": "prissjekk"
-},
-{
-"n": "PAPRIKA RØD SØT/SPISS 300G",
-"p": 24.9,
-"src": "prissjekk"
-},
-{
-"n": "DRUER BEGER RØDE 500G",
-"p": 34.9,
-"src": "prissjekk"
-},
-{
-"n": "BRINGEBÆR CEVITA 125G",
-"p": 29.9,
-"src": "prissjekk"
-},
-{
-"n": "BROKKOLINI 200G PK",
-"p": 29.9,
-"src": "prissjekk"
-},
-{
-"n": "ANANAS STK BENDIT",
-"p": 24.9,
 "src": "prissjekk"
 }
 ]
