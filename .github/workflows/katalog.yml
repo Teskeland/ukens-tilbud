@@ -5,6 +5,12 @@ on:
       probe:
         description: 'URL-er å undersøke (mellomromsseparert); tomt = vanlig kjøring'
         default: ''
+      oda_pages:
+        description: 'Maks antall Oda-kategorisider'
+        default: '450'
+      img_max:
+        description: 'Maks antall nye bilder i Alle varer'
+        default: '300'
 permissions:
   contents: write
 concurrency:
@@ -23,6 +29,9 @@ jobs:
           PROBE: ${{ inputs.probe }}
       - if: ${{ inputs.probe == '' }}
         run: python3 scripts/katalog.py
+        env:
+          ODA_PAGES: ${{ inputs.oda_pages }}
+          IMG_MAX: ${{ inputs.img_max }}
       - if: ${{ inputs.probe == '' }}
         run: |
           git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"

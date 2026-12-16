@@ -123,6 +123,22 @@ def images(stats):
     rest = [e for e in rest if fresh(e)]
     rest.sort(key=lambda e: (0 if url_of.get(e) else 1, -len(d['p'])))
     hashes = {}
+    # bilder som er valgt for bestemte tilbudsrader: {"id": "bilde-url"} i bildeliste.json
+    try:
+        bl = json.load(open('bildeliste.json', encoding='utf-8'))
+    except Exception:
+        bl = {}
+    for e, u in bl.items():
+        if os.path.exists(f'img/{e}.webp'):
+            continue
+        data = get(u if u.startswith('http') else 'https://' + u, 'image/*')
+        try:
+            w = to_webp(data) if data else None
+        except Exception:
+            w = None
+        if w:
+            open(f'img/{e}.webp', 'wb').write(w)
+            stats['bilder_tilbud_valgt'] = stats.get('bilder_tilbud_valgt', 0) + 1
     for e in tb + rest[:MAX_IMG]:
         if time.time() - T0 > TIME_LIMIT * 0.45:
             stats['bilder_avbrutt_tid'] = True
