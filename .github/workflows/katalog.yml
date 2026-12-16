@@ -1,0 +1,30 @@
+name: Katalog (flere varer og bilder)
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'URL-er å undersøke (mellomromsseparert); tomt = vanlig kjøring'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: katalog
+  cancel-in-progress: false
+jobs:
+  katalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - if: ${{ inputs.probe != '' }}
+        run: python3 scripts/probe.py ${{ inputs.probe }}
+      - if: ${{ inputs.probe == '' }}
+        run: python3 scripts/katalog.py
+      - if: ${{ inputs.probe == '' }}
+        run: |
+          git config user.name "min-handleliste-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A img extra.json alle.json eans.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Katalog: flere varer og bilder"
+          for i in 1 2 3; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0; sleep 5; done
