@@ -11,6 +11,8 @@ for e, n, b, k, i, c, ps in d['p']:
     prices[e] = {S[x[0]]: [x[1], x[2]] for x in ps}
 print('KIWI:', K.merge_kiwi(prods, prices))
 print('Open Prices:', K.merge_openprices(prods, prices))
+import extra
+print('Oda (extra.json):', extra.merge(prods, prices))
 stores = sorted({s for v in prices.values() for s in v})
 si = {s: n for n, s in enumerate(stores)}
 rows = [[e, p['n'], p['b'], p['k'], p['i'], p['c'], [[si[s], x[0], x[1]] for s, x in sorted(prices.get(e, {}).items(), key=lambda t: t[1][0])]]

@@ -1,0 +1,110 @@
+"""Ekstra varer fra åpne kilder (Oda sine kategorisider) lagret i extra.json.
+Flettes inn i alle.json både av katalog.py og av kassal.py/merge_extra.py, så varene ikke forsvinner
+når Kassalapp-jobben bygger alle.json på nytt."""
+import json, re, datetime
+
+PATH = 'extra.json'
+MAXDAYS = 45
+
+
+def load():
+    try:
+        return json.load(open(PATH, encoding='utf-8'))
+    except Exception:
+        return {'v': 1, 'oda': {}}
+
+
+def save(ex):
+    ex['t'] = datetime.date.today().isoformat()
+    json.dump(ex, open(PATH, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+
+
+def words(t):
+    return [w for w in re.findall(r'[a-zæøåäöé0-9%]+', (t or '').lower()) if len(w) > 1]
+
+
+def size_norm(k):
+    m = re.match(r'([\d.]+)\s*(\w+)', (k or '').replace(',', '.'))
+    if not m:
+        return ''
+    try:
+        v = float(m.group(1))
+    except ValueError:
+        return ''
+    u = m.group(2).lower()
+    if u in ('g', 'ml'):
+        v, u = v / 1000, {'g': 'kg', 'ml': 'l'}[u]
+    elif u == 'cl':
+        v, u = v / 100, 'l'
+    elif u == 'dl':
+        v, u = v / 10, 'l'
+    elif u in ('piece', 'stk', 'pk'):
+        u = 'stk'
+    return f'{v:g}{u}'
+
+
+def merge(prods, prices, today=None):
+    """prods: ean -> {n,b,k,i,c}; prices: ean -> {butikk: [pris, alder_dager]}"""
+    today = today or datetime.date.today()
+    ex = load()
+    # indeks over eksisterende varer: oda-bilde-id og (merke, størrelse) -> navn
+    by_img, by_bs = {}, {}
+    for e, p in prods.items():
+        m = re.search(r'images\.oda\.com/local_products/([0-9a-f-]{36})', p.get('i') or '')
+        if m:
+            by_img[m.group(1)] = e
+        by_bs.setdefault(((p.get('b') or '').lower(), size_norm(p.get('k'))), []).append(e)
+    added = matched = 0
+    for oid, t in (ex.get('oda') or {}).items():
+        try:
+            age = (today - datetime.date.fromisoformat(t['d'])).days
+        except Exception:
+            continue
+        if age > MAXDAYS or not t.get('p'):
+            continue
+        tgt = None
+        m = re.search(r'local_products/([0-9a-f-]{36})', t.get('i') or '')
+        if m and m.group(1) in by_img:
+            tgt = by_img[m.group(1)]
+        elif t.get('b') and t.get('k'):
+            ws = words(t['n'])
+            for e in by_bs.get((t['b'].lower(), size_norm(t['k'])), []):
+                nw = set(words(prods[e]['n']))
+                if ws and all(w in nw for w in ws):
+                    tgt = e
+                    break
+        if tgt and tgt != oid:
+            cur = prices.setdefault(tgt, {})
+            if 'oda' not in cur or cur['oda'][1] > age:
+                cur['oda'] = [t['p'], age]
+                matched += 1
+            if not prods[tgt].get('i') and t.get('i'):
+                prods[tgt]['i'] = t['i']
+            continue
+        prods[oid] = {'n': t['n'], 'b': t.get('b', ''), 'k': t.get('k', ''), 'i': t.get('i', ''), 'c': t.get('c', '')}
+        prices.setdefault(oid, {})['oda'] = [t['p'], age]
+        added += 1
+    return {'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
+
+
+def merge_file(path='alle.json'):
+    d = json.load(open(path, encoding='utf-8'))
+    S = d['s']
+    prods, prices = {}, {}
+    for e, n, b, k, i, c, ps in d['p']:
+        prods[e] = {'n': n, 'b': b, 'k': k, 'i': i, 'c': c}
+        prices[e] = {S[x[0]]: [x[1], x[2]] for x in ps}
+    info = merge(prods, prices)
+    write_rows(d, prods, prices)
+    json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    info['varer_totalt'] = len(d['p'])
+    return info
+
+
+def write_rows(d, prods, prices):
+    stores = sorted({s for v in prices.values() for s in v})
+    si = {s: n for n, s in enumerate(stores)}
+    rows = [[e, p['n'], p['b'], p['k'], p['i'], p['c'], [[si[s], x[0], x[1]] for s, x in sorted(prices.get(e, {}).items(), key=lambda t: t[1][0])]]
+            for e, p in prods.items() if prices.get(e)]
+    rows.sort(key=lambda r: r[1].lower())
+    d.update({'s': stores, 'p': rows})

@@ -473,6 +473,11 @@ def main():
     kiwi_info = merge_kiwi(prods, prices)
     print('KIWI:', kiwi_info, flush=True)
     print('Open Prices:', merge_openprices(prods, prices), flush=True)
+    try:
+        import extra
+        print('Oda (extra.json):', extra.merge(prods, prices), flush=True)
+    except Exception as ex:
+        errors.append(f'extra.json: {type(ex).__name__}')
     n = write(started, prods, prices, unknown, page, done)
     print(f'{calls} kall, {len(pool)} strekkoder, {n} varer med pris, butikker {seen}, ukjente {unknown}, feil {errors[:5]}')
 
