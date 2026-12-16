@@ -140,7 +140,8 @@ def images(stats):
         open(f'img/{e}.webp', 'wb').write(w)
         bad.pop(e, None)
         stats['bilder_nye'] = stats.get('bilder_nye', 0) + 1
-        stats.setdefault('bilder_kilder', {})[src] = stats['bilder_kilder'].get(src, 0) + 1
+        ks = stats.setdefault('bilder_kilder', {})
+        ks[src] = ks.get(src, 0) + 1
     json.dump(bad, open('img/.mangler.json', 'w'), separators=(',', ':'), sort_keys=True)
 
 
@@ -203,9 +204,11 @@ def oda(stats):
            'hushold', 'frokost', 'frys', 'snacks', 'hygiene', 'baby', 'dyr', 'krydder', 'hermetikk', 'pasta', 'ris')
     skip = ('jul', 'nyheter', 'kupp', 'tilbud', 'kampanje', 'black', 'pafyll', 'inspirasjon', 'oppskrift')
 
+    visited = ex.setdefault('cats', {})
+
     def score(u):
         top = u.split('/')[3]
-        return (0 if any(k in top for k in pri) else 1, -u.count('/'), u)
+        return (visited.get(u, ''), 0 if any(k in top for k in pri) else 1, -u.count('/'), u)
 
     def add_links(h):
         for u in re.findall(r'/no/categories/((?:\d+-[a-z0-9-]+/){1,3})', h):
@@ -224,6 +227,7 @@ def oda(stats):
             continue
         raw = get(ODA + path)
         pages += 1
+        visited[path] = today
         if not raw:
             continue
         h = raw.decode('utf-8', 'replace')

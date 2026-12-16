@@ -20,7 +20,8 @@ def save(ex):
 
 
 def words(t):
-    return [w for w in re.findall(r'[a-zæøåäöé0-9%]+', (t or '').lower()) if len(w) > 1]
+    t = (t or '').lower().replace('&', ' og ')
+    return [w for w in re.findall(r'[a-zæøåäöéü0-9%]+', t) if len(w) > 1 and w not in ('og', 'med', 'til', 'av', 'pk', 'stk')]
 
 
 def size_norm(k):
@@ -66,13 +67,21 @@ def merge(prods, prices, today=None):
         m = re.search(r'local_products/([0-9a-f-]{36})', t.get('i') or '')
         if m and m.group(1) in by_img:
             tgt = by_img[m.group(1)]
-        elif t.get('b') and t.get('k'):
-            ws = words(t['n'])
-            for e in by_bs.get((t['b'].lower(), size_norm(t['k'])), []):
-                nw = set(words(prods[e]['n']))
-                if ws and all(w in nw for w in ws):
-                    tgt = e
-                    break
+        elif t.get('k'):
+            ws = set(words(t['n']))
+            best = 0
+            sz = size_norm(t['k'])
+            cands = by_bs.get(((t.get('b') or '').lower(), sz), []) + (by_bs.get(('', sz), []) if t.get('b') else [])
+            for e in cands:
+                if e.startswith('oda-'):
+                    continue
+                pb = (prods[e].get('b') or '').lower()
+                nw = set(words(prods[e]['n'] + ' ' + pb))
+                if not pb and t.get('b') and not set(words(t['b'])) <= nw:
+                    continue  # uten merke må merket stå i navnet
+                sc = len(ws & nw) / len(ws) if ws else 0
+                if sc >= 0.6 and sc > best:
+                    best, tgt = sc, e
         if tgt and tgt != oid:
             cur = prices.setdefault(tgt, {})
             if 'oda' not in cur or cur['oda'][1] > age:
@@ -92,6 +101,8 @@ def merge_file(path='alle.json'):
     S = d['s']
     prods, prices = {}, {}
     for e, n, b, k, i, c, ps in d['p']:
+        if e.startswith('oda-'):
+            continue  # lages på nytt fra extra.json (slik blir dubletter slått sammen)
         prods[e] = {'n': n, 'b': b, 'k': k, 'i': i, 'c': c}
         prices[e] = {S[x[0]]: [x[1], x[2]] for x in ps}
     info = merge(prods, prices)

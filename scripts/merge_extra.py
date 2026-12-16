@@ -7,6 +7,8 @@ d = json.load(open('alle.json', encoding='utf-8'))
 S = d['s']
 prods, prices = {}, {}
 for e, n, b, k, i, c, ps in d['p']:
+    if e.startswith('oda-'):
+        continue
     prods[e] = {'n': n, 'b': b, 'k': k, 'i': i, 'c': c}
     prices[e] = {S[x[0]]: [x[1], x[2]] for x in ps}
 print('KIWI:', K.merge_kiwi(prods, prices))
