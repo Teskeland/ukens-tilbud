@@ -271,6 +271,11 @@ def main():
     except Exception as e:
         stats['bilder_feil'] = repr(e)[:200]
     try:
+        import ngdata
+        ngdata.run(stats)
+    except Exception as e:
+        stats['ng_feil'] = repr(e)[:200]
+    try:
         oda(stats)
     except Exception as e:
         stats['oda_feil'] = repr(e)[:200]

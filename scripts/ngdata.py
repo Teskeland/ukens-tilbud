@@ -1,0 +1,179 @@
+"""Flere varer i «Alle varer» fra NorgesGruppens åpne produktsøk (samme offentlige søk som meny.no,
+spar.no og joker.no bruker i nettbutikken). Ingen innlogging, ingen nøkkel.
+
+Lagres i extra.json under nøkkelen "ng": {ean: {n, b, k, i, c, p: {butikk: pris}, d}} og flettes inn
+i alle.json av scripts/extra.py (slik at varene overlever neste Kassalapp-kjøring).
+Prisen er vanlig pris (ikke kampanjepris). Tempo: maks ~1 forespørsel per sekund.
+"""
+import json, os, re, sys, time, datetime, urllib.request, urllib.parse
+sys.path.insert(0, os.path.dirname(__file__))
+import extra as X
+
+UA = 'MinHandlelisteBot/1.0 (privat handleliste-app; +https://github.com/Teskeland/ukens-tilbud)'
+API = 'https://platform-rest-prod.ngdata.no/api/episearch/{cid}/products'
+CHAINS = [1300, 1210, 1220, 1270]  # kjede-id-er; navnet leses fra bildestien (…/meny, …/spar, …/joker)
+WANT = ('meny', 'spar', 'joker')
+MAX_REQ = int(os.environ.get('NG_REQ', '420'))
+TIME_LIMIT = int(os.environ.get('NG_TIME', str(25 * 60)))
+PAGE = 100
+TERMS = '''melk lettmelk kefir yoghurt skyr kesam rømme fløte smør margarin ost gulost brunost hvitost kremost
+egg brød grovbrød loff rundstykker knekkebrød lefse tortilla pølse skinke salami leverpostei kaviar makrell
+syltetøy peanøtt sjokoladepålegg honning banan eple appelsin klementin pære druer bær tomat agurk paprika salat
+løk hvitløk potet gulrot brokkoli blomkål kål avokado sitron sopp frukt grønnsaker kjøttdeig karbonadedeig
+kylling kyllingfilet svinekjøtt biff entrecote koteletter bacon kjøttkaker medisterkaker karbonader laks torsk
+sei fiskekaker fiskepinner reker tunfisk sild pizza lasagne taco suppe saus pasta spaghetti ris nudler mel
+sukker gryn havregryn müsli frokostblanding cornflakes kaffe te kakao juice saft brus vann energidrikk øl
+sjokolade godteri chips nøtter kjeks kake is frossen krydder salt pepper buljong olje eddik ketchup sennep
+majones dressing hermetikk bønner mais erter oliven syltet babymat bleier dyremat hundemat kattemat
+toalettpapir tørkepapir oppvask vaskemiddel tøyvask såpe sjampo tannkrem deodorant batteri lys servietter
+plastposer folie bakepapir gjær bakepulver vanilje kanel kardemomme marsipan lakris pastill tyggegummi
+juleribbe pinnekjøtt lutefisk riskrem pepperkaker'''.split()
+
+_last = [0.0]
+
+
+def get(url):
+    for n in range(3):
+        w = 1.05 - (time.time() - _last[0])
+        if w > 0:
+            time.sleep(w)
+        _last[0] = time.time()
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'}), timeout=30)
+            return json.loads(r.read())
+        except urllib.error.HTTPError as ex:
+            if ex.code in (429, 500, 502, 503, 504):
+                time.sleep(5 * 2 ** n)
+                continue
+            return None
+        except Exception:
+            time.sleep(3 * 2 ** n)
+    return None
+
+
+def products(obj):
+    out = []
+    if isinstance(obj, dict):
+        if obj.get('contentType') == 'product' and isinstance(obj.get('contentData'), dict):
+            out.append(obj)
+        else:
+            for v in obj.values():
+                out += products(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += products(v)
+    return out
+
+
+def total(obj):
+    if isinstance(obj, dict):
+        t = obj.get('total')
+        if isinstance(t, int):
+            return t
+        if isinstance(t, dict) and isinstance(t.get('value'), int):
+            return t['value']
+        h = obj.get('hits')
+        if isinstance(h, dict):
+            return total(h)
+    return None
+
+
+SIZE = re.compile(r'(\d+(?:[.,]\d+)?(?:\s*x\s*\d+(?:[.,]\d+)?)?)\s*(kg|g|ml|cl|dl|l|stk|pk|rl|m)\b', re.I)
+
+
+def norm(hit, chain):
+    d = hit['contentData']
+    e = str(hit.get('contentId') or d.get('ean') or '').strip()
+    if not e.isdigit() or len(e) < 8:
+        return None
+    if d.get('isRevoked') or d.get('isForSale') is False:
+        return None
+    if d.get('productSoldByWeight') and not d.get('productByWeightSoldAsItem'):
+        return None  # kilopris – passer ikke i lista over stykkpriser
+    p = d.get('pricePerUnitOriginal') or d.get('pricePerUnit')
+    try:
+        p = round(float(p), 2)
+    except Exception:
+        return None
+    if p <= 0:
+        return None
+    title = (hit.get('title') or d.get('title') or '').strip()
+    sub = (hit.get('description') or d.get('subtitle') or '').strip()
+    if not title:
+        return None
+    k = ''
+    m = SIZE.search(sub)
+    if m:
+        k = m.group(1).replace(',', '.').replace(' ', '') + ' ' + m.group(2).lower()
+    cat = ' / '.join(x for x in [d.get('categoryName'), d.get('shoppingListGroupName'), d.get('shoppingListGroupName1')] if x)
+    cat = ' / '.join(dict.fromkeys(cat.split(' / ')))
+    img = (d.get('imagePath') or f'{e}/{chain}').strip('/')
+    return e, {'n': (title + ' ' + sub).strip(), 'b': (d.get('brand') or '').strip(), 'k': k,
+               'i': f'bilder.ngdata.no/{img}/large.jpg', 'c': cat, 'p': p}
+
+
+def run(stats=None):
+    stats = stats if stats is not None else {}
+    T0 = time.time()
+    ex = X.load()
+    ng = ex.setdefault('ng', {})
+    today = datetime.date.today().isoformat()
+    before = len(ng)
+    req = 0
+    chains = {}
+    for cid in CHAINS:
+        res = get(API.format(cid=cid) + '?' + urllib.parse.urlencode({'search': 'melk', 'page_size': 5}))
+        req += 1
+        ps = products(res) if res else []
+        if ps:
+            nm = (ps[0]['contentData'].get('imagePath') or '').split('/')[-1].lower()
+            if nm in WANT and nm not in chains.values():
+                chains[cid] = nm
+    stats['ng_kjeder'] = chains
+    # rekkefølge: rullerer over søkeordene fra natt til natt, så alle blir oppdatert jevnlig
+    state = ex.setdefault('ng_state', {})
+    start = state.get('i', 0) % len(TERMS)
+    terms = TERMS[start:] + TERMS[:start]
+    seen = set()
+    done_terms = 0
+    for t in terms:
+        if req >= MAX_REQ or time.time() - T0 > TIME_LIMIT:
+            break
+        for cid, chain in chains.items():
+            page, first = 1, None
+            while req < MAX_REQ and time.time() - T0 < TIME_LIMIT:
+                res = get(API.format(cid=cid) + '?' + urllib.parse.urlencode({'search': t, 'page_size': PAGE, 'page': page}))
+                req += 1
+                ps = products(res) if res else []
+                if ps and page > 1 and ps[0].get('contentId') == first:
+                    break  # søket støtter ikke sideveksling
+                if ps and page == 1:
+                    first = ps[0].get('contentId')
+                for h in ps:
+                    r = norm(h, chain)
+                    if not r:
+                        continue
+                    e, v = r
+                    cur = ng.get(e) or {'p': {}}
+                    prices = cur.get('p', {})
+                    prices[chain] = v.pop('p')
+                    v['p'] = prices
+                    v['d'] = today
+                    if cur.get('i') and chain != 'meny':
+                        v['i'] = cur['i']
+                    ng[e] = v
+                    seen.add(e)
+                tot = total(res)
+                if len(ps) < PAGE or page >= 10 or (tot is not None and page * PAGE >= tot):
+                    break
+                page += 1
+        done_terms += 1
+    state['i'] = (start + done_terms) % len(TERMS)
+    stats.update({'ng_forespørsler': req, 'ng_søkeord': done_terms, 'ng_sett': len(seen),
+                  'ng_nye': len(ng) - before, 'ng_totalt': len(ng)})
+    X.save(ex)
+    return stats
+
+
+if __name__ == '__main__':
+    print(json.dumps(run(), ensure_ascii=False))

@@ -56,6 +56,28 @@ def merge(prods, prices, today=None):
             by_img[m.group(1)] = e
         by_bs.setdefault(((p.get('b') or '').lower(), size_norm(p.get('k'))), []).append(e)
     added = matched = 0
+    ng_new = ng_px = 0
+    for e, t in (ex.get('ng') or {}).items():  # NorgesGruppens produktsøk (scripts/ngdata.py)
+        try:
+            age = (today - datetime.date.fromisoformat(t['d'])).days
+        except Exception:
+            continue
+        if age > MAXDAYS or not t.get('p'):
+            continue
+        if e not in prods:
+            prods[e] = {'n': t['n'], 'b': t.get('b', ''), 'k': t.get('k', ''), 'i': t.get('i', ''), 'c': t.get('c', '')}
+            by_bs.setdefault(((t.get('b') or '').lower(), size_norm(t.get('k'))), []).append(e)
+            ng_new += 1
+        else:
+            q = prods[e]
+            for f in ('i', 'c', 'b', 'k'):
+                if not q.get(f) and t.get(f):
+                    q[f] = t[f]
+        cur = prices.setdefault(e, {})
+        for s, p in t['p'].items():
+            if s not in cur or cur[s][1] > age:
+                cur[s] = [p, age]
+                ng_px += 1
     for oid, t in (ex.get('oda') or {}).items():
         try:
             age = (today - datetime.date.fromisoformat(t['d'])).days
@@ -93,7 +115,7 @@ def merge(prods, prices, today=None):
         prods[oid] = {'n': t['n'], 'b': t.get('b', ''), 'k': t.get('k', ''), 'i': t.get('i', ''), 'c': t.get('c', '')}
         prices.setdefault(oid, {})['oda'] = [t['p'], age]
         added += 1
-    return {'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
+    return {'ng_nye_varer': ng_new, 'ng_priser': ng_px, 'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
 
 
 def merge_file(path='alle.json'):
