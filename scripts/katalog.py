@@ -18,15 +18,22 @@ T0 = time.time()
 _last = {}
 
 
+_fail, DEAD = {}, set()  # verter som ikke svarer (tidsavbrudd) hoppes over resten av kjøringen
+
+
 def get(url, accept='text/html', tries=3):
     host = urllib.parse.urlparse(url).netloc
+    if host in DEAD:
+        return None
     for n in range(tries):
         wait = 1.1 - (time.time() - _last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         _last[host] = time.time()
         try:
-            r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept, 'Accept-Language': 'nb-NO,nb;q=0.9'}), timeout=30)
+            r = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept, 'Accept-Language': 'nb-NO,nb;q=0.9'}),
+                                       timeout=12 if accept.startswith('image') else 30)
+            _fail[host] = 0
             return r.read()
         except urllib.error.HTTPError as ex:
             if ex.code in (429, 500, 502, 503, 504):
@@ -35,6 +42,10 @@ def get(url, accept='text/html', tries=3):
                 continue
             return None
         except Exception:
+            _fail[host] = _fail.get(host, 0) + 1
+            if _fail[host] >= 4:
+                DEAD.add(host)
+                return None
             time.sleep(2 * 2 ** n)
     return None
 
@@ -143,8 +154,12 @@ def images(stats):
         if time.time() - T0 > TIME_LIMIT * 0.45:
             stats['bilder_avbrutt_tid'] = True
             break
+        dead0 = len(DEAD)
         w, src = fetch_image(e, url_of.get(e, ''))
         if not w:
+            if len(DEAD) > dead0 or (url_of.get(e) and urllib.parse.urlparse('https://' + url_of[e].split('://')[-1]).netloc in DEAD):
+                stats['bilder_vert_nede'] = sorted(DEAD)
+                continue  # kilden var nede – prøv igjen neste natt
             bad[e] = today
             stats['bilder_mangler'] = stats.get('bilder_mangler', 0) + 1
             continue
