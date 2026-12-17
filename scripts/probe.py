@@ -17,3 +17,9 @@ for u in sys.argv[1:]:
         print('TILE>>', re.sub(r'class="[^"]*"', '', h[i-600:i+5000]))
     print('PAGE', re.findall(r'href="[^"]*page=\d+[^"]*"', h)[:5], re.findall(r'"(?:count|total\w*|numResults)"\s*:\s*\d+', h)[:5])
     time.sleep(1.5)
+    for mk in ('__NEXT_DATA__', '"ean"', '"gtin"', 'pricePerUnit', '"price"', 'Disallow', 'application/ld+json'):
+        i = h.find(mk)
+        if i >= 0:
+            print('MARK', mk, '>>', h[max(0, i-200):i+1500].replace('\n', ' '))
+    if len(h) < 4000:
+        print('BODY', h)
