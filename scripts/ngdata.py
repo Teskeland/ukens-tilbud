@@ -11,10 +11,10 @@ import extra as X
 
 UA = 'MinHandlelisteBot/1.0 (privat handleliste-app; +https://github.com/Teskeland/ukens-tilbud)'
 API = 'https://platform-rest-prod.ngdata.no/api/episearch/{cid}/products'
-CHAINS = [1300, 1210, 1220, 1270]  # kjede-id-er; navnet leses fra bildestien (…/meny, …/spar, …/joker)
+CHAINS = [1300, 1210, 1220, 1270]  # kjede-id-er; navnet leses fra bildestien (…/meny), ellers ved prissammenligning (kjenn_igjen)
 WANT = ('meny', 'spar', 'joker')
-MAX_REQ = int(os.environ.get('NG_REQ', '420'))
-TIME_LIMIT = int(os.environ.get('NG_TIME', str(25 * 60)))
+MAX_REQ = int(os.environ.get('NG_REQ', '900'))
+TIME_LIMIT = int(os.environ.get('NG_TIME', str(35 * 60)))
 PAGE = 100
 TERMS = '''melk lettmelk kefir yoghurt skyr kesam rømme fløte smør margarin ost gulost brunost hvitost kremost
 egg brød grovbrød loff rundstykker knekkebrød lefse tortilla pølse skinke salami leverpostei kaviar makrell
@@ -27,7 +27,25 @@ sjokolade godteri chips nøtter kjeks kake is frossen krydder salt pepper buljon
 majones dressing hermetikk bønner mais erter oliven syltet babymat bleier dyremat hundemat kattemat
 toalettpapir tørkepapir oppvask vaskemiddel tøyvask såpe sjampo tannkrem deodorant batteri lys servietter
 plastposer folie bakepapir gjær bakepulver vanilje kanel kardemomme marsipan lakris pastill tyggegummi
-juleribbe pinnekjøtt lutefisk riskrem pepperkaker'''.split()
+juleribbe pinnekjøtt lutefisk riskrem pepperkaker
+cottage cheese|crème fraîche|parmesan|mozzarella|feta|halloumi|camembert|brie|blåmuggost|norvegia|jarlsberg|cheddar|revet ost
+smøreost|smelteost|geitost|havredrikk|soyadrikk|mandeldrikk|sjokolademelk|iskaffe|pudding|risgrøt|rømmegrøt|fruktyoghurt|proteinyoghurt|drikkeyoghurt
+pitabrød|hamburgerbrød|pølsebrød|baguette|ciabatta|focaccia|croissant|boller|skolebrød|wienerbrød|muffins|polarbrød|lomper|riskaker|kavring|flatbrød|naan|glutenfri
+prim|servelat|fårepølse|spekeskinke|roastbeef|rekesalat|italiensk salat|rødbetsalat|sursild|røkelaks|gravlaks|makrell i tomat|hummus|pesto|guacamole|tapenade|marmelade|nugatti|tahini
+jordbær|bringebær|blåbær|druer|mango|ananas|kiwi|melon|vannmelon|lime|grapefrukt|plomme|nektarin|granateple|dadler|rosiner|tørket frukt|fiken
+isbergsalat|ruccola|spinat|babyspinat|selleri|purre|vårløk|rødløk|sjalottløk|squash|aubergine|sukkererter|asparges|rødbete|kålrot|pastinakk|rosenkål|grønnkål|søtpotet|ingefær|chili|koriander|basilikum|persille|dill|timian
+svinefilet|ytrefilet|indrefilet|lammelår|fårikål|lammekoteletter|grillpølser|wienerpølser|hamburger|kebab|pulled pork|kyllinglår|kyllingvinger|kalkun|and|reinsdyr|elg|vossakorv|spareribs|nakkekoteletter|grillben
+ørret|kveite|steinbit|hyse|uer|krabbe|blåskjell|scampi|kreps|fiskegrateng|fiskeboller|fiskeburger|plukkfisk|seibiff|klippfisk|ansjos|sardiner
+couscous|bulgur|quinoa|linser|kikerter|kidneybønner|makaroni|tagliatelle|penne|fusilli|basmatiris|jasminris|risotto|grøtris|byggryn|semulegryn|maismel|potetmel|maizena|havsalt|sukkererstatning|melis|brunt sukker|sirup|lønnesirup|agave
+tomatpuré|hakkede tomater|kokosmelk|soyasaus|fiskesaus|chilisaus|sweet chili|curry|karri|wok|nudelsuppe|grønnsaksuppe|brun saus|bearnaise|hollandaise|tacosaus|salsa|tacolefser|tacoskjell|sriracha|bbq saus|aioli|remulade|soltørket tomat|artisjokk|kapers|sylteagurk|jalapeno|surkål|rødkål|tyttebær
+paprikapulver|oregano|spisskummen|gurkemeie|grillkrydder|taco krydder|nellik|muskat|laurbær|rosmarin|hvitløkspulver|sesamfrø|chiafrø|linfrø|solsikkefrø|gresskarkjerner|mandler|cashewnøtter|valnøtter|peanøtter|pistasj|pinjekjerner
+appelsinjuice|eplejuice|tranebær|smoothie|iste|cola|pepsi|fanta|sprite|solo|mineralvann|farris|tonic|ginger ale|alkoholfri|cider|filterkaffe|kaffekapsler|kaffebønner|pulverkaffe|grønn te|urtete|proteinshake|proteinbar
+melkesjokolade|mørk sjokolade|smågodt|lakris|karameller|seigmenn|potetgull|popcorn|tortillachips|saltstenger|iskrem|ispinner|sorbet|digestive|havrekjeks|cookies|vafler|kakemiks|brownie|pannekaker|kakepynt|gelatin|gele|vaniljesaus|kokesjokolade|kokosmasse
+frosne grønnsaker|frosne bær|pommes frites|potetbåter|rösti|vårruller|pytt i panne|kyllingnuggets|falafel|tofu|vegetar|vegansk
+barnegrøt|barnemat på glass|klemmepose|morsmelkerstatning|våtservietter|truser bleier|kattesand|hundegodbit|fuglemat
+oppvasktabletter|oppvaskmaskin salt|grønnsåpe|klorin|rengjøring|vindusspray|avløpsåpner|skyllemiddel|flekkfjerner|svamp|oppvaskbørste|kluter|avfallspose|fryseposer|brødposer|plastfolie|aluminiumsfolie|muffinsformer|kaffefilter|gummihansker|lyspære|telys|fyrstikker|tennbriketter
+balsam|dusjsåpe|håndsåpe|bodylotion|ansiktskrem|solkrem|barberhøvel|barberskum|bind|tamponger|truseinnlegg|bomullspads|q-tips|tannbørste|tanntråd|munnskyll|hårspray|voks hår|leppepomade|plaster|paracet|vitamin|omega 3|magnesium|kondomer'''.replace('\n', ' | ').split(' | ')
+TERMS = list(dict.fromkeys(w.strip() for t in TERMS for w in (t.split('|') if '|' in t else t.split()) if w.strip()))
 
 _last = [0.0]
 
@@ -112,6 +130,32 @@ def norm(hit, chain):
                'i': f'bilder.ngdata.no/{img}/large.jpg', 'c': cat, 'p': p}
 
 
+def kjenn_igjen(cid, stats):
+    """Finn ut hvilken butikk en kjede-id er, ved å sammenligne prisene med kjente butikkpriser i alle.json.
+    Godtas bare med minst 40 felles varer, minst 70 % like priser og klar avstand til nest beste butikk."""
+    d = json.load(open('alle.json', encoding='utf-8'))
+    known = {r[0]: {d['s'][x[0]]: x[1] for x in r[6] if x[2] <= 14} for r in d['p']}
+    hit, n = {}, {}
+    seen, req = set(), 0
+    for t in ('melk', 'ost', 'kaffe', 'pasta', 'sjokolade', 'brød', 'saus', 'juice', 'såpe', 'pizza'):
+        res = get(API.format(cid=cid) + '?' + urllib.parse.urlencode({'search': t, 'page_size': PAGE}))
+        req += 1
+        for h in products(res) if res else []:
+            r = norm(h, 'kmh')
+            if not r or r[0] in seen:
+                continue
+            seen.add(r[0])
+            for s, p in known.get(r[0], {}).items():
+                if s in ('meny', 'spar', 'joker'):
+                    n[s] = n.get(s, 0) + 1
+                    hit[s] = hit.get(s, 0) + (abs(p - r[1]['p']) < 0.011)
+    sc = sorted(((hit[s] / n[s], s) for s in n if n[s] >= 40), reverse=True)
+    stats.setdefault('ng_kjenn', {})[cid] = {s: f'{hit[s]}/{n[s]}' for s in n}
+    if sc and sc[0][0] >= 0.7 and (len(sc) < 2 or sc[0][0] - sc[1][0] >= 0.15):
+        return sc[0][1], req
+    return None, req
+
+
 def run(stats=None):
     stats = stats if stats is not None else {}
     T0 = time.time()
@@ -129,18 +173,23 @@ def run(stats=None):
             nm = (ps[0]['contentData'].get('imagePath') or '').split('/')[-1].lower()
             if nm in WANT and nm not in chains.values():
                 chains[cid] = nm
+            elif nm not in WANT:
+                nm, r2 = kjenn_igjen(cid, stats)
+                req += r2
+                if nm and nm not in chains.values():
+                    chains[cid] = nm
     stats['ng_kjeder'] = chains
-    # rekkefølge: rullerer over søkeordene fra natt til natt, så alle blir oppdatert jevnlig
+    # rekkefølge: nye søkeord først, deretter de som er lengst siden sist
     state = ex.setdefault('ng_state', {})
-    start = state.get('i', 0) % len(TERMS)
-    terms = TERMS[start:] + TERMS[:start]
+    when = state.setdefault('t', {})
+    terms = sorted(TERMS, key=lambda t: when.get(t, ''))
     seen = set()
     done_terms = 0
     for t in terms:
         if req >= MAX_REQ or time.time() - T0 > TIME_LIMIT:
             break
         for cid, chain in chains.items():
-            page, first = 1, None
+            page, first, res = 1, None, None
             while req < MAX_REQ and time.time() - T0 < TIME_LIMIT:
                 res = get(API.format(cid=cid) + '?' + urllib.parse.urlencode({'search': t, 'page_size': PAGE, 'page': page}))
                 req += 1
@@ -167,8 +216,9 @@ def run(stats=None):
                 if len(ps) < PAGE or page >= 10 or (tot is not None and page * PAGE >= tot):
                     break
                 page += 1
+        if res is not None:
+            when[t] = today
         done_terms += 1
-    state['i'] = (start + done_terms) % len(TERMS)
     stats.update({'ng_forespørsler': req, 'ng_søkeord': done_terms, 'ng_sett': len(seen),
                   'ng_nye': len(ng) - before, 'ng_totalt': len(ng)})
     X.save(ex)

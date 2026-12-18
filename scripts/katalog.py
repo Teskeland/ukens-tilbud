@@ -126,13 +126,17 @@ def images(stats):
                 tb.append(f[6])
     except Exception:
         pass
-    rest = [r[0] for r in d['p'] if r[0].isdigit() and len(r[0]) >= 8 and r[0] not in have and r[0] not in tb]
+    rest = [r[0] for r in d['p'] if (r[0].isdigit() and len(r[0]) >= 8 or r[0].startswith('oda-') and r[4])
+            and r[0] not in have and r[0] not in tb]
     # ikke prøv de samme igjen før det har gått 14 dager
     def fresh(e):
         t = bad.get(e)
         return not t or (datetime.date.fromisoformat(t) + datetime.timedelta(days=14)).isoformat() <= today
     rest = [e for e in rest if fresh(e)]
-    rest.sort(key=lambda e: (0 if url_of.get(e) else 1, -len(d['p'])))
+    # varer folk kjøper ofte først; blant dem de som finnes i flest butikker
+    ofte = re.compile(r'meieri|melk|ost|egg|brød|baker|pålegg|frukt|grønt|grønn|kjøtt|kylling|fisk|skalldyr|middag|tørr|drikke|frokost|hushold|hus & hjem', re.I)
+    rang = {r[0]: (0 if r[4] else 1, 0 if ofte.search(r[5] or '') else 1, -len(r[6]), hashlib.md5(r[0].encode()).hexdigest()) for r in d['p']}
+    rest.sort(key=lambda e: rang[e])
     hashes = {}
     # bilder som er valgt for bestemte tilbudsrader: {"id": "bilde-url"} i bildeliste.json
     try:
