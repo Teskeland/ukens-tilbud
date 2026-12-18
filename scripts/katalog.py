@@ -292,6 +292,9 @@ def main():
         images(stats)
     except Exception as e:
         stats['bilder_feil'] = repr(e)[:200]
+    if MAX_ODA <= 0:  # oda_pages=0: bare bilder, ingen varesøk
+        print(json.dumps(stats, ensure_ascii=False))
+        return
     try:
         import ngdata
         ngdata.run(stats)
