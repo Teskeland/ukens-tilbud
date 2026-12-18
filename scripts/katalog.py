@@ -9,6 +9,7 @@ Tempo: maks ~1 forespørsel per sekund per nettsted, robots.txt respekteres (bar
 import json, os, re, io, sys, time, html, datetime, hashlib, urllib.request, urllib.parse, urllib.robotparser
 sys.path.insert(0, os.path.dirname(__file__))
 import extra as X
+from plasshold import er_plassholder
 
 UA = 'MinHandlelisteBot/1.0 (privat handleliste-app; +https://github.com/Teskeland/ukens-tilbud)'
 MAX_ODA = int(os.environ.get('ODA_PAGES', '450'))
@@ -60,6 +61,8 @@ def to_webp(data):
     bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
     im = Image.alpha_composite(bg, im).convert('RGB')
     if ImageStat.Stat(im.convert('L')).stddev[0] < 6:
+        return None
+    if er_plassholder(im):
         return None
     im.thumbnail((220, 220), Image.LANCZOS)
     sq = Image.new('RGB', (220, 220), (255, 255, 255))
@@ -207,7 +210,7 @@ def parse_tiles(h, crumb):
             continue
         if re.search(r'Utsolgt|Ikke tilgjengelig', body) and not prices:
             continue
-        parts = [p.strip() for p in sub.split(',') if p.strip()]
+        parts = [p.strip() for p in re.split(r',\s+', sub) if p.strip() and not X.MERKELAPP.fullmatch(p.strip())]
         size, brand, desc = '', '', []
         for p in parts:
             sm = re.fullmatch(r'(?:ca\.?\s*)?(\d+(?:[.,]\d+)?(?:\s*x\s*\d+(?:[.,]\d+)?)?)\s*(' + UNITS + r')\.?', p, re.I)

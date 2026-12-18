@@ -2,6 +2,7 @@
 og pakker dem i thumbs/pack/NN.json (base64) for Claude-versjonen, som ikke kan hente bilder fra andre nettsider."""
 import json, os, io, time, threading, base64, hashlib, collections, concurrent.futures as cf, urllib.request, urllib.parse, urllib.error
 from PIL import Image, ImageStat
+from plasshold import er_plassholder
 
 UA = 'Mozilla/5.0 (compatible; MinHandleliste/1.0; +https://github.com/Teskeland/ukens-tilbud)'
 SIZE, Q, SHARDS = 140, 62, 64
@@ -71,6 +72,8 @@ def make(r):
             im = Image.alpha_composite(bg, im).convert('RGB')
             if max(ImageStat.Stat(im.convert('L')).stddev[0], 0) < 6:
                 continue  # nesten ensfarget: tomt/plassholder
+            if er_plassholder(im):
+                continue
             im.thumbnail((SIZE, SIZE))
             buf = io.BytesIO()
             im.save(buf, 'WEBP', quality=Q, method=4)

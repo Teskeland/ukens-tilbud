@@ -5,6 +5,18 @@ import json, re, datetime
 
 PATH = 'extra.json'
 MAXDAYS = 45
+# merkelapper i Oda-flisene som ikke hører til varenavnet
+MERKELAPP = re.compile(r'(?:maks \d+ (?:til nedsatt pris|per kunde)|vår laveste pris)', re.I)
+
+
+def rydd(t):
+    """Fjern merkelapper fra navnet og rett størrelser som ble delt ved desimalkommaet («ca. 1» + «2 kg» -> «1.2 kg»)."""
+    n = re.sub(r'\s+', ' ', re.sub(MERKELAPP.pattern + r',?', '', t['n'], flags=re.I)).strip(' ,')
+    k = t.get('k', '')
+    m, q = re.search(r'\s*ca\. (\d+)$', n), re.fullmatch(r'(\d{1,2}) (kg|l)', k)
+    if m and q:
+        n, k = n[:m.start()], f'{m.group(1)}.{q.group(1)} {q.group(2)}'
+    return dict(t, n=n or t['n'], k=k)
 
 
 def load():
@@ -79,6 +91,7 @@ def merge(prods, prices, today=None):
                 cur[s] = [p, age]
                 ng_px += 1
     for oid, t in (ex.get('oda') or {}).items():
+        t = rydd(t)
         try:
             age = (today - datetime.date.fromisoformat(t['d'])).days
         except Exception:
@@ -115,7 +128,14 @@ def merge(prods, prices, today=None):
         prods[oid] = {'n': t['n'], 'b': t.get('b', ''), 'k': t.get('k', ''), 'i': t.get('i', ''), 'c': t.get('c', '')}
         prices.setdefault(oid, {})['oda'] = [t['p'], age]
         added += 1
-    return {'ng_nye_varer': ng_new, 'ng_priser': ng_px, 'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
+    gml = 0
+    for e, t in (ex.get('gamle') or {}).items():  # varer som falt ut av Kassalapp-kjøringen: behold siste kjente pris med ekte alder
+        if e in prods:
+            continue
+        prods[e] = {f: t.get(f, '') for f in 'nbkic'}
+        prices[e] = {s: [p, (today - datetime.date.fromisoformat(d)).days] for s, (p, d) in t['p'].items()}
+        gml += 1
+    return {'gamle_beholdt': gml, 'ng_nye_varer': ng_new, 'ng_priser': ng_px, 'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
 
 
 def merge_file(path='alle.json'):
