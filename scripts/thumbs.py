@@ -1,6 +1,6 @@
 """Laster ned produktbilder for alle varer i alle.json, lager små WebP-bilder (thumbs/{ean}.webp)
 og pakker dem i thumbs/pack/NN.json (base64) for Claude-versjonen, som ikke kan hente bilder fra andre nettsider."""
-import json, os, io, base64, hashlib, collections, concurrent.futures as cf, urllib.request
+import json, os, io, time, threading, base64, hashlib, collections, concurrent.futures as cf, urllib.request, urllib.parse, urllib.error
 from PIL import Image, ImageStat
 
 UA = 'Mozilla/5.0 (compatible; MinHandleliste/1.0; +https://github.com/Teskeland/ukens-tilbud)'
@@ -11,9 +11,43 @@ try:
 except Exception:
     BAD = set()
 
+# Tempo: maks ~1 forespørsel per sekund per nettsted, og stopp i god tid før jobben går ut på tid.
+# Det som ikke rekkes, tas neste kjøring. Verter som ikke svarer, hoppes over resten av kjøringen.
+DEADLINE = time.time() + int(os.environ.get('THUMBS_TIME', str(35 * 60)))
+_lock, _next, _fail, DEAD = threading.Lock(), {}, {}, set()
+
+
+def hent(u):
+    host = urllib.parse.urlparse(u).netloc
+    with _lock:
+        t = max(time.time(), _next.get(host, 0))
+        if host in DEAD or t > DEADLINE:
+            return None
+        _next[host] = t + 1.05
+    time.sleep(max(0, t - time.time()))
+    if host in DEAD:
+        return None
+    try:
+        data = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'image/*'}), timeout=15).read()
+        _fail[host] = 0
+        return data
+    except urllib.error.HTTPError as ex:
+        if ex.code in (429, 503):
+            _fail[host] = _fail.get(host, 0) + 1
+            with _lock:
+                _next[host] = time.time() + 20
+    except Exception:
+        _fail[host] = _fail.get(host, 0) + 1
+    if _fail.get(host, 0) >= 5:
+        DEAD.add(host)
+    return None
+
+
 def urls(r):
     e, img = r[0], r[4]
     out = []
+    if os.path.exists(f'img/{e}.webp'):
+        out.append(f'img/{e}.webp')  # allerede hentet av katalog.py
     if img:
         out.append('https://' + img)
     if e.isdigit() and len(e) >= 8:
@@ -28,8 +62,9 @@ def make(r):
         return 'har'
     for u in urls(r):
         try:
-            req = urllib.request.Request(u, headers={'User-Agent': UA, 'Accept': 'image/*'})
-            data = urllib.request.urlopen(req, timeout=20).read()
+            data = hent(u) if u.startswith('https://') else open(u, 'rb').read()
+            if not data:
+                continue
             im = Image.open(io.BytesIO(data))
             im = im.convert('RGBA')
             bg = Image.new('RGBA', im.size, (255, 255, 255, 255))
@@ -51,6 +86,7 @@ def make(r):
 def main():
     d = json.load(open('alle.json', encoding='utf-8'))
     rows = [r for r in d['p'] if r[0].isdigit()]
+    rows.sort(key=lambda r: (not os.path.exists(f'img/{r[0]}.webp'), not r[4], -len(r[6])))
     stats = {}
     with cf.ThreadPoolExecutor(16) as ex:
         for res in ex.map(make, rows):
@@ -94,7 +130,7 @@ def main():
     for n in range(SHARDS):
         json.dump(packs.get(n, {}), open(f'thumbs/pack/{n:02d}.json', 'w'), separators=(',', ':'))
     json.dump({'n': SHARDS, 'e': have}, open('thumbs/index.json', 'w'), separators=(',', ':'))
-    print('bilder:', stats, 'i bruk:', len(have))
+    print('verter nede:', sorted(DEAD), 'bilder:', stats, 'i bruk:', len(have))
 
 if __name__ == '__main__':
     main()
