@@ -15,6 +15,10 @@ for u in sys.argv[1:]:
     print('TILES', len(t))
     for i in t[:2]:
         print('TILE>>', re.sub(r'class="[^"]*"', '', h[i-600:i+5000]))
+    for i in t:
+        b = h[i:i+5000].split('</article>')[0]
+        if 'aveste' in b:
+            print('MERKE', re.findall(r'<img[^>]*>', b)); break
     print('PAGE', re.findall(r'href="[^"]*page=\d+[^"]*"', h)[:5], re.findall(r'"(?:count|total\w*|numResults)"\s*:\s*\d+', h)[:5])
     time.sleep(1.5)
     for mk in ('__NEXT_DATA__', '"ean"', '"gtin"', 'pricePerUnit', '"price"', 'Disallow', 'application/ld+json'):
