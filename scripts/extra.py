@@ -16,6 +16,10 @@ def rydd(t):
     m, q = re.search(r'\s*ca\. (\d+)$', n), re.fullmatch(r'(\d{1,2}) (kg|l)', k)
     if m and q:
         n, k = n[:m.start()], f'{m.group(1)}.{q.group(1)} {q.group(2)}'
+    # samme feil uten «ca.» fra eldre kjøringer («Helmelk 1» + «75 l» -> «1.75 l»); nye kjøringer deler ikke ved desimalkomma
+    m = re.search(r'(?<! x)(?<!º)(?<!r\.)\s(\d)$', n)
+    if m and t.get('d', '') <= '2026-12-18' and re.fullmatch(r'\d{1,2} (?:kg|l)', k):
+        n, k = n[:m.start()], f'{m.group(1)}.{k}'
     return dict(t, n=n or t['n'], k=k)
 
 

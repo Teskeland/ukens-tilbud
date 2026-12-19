@@ -67,6 +67,8 @@ def to_webp(data):
     im.thumbnail((220, 220), Image.LANCZOS)
     sq = Image.new('RGB', (220, 220), (255, 255, 255))
     sq.paste(im, ((220 - im.width) // 2, (220 - im.height) // 2))
+    if er_plassholder(sq):  # sjekk også det ferdige bildet – store originaler kan avvike litt fra referansen
+        return None
     buf = io.BytesIO()
     sq.save(buf, 'WEBP', quality=78, method=6)
     return buf.getvalue()
