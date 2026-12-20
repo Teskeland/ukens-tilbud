@@ -356,6 +356,10 @@ def off_norway(pool):
 def main():
     started = datetime.datetime.now(datetime.timezone.utc)
     prods, prices, unknown = {}, {}, {}
+    try:
+        gammel = json.load(open('alle.json', encoding='utf-8'))  # før vi skriver over den
+    except Exception:
+        gammel = None
     if not KEY:
         errors.append('mangler KASSALAPP_API_KEY')
         write(started, prods, prices, unknown, 0, False)
@@ -476,6 +480,8 @@ def main():
     try:
         import extra
         print('Oda (extra.json):', extra.merge(prods, prices), flush=True)
+        if gammel:
+            print('beholdt fra forrige liste:', extra.behold(gammel, prods, prices), flush=True)
     except Exception as ex:
         errors.append(f'extra.json: {type(ex).__name__}')
     n = write(started, prods, prices, unknown, page, done)

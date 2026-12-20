@@ -142,6 +142,28 @@ def merge(prods, prices, today=None):
     return {'gamle_beholdt': gml, 'ng_nye_varer': ng_new, 'ng_priser': ng_px, 'oda_nye_varer': added, 'oda_pris_på_eksisterende': matched}
 
 
+def finn_bortfalt(gammel, prods):
+    """Varer som lå i forrige alle.json, men som mangler nå (ikke Oda-rader, de lages fra extra.json og slås sammen).
+    Returnerer ean -> {n,b,k,i,c,p:{butikk:[pris, dato]}} med den ekte datoen for siste kjente pris."""
+    base, S, ut = datetime.date.fromisoformat(gammel['t'][:10]), gammel['s'], {}
+    for e, n, b, k, i, c, ps in gammel['p']:
+        if e in prods or e.startswith('oda-') or not ps:
+            continue
+        ut[e] = {'n': n, 'b': b, 'k': k, 'i': i, 'c': c,
+                 'p': {S[x[0]]: [x[1], (base - datetime.timedelta(days=x[2])).isoformat()] for x in ps}}
+    return ut
+
+
+def behold(gammel, prods, prices, today=None):
+    """Ingen varer skal forsvinne: legg bortfalte varer tilbake med siste kjente pris og ekte alder."""
+    today = today or datetime.date.today()
+    bort = finn_bortfalt(gammel, prods)
+    for e, t in bort.items():
+        prods[e] = {f: t[f] for f in 'nbkic'}
+        prices[e] = {s: [p, max(0, (today - datetime.date.fromisoformat(d)).days)] for s, (p, d) in t['p'].items()}
+    return len(bort)
+
+
 def merge_file(path='alle.json'):
     d = json.load(open(path, encoding='utf-8'))
     S = d['s']
