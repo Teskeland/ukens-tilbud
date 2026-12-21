@@ -1,8 +1,8 @@
 {
-"t": "2026-12-21T01:38+00:00",
+"t": "2026-12-21T18:16+00:00",
 "info": {
 "prislås": "73 varer (kiwi-liste, 347251 tegn)",
-"prissjekk": "10 varer (tabell, 172364 tegn)"
+"prissjekk": "0 varer (tekst, 168590 tegn)"
 },
 "rows": [
 {
@@ -369,56 +369,6 @@
 "n": "FERSK GJÆR SØT 50 g, Idun",
 "p": 5.4,
 "src": "prislås"
-},
-{
-"n": "POMMES FRITES 1,2KG FIRST PRICE",
-"p": 23.9,
-"src": "prissjekk"
-},
-{
-"n": "LAPSKAUSBLANDING 800G FIRST PRICE",
-"p": 14.9,
-"src": "prissjekk"
-},
-{
-"n": "GRØNNSAKSBLANDING AMERIKANSK 800G FIRST",
-"p": 14.3,
-"src": "prissjekk"
-},
-{
-"n": "BROKKOLIBLANDING 500G FIRST PRICE",
-"p": 15.9,
-"src": "prissjekk"
-},
-{
-"n": "ERTER 350G FIRST PRICE",
-"p": 6.9,
-"src": "prissjekk"
-},
-{
-"n": "ASPARGESBØNNER 300G ELDORADO",
-"p": 11.9,
-"src": "prissjekk"
-},
-{
-"n": "SELSKAPSERTER 250G ELDORADO",
-"p": 11.9,
-"src": "prissjekk"
-},
-{
-"n": "BROKKOLITOPPER 450G ELDORADO",
-"p": 12.9,
-"src": "prissjekk"
-},
-{
-"n": "POTETBÅTER M/SKALL EXPRESS 600G ELDORADO",
-"p": 20.9,
-"src": "prissjekk"
-},
-{
-"n": "FISKEKAKER HJERTE 660G FISKEMANNEN",
-"p": 56.4,
-"src": "prissjekk"
 }
 ]
 }
