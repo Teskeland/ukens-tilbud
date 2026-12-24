@@ -1004,7 +1004,7 @@ ica|melk|Bregott|35|50.97|2 för 70 kr · maks 2 kjøp|7311870010970|Arla, 500 g
 ica|ost|Cheddar (pris per kg)|109|154.25|Stammis-pris|1081|Kvibille, 500–1400 g|Lagret cheddar – pris per kg.|
 ica|torr|Olivolja extra virgin|55|72.4|Stammis-pris|4250696450221|ICA, 750 ml|Olivenolje.|
 ica|frukt|Apelsiner i nät 1 kg|15|21.9|Stammis-pris|4196|ICA, 1 kg|Appelsiner.|
-ica|frukt|Färgmixade småtomater|20|34.9|maks 1 kjøp · kun i butikk|ic-j10|ICA, 350 g|Små tomater i blandede farger.|1
+ica|frukt|Färgmixade småtomater|20|34.9|maks 1 kjøp · kun i butikk|3146|ICA, 350 g|Små tomater i blandede farger.|1
 ica|palegg|Fuet|25|41.44|maks 1 kjøp · kun i butikk|7032069737811|Zeta, 170 g|Spansk spekepølse.|
 ica|middag|Fryst kycklingbröstfilé|87.5|97.9|2 för 175 kr · maks 1 kjøp|ic-15|Guldfågeln, 1 kg|Frossen kyllingfilet.|
 ica|frukt|Fast potatis i påse|15||Stammis-pris|ic-35||Faste poteter.|
@@ -1024,7 +1024,7 @@ nordby|ost|Gouda / Edamer bit (pris per kg)|59.95|||7038010016851|Goda Ostar|Gul
 nordby|middag|Nystekt ribbe (pris per kg)|169.5||16,95 SEK per hg|6717|fra varmeskapet|Nystekt ribbe – pris per kg.|
 nordby|middag|Wienerpølser 1 kg|49.95||app-tilbud · maks 2|7037204651922|GØL, 1 kg|Wienerpølser.|
 nordby|middag|Ribbe hel side, fersk (pris per kg)|69.95|||23135005|Svensk|Fersk ribbe – pris per kg.|
-nordby|middag|Kalkunstek med skinn, fryst (pris per kg)|99.95|||nb-kalkun|Granhøj, benfri|Kalkunstek – pris per kg.|1`;
+nordby|middag|Kalkunstek med skinn, fryst (pris per kg)|99.95|||23863580|Granhøj, benfri|Kalkunstek – pris per kg.|1`;
 const items=RAW.split('\n').map((l,i)=>{const [s,c,n,p,b,note,ean,pak,txt,ill]=l.split('|');return{id:s+'-'+i+'-'+n.slice(0,12),s,c,n,p:+p,b:b?+b:0,note:note||'',ean:ean||'',pak:pak||'',txt:txt||'',ill:ill==='1'}});
 const SEK_NOK=(TB&&+TB.sekNok)||0.9523; // Norges Bank 8. des 2026: 95,23 NOK per 100 SEK
 const SE_STORES=['willys','ica','eurocash','nordby'];const isSE=i=>SE_STORES.includes(i.s);const nok=i=>isSE(i)?i.p*SEK_NOK:i.p;const cur=i=>isSE(i)?' SEK':'';
