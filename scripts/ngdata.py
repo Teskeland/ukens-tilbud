@@ -13,8 +13,8 @@ UA = 'MinHandlelisteBot/1.0 (privat handleliste-app; +https://github.com/Teskela
 API = 'https://platform-rest-prod.ngdata.no/api/episearch/{cid}/products'
 CHAINS = [1300, 1210, 1220, 1270]  # kjede-id-er; navnet leses fra bildestien (…/meny), ellers ved prissammenligning (kjenn_igjen)
 WANT = ('meny', 'spar', 'joker')
-MAX_REQ = int(os.environ.get('NG_REQ', '1500'))
-TIME_LIMIT = int(os.environ.get('NG_TIME', str(35 * 60)))
+MAX_REQ = int(os.environ.get('NG_REQ', '2400'))
+TIME_LIMIT = int(os.environ.get('NG_TIME', str(45 * 60)))
 PAGE = 100
 TERMS = '''melk lettmelk kefir yoghurt skyr kesam rømme fløte smør margarin ost gulost brunost hvitost kremost
 egg brød grovbrød loff rundstykker knekkebrød lefse tortilla pølse skinke salami leverpostei kaviar makrell
@@ -75,6 +75,37 @@ coop|rema 1000|isadora|helios|kolonihagen|hindu|cacas|pierre robert|dr. oetker|g
 frilandsgris|storfekjøtt|lårbiff|hodekål|klementiner|bananer|sitroner|appelsiner|poteter|epler|gulrøtter|spisspaprika|plommetomat|cherrytomater|småtomater|persillerot|dijonsennep|grovsennep|honningsennep|vaniljeyoghurt|frokostyoghurt|yoghurtdrikk|juniormelk|melkedessert|byggrynslunsj|vegetarpålegg|torshovskinke|fjordskinke|gjesteskinke|kyllingkjøttboller|hønsebuljong|kyllingbuljong|oksebuljong|grønnsaksbuljong|fond|kraft|rødvinssaus|wokmiks|lasagneplater|tortiglioni|rigatoni|farfalle|linguine|orzo|spagetti|nachochips|frysepose|matboks|lynlåsposer|mikrofiberklut|kattegodbit|hundegodbiter|rørossmør|setersmør|lettsmør|kokesmør|plantemargarin|kremdessert|sjokoladepudding|karamellpudding|tilslørte bondepiker|rømmekolle|kulturmelk|skummet melk|ekstra lett|naturell|kokosyoghurt|havreyoghurt|soyayoghurt|osteskiver|baconost|rekeost|skinkeost|tubeost|mild|mager|skiver|kalkunpålegg|kyllingbryst|grillet kylling|kyllingkebab|kebabkjøtt|pulled chicken|svinedeig|lammedeig|vegetardeig|soyadeig|kjøttfri|vegetarburger|vegetarpølse|plantebasert|fiskefilet|torskefilet|laksefilet|ørretfilet|seifilet|hysefilet|sjøkreps|kokte reker|tomatsuppe|blomkålsuppe|ertesuppe|fiskekraft|hvetetortilla|fullkornstortilla|grovlefse|tynnlefse|potetkaker|grove|frokost|grovt|rugsprø|husmann|sportsknekkebrød|leksands|barn|havrefras|cheerios|weetabix|kornmo|puffa|crusli|havregrøt|lettkokt|hveteklid|hvetekim|chiapudding|proteinpudding|proteinmelk|gresk|urter|litago|sjokomelk|kakaomelk|mellombar|müslibar|havrebar|nøttebar|fruktbar|lakrisbåter|bringebærlakris|skumbananer|sjokoladerosiner|salte|cashew|pistasjnøtter|nøtteblanding|studentermat|tørket|aprikoser|pecannøtter|hasselnøtter|paranøtter|macadamia|kokosflak|sukkerfri|proteinsjokolade|bløtkakebunn|kakebunn|terteskjell|pizzadeig|butterdeig|vårrulledeig|kyllingsuppe|misosuppe|ramyun|indomie|kimchi|gochujang|sambal|harissa|tandoori|masala|karripasta|grønn karri|kokosfløte|ananasbiter|hermetisk|pærer|fruktcocktail|flådde tomater|passata|tomatsaus|pastasaus|alfredosaus|carbonara|bolognese|lasagnesaus|tacokrydder|fajita|burrito|enchilada|nachos|ostesaus|salsasaus|økologisk|glutenfri brød|laktosefri yoghurt|sukkerfri saft|light|zero|max|original|classic|familiepakning|storpakning|porsjon|fersk|frossen|kjølt|røkt|grillet|stekt|kokt|marinert|krydret|ferdig|halvfabrikat|middagstips|tilbehør|snacks|dessert|frokostbrød|matpakke|lunsj
 helmelk|activia|danone|cottage|q kefir|skyr drikke|yt|tine yoghurt|e+|snøfrisk|ridder|ostehøvel|skivet ost|nøkkelost|gräddost|port salut|edamer|gouda|raclette|grillost|ostepølse|smørbar|vita|soft flora|olivero|smørblanding|ghee|kokosolje|kneippbrød|fiskebrød|fransk landbrød|rugsikt|bondebrød|grovbrød skivet|gulrotbrød|mørkt brød|lyst brød|grove rundstykker|frokostrundstykker|halvstekte|fryste rundstykker|steinovnsbakt|loff skivet|kornbrød|eltefritt|glutenfritt brød|havrerundstykker|brødskiver|kaviar mild|mills kaviar|kalvesylte|lammerull|ribberull|kjøttpålegg|skinkepålegg|salami skivet|kyllingfilet pålegg|røkt kalkun|smørepålegg|ostepålegg|sjokopålegg|banan pålegg|syltetøy jordbær|bringebærsyltetøy|appelsinmarmelade|eplemos|honning flytende|nortura|prior kylling|norsk kylling|kyllingkjøttdeig|kyllingpølser|kyllinginnerfilet|kyllingschnitzel|svineschnitzel|pølser|kjøttdeig 5%|kjøttdeig storfe|kjøttdeig svin|lammekjøttdeig|biffstrimler|oksestek|flatbiff|mørbrad|entrecôte|ribeye|t-bone|svinekoteletter|ribbesteik|bacon terninger|baconskiver|røkt laks|laks porsjon|torskeloins|fiskekaker hjemmelagde|fiskepinner findus|fiskegrateng fryst|reker kokte|reker pillede|kongereker|tunfisk i olje|tunfisk i vann|makrell filet|kippers|sild i tomat|fiskeboller lerum|eple pink lady|granny smith|royal gala|pære conference|bananer øko|druer grønne|druer røde|appelsin navel|klementiner spania|kiwi gul|avocado klar|sitron øko|tomat bunt|salat mix|ruccola mix|agurk mini|paprika rød|paprika gul|potet almen|kokepoteter|bakepoteter|nypoteter|gulrot pose|løk gul|brokkolini|nudler kylling|mr lee|ramen nudler|ris jasmin|ris basmati|parboiled|fullkornsris|havregryn store|lettkokte|kornflakes|special k|coco pops|frosties|cruesli|musli|granola bar|pepsi max|cola zero|fanta zero|solo super|farris lime|vann boks|juice appelsin|tropicana|god morgen juice|eplenektar|saft solbær|saft jordbær|kaffe filtermalt|ali kaffe|joh johannson|nescafé gull|kaffekapsel|te pose|husholdningspapir|toalettpapir lambi|tørkeruller|oppvaskmiddel|maskinoppvask|vaskemiddel color|tøymykner|klesvask|blekemiddel|toalettblokk|wc rens|såpe flytende|håndsåpe refill|søppelposer|bioposer|plastbokser|smørbrødkjeks|kremkjeks|lefser|potetlomper|tortilla wraps|tacosaus mild|salsa medium|guacamole mix|rømme taco|grøt barn|ella's kitchen|klemmepose frukt|bleier str|libero bleier|pampers bleier|våtservietter baby|juleøl|juleskum|julemarsipan|nisseøl|julebrød|risengrynsgrøt|multekrem|serinakaker|sirupsnipper|smultringer|lefse jul|kålrabistappe|ertestuing|surkål jul|rødkål jul|tyttebærsyltetøy|julemat'''.replace('\n', ' | ').split(' | ')
 TERMS = list(dict.fromkeys(w.strip() for t in TERMS for w in (t.split('|') if '|' in t else t.split()) if w.strip()))
+
+STOP = {'unik', 'inntil', 'metervare', 'under', 'klar', 'lisa', 'loop', 'dig', 'dream', 'noel', 'zeta', 'tsl', 'onna',
+        'smartstore', 'magic store', 'bladcentralen', 'freshflowers', 'partydeco', 'international collection', 'paramount'}
+
+
+def brand_terms(min_n=3):
+    """Ekstra søkeord: merkenavn fra alle.json og Oda-varene som ikke er søkt på før (finner varer søkeordene over bommer på)."""
+    import collections
+    c = collections.Counter()
+    try:
+        d = json.load(open('alle.json', encoding='utf-8'))
+        for r in d['p']:
+            if r[2]:
+                c[r[2]] += 1
+    except Exception:
+        pass
+    try:
+        for v in X.load().get('oda', {}).values():
+            if v.get('b'):
+                c[v['b']] += 1
+    except Exception:
+        pass
+    out = []
+    for b, n in c.most_common():
+        b = re.sub(r'[®™]', '', b.lower())
+        b = re.sub(r'\(.*?\)|\b(as|asa|sa|ab|a/s|gmbh|ltd|mh|lagerført|dagligvare)\b', ' ', b)
+        b = re.sub(r'\s+', ' ', b).strip(' -.,')
+        if n >= min_n and len(b) > 2 and b not in STOP and not b.isdigit():
+            out.append(b)
+    return out
+
 
 _last = [0.0]
 
@@ -211,7 +242,9 @@ def run(stats=None):
     # rekkefølge: nye søkeord først, deretter de som er lengst siden sist
     state = ex.setdefault('ng_state', {})
     when = state.setdefault('t', {})
-    terms = sorted(TERMS, key=lambda t: when.get(t, ''))
+    allterms = list(dict.fromkeys(TERMS + brand_terms()))
+    stats['ng_søkeord_totalt'] = len(allterms)
+    terms = sorted(allterms, key=lambda t: when.get(t, ''))
     seen = set()
     done_terms = 0
     for t in terms:
