@@ -27,3 +27,8 @@ for u in sys.argv[1:]:
             print('MARK', mk, '>>', h[max(0, i-200):i+1500].replace('\n', ' '))
     if len(h) < 4000:
         print('BODY', h)
+    locs = re.findall(r'<loc>([^<]+)</loc>', h)
+    if locs:
+        print('LOCS', len(locs), locs[:40], locs[-10:])
+    links = sorted(set(re.findall(r'href="(/[^"#?]{3,120})"', h)))
+    print('LINKS', len(links), links[:150])
