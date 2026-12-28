@@ -1,9 +1,9 @@
 {
- "t": "2026-12-28T01:38+00:00",
+ "t": "2026-12-28T20:08+00:00",
  "done": true,
  "calls": 504,
  "pages": 40,
- "products_with_prices": 20819,
+ "products_with_prices": 20840,
  "stores": [
   "bunnpris",
   "europris",
@@ -32,7 +32,7 @@
   "Engrosnett": 358,
   "FUDI": 3431,
   "Havaristen": 275,
-  "FastCandy.no": 26
+  "FastCandy.no": 28
  },
  "errors": []
 }
