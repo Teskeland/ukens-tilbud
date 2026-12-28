@@ -29,6 +29,13 @@ for u in sys.argv[1:]:
         print('BODY', h)
     locs = re.findall(r'<loc>([^<]+)</loc>', h)
     if locs:
-        print('LOCS', len(locs), locs[:40], locs[-10:])
+        import collections
+        pre = collections.Counter('/'.join(u.split('/')[3:5]) for u in locs)
+        print('LOCS', len(locs), pre.most_common(40))
+        seen = set()
+        for u in locs:
+            k = '/'.join(u.split('/')[3:5])
+            if k not in seen:
+                seen.add(k); print('LOC', u)
     links = sorted(set(re.findall(r'href="(/[^"#?]{3,120})"', h)))
     print('LINKS', len(links), links[:150])
