@@ -166,14 +166,15 @@ def norm(hit, chain):
         return None
     if d.get('isRevoked') or d.get('isForSale') is False:
         return None
-    if d.get('productSoldByWeight') and not d.get('productByWeightSoldAsItem'):
-        return None  # kilopris – passer ikke i lista over stykkpriser
+    kg = bool(d.get('productSoldByWeight') and not d.get('productByWeightSoldAsItem'))
+    if kg and 'kg' not in (str(d.get('unit') or '').lower(), str(d.get('calcUnit') or '').lower()):
+        return None  # vektvare uten tydelig kilopris
     p = d.get('pricePerUnitOriginal') or d.get('pricePerUnit')
     try:
         p = round(float(p), 2)
     except Exception:
         return None
-    if p <= 0:
+    if p <= 0 or (kg and not 5 <= p <= 2000):
         return None
     title = (hit.get('title') or d.get('title') or '').strip()
     sub = (hit.get('description') or d.get('subtitle') or '').strip()
@@ -186,8 +187,11 @@ def norm(hit, chain):
     cat = ' / '.join(x for x in [d.get('categoryName'), d.get('shoppingListGroupName'), d.get('shoppingListGroupName1')] if x)
     cat = ' / '.join(dict.fromkeys(cat.split(' / ')))
     img = (d.get('imagePath') or f'{e}/{chain}').strip('/')
-    return e, {'n': (title + ' ' + sub).strip(), 'b': (d.get('brand') or '').strip(), 'k': k,
-               'i': f'bilder.ngdata.no/{img}/large.jpg', 'c': cat, 'p': p}
+    v = {'n': (title + ' ' + sub).strip(), 'b': (d.get('brand') or '').strip(), 'k': k,
+         'i': f'bilder.ngdata.no/{img}/large.jpg', 'c': cat, 'p': p}
+    if kg:  # vektvare (løsvekt frukt og grønt, ost, kjøtt): prisen er kilopris og vises slik
+        v.update({'n': re.sub(r'\s*\(pris per kg\)$', '', v['n']) + ' (pris per kg)', 'k': '1 kg', 'kg': 1})
+    return e, v
 
 
 def kjenn_igjen(cid, stats):

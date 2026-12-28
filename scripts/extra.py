@@ -80,6 +80,8 @@ def merge(prods, prices, today=None):
             continue
         if age > MAXDAYS or not t.get('p'):
             continue
+        if t.get('kg') and e in prods and not prods[e]['n'].endswith('(pris per kg)'):
+            continue  # kilopris skal ikke blandes med stykkpris på en vare som finnes fra før
         if e not in prods:
             prods[e] = {'n': t['n'], 'b': t.get('b', ''), 'k': t.get('k', ''), 'i': t.get('i', ''), 'c': t.get('c', '')}
             by_bs.setdefault(((t.get('b') or '').lower(), size_norm(t.get('k'))), []).append(e)
