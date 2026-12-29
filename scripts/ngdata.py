@@ -107,6 +107,22 @@ def brand_terms(min_n=3):
     return out
 
 
+def cat_terms():
+    """Ekstra søkeord: kategorinavn fra NorgesGruppen- og Oda-varene (f.eks. «smøreoster», «påleggsalat»).
+    Brede søk stopper etter 1000 treff; smalere kategorisøk finner varer de brede søkene ikke når."""
+    out = []
+    try:
+        ex = X.load()
+        for v in list(ex.get('ng', {}).values()) + list(ex.get('oda', {}).values()):
+            for part in re.split(r' / ', v.get('c') or ''):
+                part = re.sub(r'\s+', ' ', part.lower()).strip(' -.,')
+                if 2 < len(part) <= 40 and part not in STOP:
+                    out.append(part)
+    except Exception:
+        pass
+    return list(dict.fromkeys(out))
+
+
 _last = [0.0]
 
 
@@ -246,7 +262,7 @@ def run(stats=None):
     # rekkefølge: nye søkeord først, deretter de som er lengst siden sist
     state = ex.setdefault('ng_state', {})
     when = state.setdefault('t', {})
-    allterms = list(dict.fromkeys(TERMS + brand_terms()))
+    allterms = list(dict.fromkeys(TERMS + brand_terms() + cat_terms()))
     stats['ng_søkeord_totalt'] = len(allterms)
     terms = sorted(allterms, key=lambda t: when.get(t, ''))
     seen = set()
