@@ -255,11 +255,16 @@ def oda(stats):
             u = '/no/categories/' + u
             if u not in seen and not any(k in u.split('/')[3] for k in skip):
                 queue.add(u)
+        # neste side i en kategori (?page=N&cursor=M) – kategorisider viser bare 24 varer om gangen
+        for u in re.findall(r'href="(/no/categories/(?:\d+-[a-z0-9-]+/){1,3}\?page=\d+&(?:amp;)?cursor=[\w-]+)"', h):
+            u = html.unescape(u)
+            if 'filter' not in u and u not in seen and not any(k in u.split('/')[3] for k in skip):
+                queue.add(u)
     root = get(ODA + '/no/categories/')
     if root:
         add_links(root.decode('utf-8', 'replace'))
     new = upd = 0
-    while queue and pages < MAX_ODA and time.time() - T0 < TIME_LIMIT * 0.9:
+    while queue and pages < MAX_ODA and time.time() - T0 < TIME_LIMIT * 0.8:
         path = min(queue, key=score)
         queue.discard(path)
         seen.add(path)
@@ -297,15 +302,17 @@ def main():
     if MAX_ODA <= 0:  # oda_pages=0: bare bilder, ingen varesøk
         print(json.dumps(stats, ensure_ascii=False))
         return
-    try:
-        import ngdata
-        ngdata.run(stats)
-    except Exception as e:
-        stats['ng_feil'] = repr(e)[:200]
+    # Oda først (kategorisider med flere sider gir flest nye varer), så NorgesGruppen-søket med tiden som er igjen
     try:
         oda(stats)
     except Exception as e:
         stats['oda_feil'] = repr(e)[:200]
+    try:
+        os.environ.setdefault('NG_TIME', str(max(60, int(TIME_LIMIT * 0.97 - (time.time() - T0)))))
+        import ngdata
+        ngdata.run(stats)
+    except Exception as e:
+        stats['ng_feil'] = repr(e)[:200]
     stats['flettet'] = X.merge_file('alle.json')
     print(json.dumps(stats, ensure_ascii=False))
 
